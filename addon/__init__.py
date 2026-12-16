@@ -3,7 +3,7 @@
 
 The generator itself is one Geometry Nodes group ("AutoEnvironment") stored, with its materials and
 stand-in plants and rocks, in ae_library.blend next to this file. This add-on appends it on demand, puts
-it on a mesh, and shows the settings that matter most in the 3D Viewport sidebar (N > AutoEnv).
+it on any mesh you select, and shows the settings that matter most in the 3D Viewport sidebar (N > AutoEnv).
 Every setting stays available on the modifier itself.
 """
 import os
@@ -15,7 +15,7 @@ from . import ae_demo_mesh, ae_scene
 
 GROUP = "AutoEnvironment"
 LIBRARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ae_library.blend")
-MIN_VERSION = (5, 2, 0)
+MIN_VERSION = (5, 1, 0)
 
 
 # ------------------------------------------------------------------ helpers
@@ -47,13 +47,30 @@ def input_ids(ng):
             if s.item_type == 'SOCKET' and s.in_out == 'INPUT'}
 
 
+def _menu_id(ng, value):
+    """Blender 5.1 stores a dropdown choice as a number; find it from the item's name."""
+    for n in ng.nodes:
+        if n.bl_idname == "GeometryNodeMenuSwitch":
+            for i, it in enumerate(n.enum_definition.enum_items):
+                if it.name == value:
+                    return i
+    return value
+
+
 def set_input(mod, name, value):
     sid = input_ids(mod.node_group)[name]
     if hasattr(mod, "properties") and hasattr(mod.properties, "inputs"):
         getattr(mod.properties.inputs, sid).value = value
     else:
-        mod[sid] = value
-    mod.id_data.update_tag()        # Blender 5.2 does not always re-evaluate after a scripted change
+        mod[sid] = _menu_id(mod.node_group, value) if isinstance(value, str) else value
+    mod.id_data.update_tag()        # Blender 5.2 and older do not always re-evaluate after a scripted change
+
+
+def get_input(mod, name):
+    sid = input_ids(mod.node_group)[name]
+    if hasattr(mod, "properties") and hasattr(mod.properties, "inputs"):
+        return getattr(mod.properties.inputs, sid).value
+    return mod[sid]
 
 
 def draw_input(layout, mod, name, text=None):
@@ -73,8 +90,58 @@ def add_modifier(ob):
     if mod is None:
         mod = ob.modifiers.new(GROUP, 'NODES')
         mod.node_group = ensure_group()
-        mod.show_in_editmode = True
-        set_input(mod, "Viewport Voxel Size", 2.0)      # "Normal" viewport quality
+        # In Edit Mode you see and select your own mesh; the landscape rebuilds when you leave it.
+        mod.show_in_editmode = False
+        set_input(mod, "Viewport Voxel Size", 3.0)      # "Draft" viewport quality
+    return mod
+
+
+def sync_scale(ob):
+    """Tell the shaders how much smaller than life the landscape is shown (haze, water depth)."""
+    g = bpy.data.node_groups.get("AE_Scale")
+    if g is not None and "AE_ObjectScale" in g.nodes:
+        sc = ob.matrix_world.to_scale()
+        g.nodes["AE_ObjectScale"].outputs[0].default_value = max((abs(sc.x) + abs(sc.y) + abs(sc.z)) / 3.0, 1e-6)
+
+
+def fit_to_real_size(ob, size):
+    """AutoEnvironment works in real metres inside the object. A 2 m cube is rebuilt as a `size` metre
+    landform and the object is scaled down by the same factor, so it stays where it is and looks the same
+    size in the scene. Returns the object's extent in its own space: (min, max)."""
+    from mathutils import Matrix, Vector
+    me = ob.data
+    if me.users > 1:
+        ob.data = me = me.copy()
+    if tuple(round(v, 6) for v in ob.scale) != (1.0, 1.0, 1.0):       # bake any existing scale into the mesh
+        me.transform(Matrix.Diagonal((ob.scale.x, ob.scale.y, ob.scale.z, 1.0)))
+        ob.scale = (1.0, 1.0, 1.0)
+    if not me.vertices:
+        raise RuntimeError("The mesh has no vertices")
+    lo = Vector((min(v.co[i] for v in me.vertices) for i in range(3)))
+    hi = Vector((max(v.co[i] for v in me.vertices) for i in range(3)))
+    width = max(hi.x - lo.x, hi.y - lo.y)
+    if width < 1e-6:
+        raise RuntimeError("The mesh has no width in X or Y. The landscape's up direction is the object's Z axis")
+    if not (0.4 * size <= width <= 2.5 * size):
+        k = size / width
+        me.transform(Matrix.Scale(k, 4))
+        ob.scale = (1.0 / k, 1.0 / k, 1.0 / k)
+        lo, hi = lo * k, hi * k
+    me.update()
+    return lo, hi
+
+
+def make_landscape(ob, size, underwater):
+    lo, hi = fit_to_real_size(ob, size)
+    mod = add_modifier(ob)
+    height = hi.z - lo.z
+    sea = lo.z + max(6.0, underwater * height)       # a flat plane becomes a seabed 6 m under water
+    set_input(mod, "Sea Level", sea)
+    top = hi.z - sea
+    if top > 90.0:                                    # tall shapes: move the tree and snow lines up with them
+        set_input(mod, "Tree Line", 0.6 * top)
+        set_input(mod, "Snow Line", 0.85 * top)
+    sync_scale(ob)
     return mod
 
 
@@ -103,12 +170,19 @@ def setup_lighting(scene):
 
 
 # ------------------------------------------------------------------ operators
-class AUTOENV_OT_add(bpy.types.Operator):
-    """Put the AutoEnvironment generator on the active mesh. Works best on an open sheet such as a grid: """ \
-        """extrude faces up from it and they become land, cliffs and caves"""
-    bl_idname = "autoenv.add"
-    bl_label = "Add to Selected Mesh"
+class AUTOENV_OT_make(bpy.types.Operator):
+    """Turn the active mesh into a landscape. Any mesh works: a plane, a cube, something you modelled. """ \
+        """It stays editable: Tab in, reshape it, Tab out and the landscape rebuilds"""
+    bl_idname = "autoenv.make"
+    bl_label = "Make Landscape"
     bl_options = {'REGISTER', 'UNDO'}
+
+    size: FloatProperty(name="Real-World Width", default=250.0, min=20.0, max=20000.0, subtype='DISTANCE',
+                        description="How wide this shape is as a real landform. The object keeps its size in "
+                                    "your scene; only the landscape's sense of scale changes")
+    underwater: FloatProperty(name="Underwater", default=0.08, min=0.0, max=0.9, subtype='FACTOR',
+                              description="How much of the shape's height starts below sea level. "
+                                          "Adjust afterwards with Sea Level")
 
     @classmethod
     def poll(cls, context):
@@ -117,44 +191,42 @@ class AUTOENV_OT_add(bpy.types.Operator):
     def execute(self, context):
         if not version_ok(self):
             return {'CANCELLED'}
+        ob = context.object
+        if find_modifier(ob) is not None:
+            self.report({'INFO'}, "This object is already a landscape")
+            return {'CANCELLED'}
+        if ob.mode != 'OBJECT':
+            bpy.ops.object.mode_set(mode='OBJECT')
         try:
-            add_modifier(context.object)
+            make_landscape(ob, self.size, self.underwater)
         except RuntimeError as e:
             self.report({'ERROR'}, str(e))
             return {'CANCELLED'}
         return {'FINISHED'}
 
 
-class AUTOENV_OT_blockout(bpy.types.Operator):
-    """Create a flat seabed grid with the generator on it. Tab into Edit Mode and extrude faces to pull """ \
-        """out land. One Blender unit is one metre"""
-    bl_idname = "autoenv.blockout"
-    bl_label = "New Blockout Grid"
+class AUTOENV_OT_plane(bpy.types.Operator):
+    """Add one flat plane that is already a landscape: a seabed just under the water. Tab in, cut it up """ \
+        """(inset, loop cut, knife), extrude and grab faces to raise land"""
+    bl_idname = "autoenv.plane"
+    bl_label = "New Flat Plane"
     bl_options = {'REGISTER', 'UNDO'}
 
-    size: FloatProperty(name="Size", default=256.0, min=32.0, max=4096.0, subtype='DISTANCE',
-                        description="Width and depth of the grid")
-    cell: FloatProperty(name="Cell", default=2.0, min=0.5, max=32.0, subtype='DISTANCE',
-                        description="Size of one grid face. Smaller cells give finer control when extruding")
-    depth: FloatProperty(name="Seabed Depth", default=6.0, min=0.0, max=200.0, subtype='DISTANCE',
-                         description="How far below sea level (Z = 0) the grid starts")
+    size: FloatProperty(name="Real-World Width", default=250.0, min=20.0, max=20000.0, subtype='DISTANCE')
+    shown: FloatProperty(name="Size in Scene", default=10.0, min=0.1, max=20000.0, subtype='DISTANCE',
+                         description="How wide the plane is in your scene")
 
     def execute(self, context):
         if not version_ok(self):
             return {'CANCELLED'}
-        import bmesh
-        n = max(2, min(1024, int(round(self.size / self.cell))))
-        bm = bmesh.new()
-        bmesh.ops.create_grid(bm, x_segments=n, y_segments=n, size=self.size * 0.5)
-        for v in bm.verts:
-            v.co.z = -self.depth
-        me = bpy.data.meshes.new("AE_Terrain")
-        bm.to_mesh(me)
-        bm.free()
-        ob = bpy.data.objects.new("AE_Terrain", me)
+        h = self.shown * 0.5
+        me = bpy.data.meshes.new("AE_Landscape")
+        me.from_pydata([(-h, -h, 0.0), (h, -h, 0.0), (h, h, 0.0), (-h, h, 0.0)], [], [(0, 1, 2, 3)])
+        ob = bpy.data.objects.new("AE_Landscape", me)
+        ob.location = context.scene.cursor.location
         context.collection.objects.link(ob)
         try:
-            add_modifier(ob)
+            make_landscape(ob, self.size, 0.08)
         except RuntimeError as e:
             self.report({'ERROR'}, str(e))
             return {'CANCELLED'}
@@ -162,6 +234,21 @@ class AUTOENV_OT_blockout(bpy.types.Operator):
             o.select_set(False)
         ob.select_set(True)
         context.view_layer.objects.active = ob
+        return {'FINISHED'}
+
+
+class AUTOENV_OT_remove(bpy.types.Operator):
+    """Take the landscape off this object and leave your mesh as it is"""
+    bl_idname = "autoenv.remove"
+    bl_label = "Remove Landscape"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return find_modifier(context.object) is not None
+
+    def execute(self, context):
+        context.object.modifiers.remove(find_modifier(context.object))
         return {'FINISHED'}
 
 
@@ -186,6 +273,7 @@ class AUTOENV_OT_demo(bpy.types.Operator):
         except RuntimeError as e:
             self.report({'ERROR'}, str(e))
             return {'CANCELLED'}
+        sync_scale(ob)
         setup_lighting(context.scene)
         if context.scene.camera is None:
             cam = ae_scene.camera("AE_Camera", (75.0, -215.0, 6.0), (-22.7, 15.1, 24.5), lens=45.0)
@@ -206,6 +294,8 @@ class AUTOENV_OT_lighting(bpy.types.Operator):
 
     def execute(self, context):
         setup_lighting(context.scene)
+        if find_modifier(context.object) is not None:
+            sync_scale(context.object)
         return {'FINISHED'}
 
 
@@ -246,17 +336,20 @@ class AUTOENV_PT_main(_Base, bpy.types.Panel):
         mod = find_modifier(context.object)
         if mod is None:
             col = layout.column(align=True)
-            col.operator("autoenv.blockout", icon='MESH_GRID')
-            col.operator("autoenv.add", icon='MODIFIER')
+            col.scale_y = 1.3
+            col.operator("autoenv.make", icon='MODIFIER')
+            col = layout.column(align=True)
+            col.operator("autoenv.plane", icon='MESH_PLANE')
             col.operator("autoenv.demo", icon='WORLD')
-            layout.label(text="1 unit = 1 metre. Sea level is Z = 0.")
+            layout.label(text="Select any mesh, then Make Landscape")
             return
         layout.use_property_split = True
         layout.use_property_decorate = False
         draw_input(layout, mod, "Geology")
         draw_input(layout, mod, "View")
-        layout.prop(mod, "show_in_editmode", text="Update While Editing")
-        layout.label(text="Tab, then extrude faces to pull out land", icon='INFO')
+        layout.prop(mod, "show_viewport", text="Show Landscape")
+        layout.prop(mod, "show_in_editmode", text="Live While Editing")
+        layout.label(text="Tab: edit your shape. Tab again: rebuild", icon='INFO')
 
 
 class _Sub(_Base):
@@ -291,19 +384,21 @@ class AUTOENV_PT_rock(_Sub, bpy.types.Panel):
 
 class AUTOENV_PT_sea(_Sub, bpy.types.Panel):
     bl_label = "Sea and Zones"
-    inputs = (("Show Water", None), ("Sea Level", None), ("Beach Height", None), ("Tree Line", None), ("Snow Line", None))
+    inputs = (("Show Water", "Show Sea"), ("Sea Level", None), ("Ocean Extent", "Sea Size"), ("Beach Height", None),
+              ("Tree Line", None), ("Snow Line", None))
 
 
 class AUTOENV_PT_plants(_Sub, bpy.types.Panel):
     bl_label = "Plants and Rocks"
-    inputs = (("Show Scatter", None), ("Tree Density", "Trees"), ("Shrub Density", "Shrubs"), ("Grass Density", "Grass"),
-              ("Rock Density", "Rocks"), ("Seed", None))
+    inputs = (("Show Scatter", "Show Plants and Rocks"), ("Tree Density", "Trees"), ("Shrub Density", "Shrubs"),
+              ("Grass Density", "Grass"), ("Rock Density", "Rocks"), ("Seed", None))
 
 
 class AUTOENV_PT_quality(_Sub, bpy.types.Panel):
     bl_label = "Quality and Speed"
-    inputs = (("Viewport Voxel Size", "Viewport Detail (m)"), ("Viewport Scatter", "Viewport Scatter"),
-              ("Render Voxel Size", "Render Detail (m)"), ("Clean Re-mesh", None))
+    inputs = (("Viewport Voxel Size", "Viewport Detail (m)"), ("Viewport Scatter", "Viewport Trees and Rocks"),
+              ("Viewport Ground Cover", "Viewport Grass and Pebbles"), ("Render Voxel Size", "Render Detail (m)"),
+              ("Clean Re-mesh", None))
 
     def draw(self, context):
         row = self.layout.row(align=True)
@@ -320,16 +415,17 @@ class AUTOENV_PT_more(_Sub, bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
         layout.operator("autoenv.lighting", icon='LIGHT_SUN')
+        layout.operator("autoenv.remove", icon='X')
         layout.label(text="Every setting: Properties > Modifiers")
 
 
-CLASSES = (AUTOENV_OT_add, AUTOENV_OT_blockout, AUTOENV_OT_demo, AUTOENV_OT_lighting, AUTOENV_OT_preview,
+CLASSES = (AUTOENV_OT_make, AUTOENV_OT_plane, AUTOENV_OT_remove, AUTOENV_OT_demo, AUTOENV_OT_lighting, AUTOENV_OT_preview,
            AUTOENV_PT_main, AUTOENV_PT_landform, AUTOENV_PT_rock, AUTOENV_PT_sea, AUTOENV_PT_plants,
            AUTOENV_PT_quality, AUTOENV_PT_more)
 
 
 def menu_add(self, context):
-    self.layout.operator("autoenv.blockout", text="AutoEnvironment Blockout", icon='MESH_GRID')
+    self.layout.operator("autoenv.plane", text="AutoEnvironment Plane", icon='MESH_PLANE')
 
 
 def register():

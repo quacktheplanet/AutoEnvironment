@@ -10,45 +10,64 @@ chosen real-world geology, and scatters matching plants and rocks. It renders in
 The same blockout in all five geologies (left: wide view, right: sea cave). A one-minute demo film is in
 [docs/AutoEnvironment_Demo.mp4](docs/AutoEnvironment_Demo.mp4).
 
-**Status:** version 1.0.0, a free Blender add-on under GPL-3.0-or-later. Five geology presets. Needs
-Blender 5.2 LTS or newer; tested on 5.2.6 LTS and 5.3.0, on CPU. See [CHANGELOG.md](CHANGELOG.md) for
+**Status:** version 1.0.1, a free Blender add-on under GPL-3.0-or-later. Five geology presets. Needs
+Blender 5.1 or newer; tested on 5.1.2, 5.2.6 LTS and 5.3.0, on CPU. See [CHANGELOG.md](CHANGELOG.md) for
 what changed and when, and [ROADMAP.md](ROADMAP.md) for what is next.
 
 ## Install
-1. Download [dist/auto_environment-1.0.0.zip](dist/auto_environment-1.0.0.zip). Do not unzip it.
+1. Download [dist/auto_environment-1.0.1.zip](dist/auto_environment-1.0.1.zip). Do not unzip it.
 2. In Blender: Edit > Preferences > Get Extensions. Open the menu at the top right, choose
    **Install from Disk** and pick the zip.
 3. In the 3D Viewport press **N** and open the **AutoEnv** tab.
 
 ## Quick start
-- **Demo Island** builds the 256 m demo with a sun, sky and camera. Pick a **Geology** and render.
-- **New Blockout Grid** makes a flat seabed grid. Tab into Edit Mode and extrude faces upward: they become
-  land, cliffs and caves. Push faces sideways for overhangs.
-- **Add to Selected Mesh** puts the generator on your own mesh. Open sheets such as grids work best.
-- One Blender unit is one metre, and sea level is Z = 0.
+1. Model anything, at any size: a plane, a cube, a shape you built. Or click **New Flat Plane**.
+2. Select it and click **Make Landscape**.
+3. Pick a **Geology** and adjust the sliders.
+4. To reshape it, press Tab, edit the mesh as usual (extrude, grab, rotate, inset, knife), and press Tab
+   again. The landscape rebuilds when you leave Edit Mode.
 
-The sidebar shows the 26 settings that matter most, in five groups: Landform, Rock, Sea and Zones, Plants
-and Rocks, Quality and Speed. All 66 settings are on the modifier in Properties > Modifiers.
+![Make Landscape on a cube, a pulled plane and a modelled shape](docs/make_landscape_any_mesh.jpg)
 
-**Speed.** Every edit rebuilds the landscape. On the demo island with a 2-core CPU that takes about 3.5 s at
-*Draft* viewport quality, 8 s at *Normal* and 14 s at *Fine*; a full-quality render update takes about
-160 s. Use *Draft* while blocking out, or turn off **Update While Editing**.
+- **Your mesh stays your mesh.** The landscape is a modifier on it. In Edit Mode you see and select your own
+  geometry; turn on **Live While Editing** to watch the landscape update as you work.
+- **Any size works.** *Real-World Width* (250 m by default) says how big the shape is as a landform. The
+  object keeps its size and place in your scene; internally it is rebuilt at real scale and scaled back
+  down, so a 2 m cube becomes a 250 m sea stack that still measures 2 m.
+- **Open or closed.** A closed mesh keeps its sides. An open sheet such as a plane is treated as ground
+  that carries on below, and is trimmed at its edge.
+- **Up is the object's Z axis,** and the sea starts a little above the lowest point. Move it with
+  *Sea Level*, or switch it off with *Show Sea*.
+- **Demo Island** builds the 256 m demo with a sun, sky and camera.
+
+The sidebar shows the 28 settings that matter most. All 67 are on the modifier in Properties > Modifiers.
+
+**What you see in each viewport mode**
+- *Solid:* the landscape in flat colours, trees and big rocks only.
+- *Material Preview:* a simple colour-by-zone shader (grass, rock, sand, snow, seabed).
+- *Rendered with Cycles:* the full shaders. This is the real look.
+
+**Speed.** Each rebuild of the demo island takes about 3.5 s at *Draft* viewport quality on a 2-core CPU,
+8 s at *Normal* and 14 s at *Fine*. A full-quality render rebuild takes about 3 minutes on that machine.
+Grass, pebbles and scree are left out of the viewport by default (they are several million triangles);
+renders always include them.
 
 ## Build from source
 ```
 python package_addon.py                          # dist/auto_environment-<version>.zip
-python test_addon.py dist/auto_environment-1.0.0.zip
+python test_addon.py dist/auto_environment-1.0.1.zip
+python visual_test.py dist/auto_environment-1.0.1.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
 python build.py --out AutoEnvironment.blend      # the demo file with four cameras
 ```
 These need a Python with the `bpy` wheel (`pip install bpy`), or run them with `blender -b -P <script>`.
-`AutoEnvironment.blend` in this repository is that demo file (saved with Blender 5.2.6), ready to open
+`AutoEnvironment.blend` in this repository is that demo file (saved with Blender 5.1.2), ready to open
 without installing anything.
 
 ## What is in this repository
 | Path | What it is |
 |---|---|
 | `addon/` | The add-on: operators, sidebar panel and extension manifest |
-| `package_addon.py`, `test_addon.py` | Build the installable zip; test it headless on any Blender version |
+| `package_addon.py`, `test_addon.py`, `visual_test.py` | Build the installable zip; test it headless; render what a user gets from ordinary shapes |
 | `dist/` | The built add-on zip |
 | `AutoEnvironment.blend` | The generator plus the demo island and cameras, ready to open |
 | `build.py` | Rebuilds the `.blend` from the modules below |
@@ -217,6 +236,13 @@ set real Tree Line and Snow Line values and use a coarser voxel size.
 - There is no automatic wave-cut platform or seabed skirt yet; shape the shallows in the input mesh.
 - The add-on's operators and inputs are covered by an automated test, which cannot open Blender's window.
   Layout problems in the sidebar are possible; please report them.
+- Solid view shows the whole terrain in one colour, and Material Preview shows a simplified shader. Only a
+  Cycles render shows the real materials.
+- The sea is a finite sheet (*Sea Size*). From high cameras its far edge is visible.
+- One file has one landscape scale: haze and water depth follow the landscape made or synced last
+  (Scene > Sun, Sky and Colour Setup re-syncs).
+- Open meshes that are not ground-like sheets (a tube without caps, a head with eye holes) get curtains
+  from their open edges down to the floor. Close the holes first.
 - Only CPU rendering has been tested.
 - The demo film was rendered before the artifact fixes of 0.6.0 and still shows the old torn edges.
 

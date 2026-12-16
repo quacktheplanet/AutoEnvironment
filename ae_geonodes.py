@@ -126,6 +126,9 @@ SPEC = [
     ("Scatter", "Show Scatter", 'NodeSocketBool', True, None, None, "Instance trees, rocks, grass"),
     ("Scatter", "Viewport Scatter", 'NodeSocketFloat', 0.15, 0.0, 1.0,
      "Fraction of scatter shown while editing (renders always use 100%)"),
+    ("Scatter", "Viewport Ground Cover", 'NodeSocketFloat', 0.0, 0.0, 1.0,
+     "Share of grass, pebbles and scree shown in the viewport. On a 250 m island they are several million "
+     "triangles, which makes the viewport crawl. Renders always show all of them"),
     ("Scatter", "Seed", 'NodeSocketInt', 0, 0, 100000, "Random seed for every scatter layer"),
     ("Scatter", "Tree Density", 'NodeSocketFloat', 1.0, 0.0, 10.0, ""),
     ("Scatter", "Shrub Density", 'NodeSocketFloat', 1.0, 0.0, 10.0, ""),
@@ -247,6 +250,11 @@ def build(pdata):
     face_count = T.out(T.new("GeometryNodeInputMeshEdgeNeighbors"), "Face Count")
     boundary = T.out(T.new("FunctionNodeCompare", {"A": face_count, "B": 1},
                            data_type='INT', operation='EQUAL'))
+    # An open sheet (a plane, a grid) is closed with a skirt down to a floor, and that skirt is cropped
+    # away again later. A closed mesh (a cube, any solid) needs neither: its sides are part of the shape.
+    n_open = T.out(T.new("GeometryNodeAttributeStatistic", {"Geometry": src, "Attribute": boundary},
+                         data_type='FLOAT', domain='EDGE'), "Sum")
+    has_open = T.m('GREATER_THAN', n_open, 0.5)
     _, _, pz = T.sep(P)
     skirt_off = T.xyz(0.0, 0.0, T.sub(floor_z, pz))
     size = T.v('SUBTRACT', bmax, bmin)
@@ -273,7 +281,7 @@ def build(pdata):
     # (whalebacks, lava benches, downland behind one sheer wall, domes, separate towers) and rebuilt as a
     # solid. The air under the creator's overhangs and in their caves is cut back out, so caves survive.
     lf = T.mul(pval("macro"), I("Landform"))
-    mcell = T.mx(T.m('DIVIDE', T.mx(sx, sy), 320.0), 1.0)
+    mcell = T.mx(T.mx(T.m('DIVIDE', T.mx(sx, sy), 320.0), 1.0), switch(is_vp, 0.0, T.mul(voxel, 0.75)))
     hg = T.new("GeometryNodeMeshGrid", {"Size X": sx, "Size Y": sy,
                                         "Vertices X": T.add(T.m('CEIL', T.m('DIVIDE', sx, mcell)), 1.0),
                                         "Vertices Y": T.add(T.m('CEIL', T.m('DIVIDE', sy, mcell)), 1.0)})
@@ -375,6 +383,7 @@ def build(pdata):
     inset = T.add(T.mul(voxel, 3.0), 1.0)
 
     def crop(geo_in, inset_v):
+        inset_v = switch(has_open, -1.0e6, inset_v)       # closed solids keep their sides
         px, py, pz = T.sep(P)
         conds = [
             T.out(T.new("FunctionNodeCompare", {"A": px, "B": T.add(minx, inset_v)}, data_type='FLOAT', operation='LESS_THAN')),
@@ -721,8 +730,10 @@ def build(pdata):
 
     def scatter(field, coll, density, method, dist_min, scale_lo, scale_hi, align, sink, salt,
                 scale_pow=1.0, tilt=0.0, upright_axis=None, sel_thr=0.02, scale_mul=None, x_axis=None,
-                pkey=None, lean=0.0):
+                pkey=None, lean=0.0, ground_cover=False):
         dens = T.mul(density, vp_scale)
+        if ground_cover:
+            dens = T.mul(dens, switch(is_vp, 1.0, I("Viewport Ground Cover")))
         if pkey:
             dens = T.mul(dens, pval(pkey))
         sel = T.out(T.new("FunctionNodeCompare", {"A": field, "B": sel_thr}, data_type='FLOAT',
@@ -791,18 +802,18 @@ def build(pdata):
     grass_f = T.add(T.mul(Af("ae_grass"), T.inv(T.mul(Af("ae_alpine"), 0.45))), T.mul(Af("ae_ledge"), 0.7))
     grass_f = T.mul(grass_f, T.inv(T.ss(Af("ae_slope"), 50.0, 60.0)))   # tufts on walls read as specks of dirt
     scatter(T.clamp01(grass_f), "Grass", T.mul(I("Grass Density"), 8.0), 'RANDOM', 0.0,
-            0.55, 1.35, 0.65, 0.03, 404, tilt=0.12, pkey="grass")
+            0.55, 1.35, 0.65, 0.03, 404, tilt=0.12, pkey="grass", ground_cover=True)
     boulder_f = T.add(T.mul(Af("ae_talus"), 0.9), T.add(T.mul(Af("ae_scree"), 0.25), T.mul(Af("ae_veg"), 0.015)))
     boulder_f = T.add(boulder_f, T.add(T.mul(Af("ae_beach"), 0.04), T.mul(Af("ae_shingle"), 0.35)))
     scatter(T.clamp01(boulder_f), "Boulders", T.mul(I("Rock Density"), 0.09), 'POISSON', 1.3,
             0.35, 2.8, 0.6, 0.3, 505, scale_pow=2.2, tilt=0.6, pkey="boulders")
     scree_f = T.mul(T.add(Af("ae_scree"), T.mul(Af("ae_talus"), 0.8)), T.inv(Af("ae_cave")))
     scatter(T.clamp01(scree_f), "Scree", T.mul(I("Rock Density"), 1.6), 'RANDOM', 0.0,
-            0.12, 0.55, 0.85, 0.05, 606, scale_pow=1.8, tilt=0.5, pkey="boulders")
+            0.12, 0.55, 0.85, 0.05, 606, scale_pow=1.8, tilt=0.5, pkey="boulders", ground_cover=True)
     shore = T.mul(T.inv(T.ss(Af("ae_height"), 0.6, 1.8)), T.ss(Af("ae_height"), -1.6, -0.6))
     peb_f = T.clamp01(T.add(T.mul(shore, T.inv(Af("ae_cliff"))), T.mul(Af("ae_shingle"), 1.5)))
     scatter(peb_f, "Pebbles", T.mul(I("Pebble Density"), 3.0), 'RANDOM', 0.0,
-            0.05, 0.2, 0.9, 0.015, 707, scale_pow=1.5, tilt=0.3, pkey="pebbles")
+            0.05, 0.2, 0.9, 0.015, 707, scale_pow=1.5, tilt=0.3, pkey="pebbles", ground_cover=True)
     cr_f = T.mul(T.add(Af("ae_ledge"), T.mul(Af("ae_talus"), 0.25)), T.inv(Af("ae_cave_near")))
     cr_lo = T.mul(I("Cliff Rock Size"), T.mul(sp, 0.3))
     cr_hi = T.mul(I("Cliff Rock Size"), T.mul(sp, 0.85))
@@ -849,8 +860,11 @@ def build(pdata):
     sea_join = T.new("GeometryNodeJoinGeometry")
     T.L.new(foam, sea_join.inputs[0])
     T.L.new(water, sea_join.inputs[0])
+    # In the viewport the foam sheet is left out (it shows as white slabs in Solid view). The sea stays a
+    # closed box so that a Cycles viewport render still gets a proper water volume; its Solid-view colour
+    # is translucent.
     show_w = T.out(T.new("FunctionNodeBooleanMath", {0: I("Show Water"), 1: is_final}, operation='AND'))
-    sea_geo = switch(show_w, None, T.out(sea_join), 'GEOMETRY')
+    sea_geo = switch(show_w, None, switch(is_vp, T.out(sea_join), water, 'GEOMETRY'), 'GEOMETRY')
 
     final = T.new("GeometryNodeJoinGeometry")
     for g in (scat, sea_geo, terrain_final):

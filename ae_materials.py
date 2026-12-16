@@ -65,6 +65,25 @@ HAZE_COLOR = (0.62, 0.72, 0.86)
 HAZE_DIST = 3200.0
 
 
+def scale_group():
+    """One shared number: world size / landscape size. AutoEnvironment works in real metres in the object's
+    own space; when the object is scaled (a 250 m island shown 2 m wide) everything measured in world units
+    (haze distance, water depth, view distance) is divided by it."""
+    g, T, gi, go = _new_group("AE_Scale", [], [("Inverse", 'NodeSocketFloat')])
+    v = T.new("ShaderNodeValue", label="World size / landscape size")
+    v.name = "AE_ObjectScale"
+    v.outputs[0].default_value = 1.0
+    T.L.new(T.m('DIVIDE', 1.0, T.mx(T.out(v), 1e-6)), go.inputs[0])
+    _layout(g)
+    return g
+
+
+def _inv_scale(T):
+    n = T.new("ShaderNodeGroup")
+    n.node_tree = bpy.data.node_groups["AE_Scale"]
+    return n.outputs[0]
+
+
 def haze_group():
     """Aerial perspective: blends camera/reflection rays toward a sky colour with distance."""
     g, T, gi, go = _new_group("AE_Haze", [("Shader", 'NodeSocketShader', None)], [("Shader", 'NodeSocketShader')])
@@ -87,7 +106,7 @@ def haze_group():
     dist.outputs[0].default_value = HAZE_DIST
     strength = T.new("ShaderNodeValue", label="Haze Brightness")
     strength.outputs[0].default_value = 1.0
-    k = T.m('DIVIDE', T.out(lp, "Ray Length"), T.out(dist))
+    k = T.m('DIVIDE', T.mul(T.out(lp, "Ray Length"), _inv_scale(T)), T.out(dist))
     fog = T.inv(T.m('EXPONENT', T.m('MULTIPLY', k, -1.0)))
     gate = T.m('ADD', T.out(lp, "Is Camera Ray"), T.out(lp, "Is Glossy Ray"), clamp=True)
     fac = T.m('MULTIPLY', fog, gate)
@@ -309,7 +328,8 @@ def water_material():
     hgt = T.add(T.add(T.mul(w1, 0.6), T.mul(w2, 0.1)), T.mul(w3, 0.9))
     hgt = T.add(hgt, T.mul(T.noise(p, 3.5, 2.0, 0.5), 0.08))
     bump = T.new("ShaderNodeBump", {"Strength": 0.9, "Distance": 1.0, "Height": hgt})
-    vdist = T.out(T.new("ShaderNodeCameraData"), "View Distance")
+    inv = _inv_scale(T)
+    vdist = T.mul(T.out(T.new("ShaderNodeCameraData"), "View Distance"), inv)
     wrough = T.mr(vdist, 60.0, 900.0, 0.02, 0.1)
     glass = T.new("ShaderNodeBsdfPrincipled", {"Base Color": (1.0, 1.0, 1.0, 1.0), "Roughness": wrough,
                                                "IOR": 1.333, "Transmission Weight": 1.0, "Normal": T.out(bump)})
@@ -319,8 +339,14 @@ def water_material():
     out = _hazed(T, surf.outputs[0])
     # one volume node carrying both absorption and scattering. Two separate volume nodes made Cycles
     # reserve 77 closures for this shader, over its limit of 64 ("Maximum number of closures exceeded")
-    vol = T.new("ShaderNodeVolumeCoefficients", {"Anisotropy": 0.4})
-    _set_water_volume(vol, (0.12, 0.55, 0.65), 0.5, (0.15, 0.42, 0.42), 0.016)
+    ca = T.new("ShaderNodeCombineXYZ", label="Absorption per metre")
+    ca.name = "AE_WaterAbsorb"
+    cs = T.new("ShaderNodeCombineXYZ", label="Scattering per metre")
+    cs.name = "AE_WaterScatter"
+    vol = T.new("ShaderNodeVolumeCoefficients", {"Anisotropy": 0.4,
+                                                 "Absorption Coefficients": T.v('SCALE', T.out(ca), scale=inv),
+                                                 "Scatter Coefficients": T.v('SCALE', T.out(cs), scale=inv)})
+    _set_water_volume(m.node_tree, (0.12, 0.55, 0.65), 0.5, (0.15, 0.42, 0.42), 0.016)
     T.L.new(vol.outputs[0], out.inputs["Volume"])
     _layout(m.node_tree)
     return m
@@ -779,19 +805,19 @@ def terrain_material_preset(preset):
     return m
 
 
-def _set_water_volume(node, absorb, density, scatter, sdensity):
+def _set_water_volume(nt, absorb, density, scatter, sdensity):
     """Same optics as Volume Absorption (colour, density) + Volume Scatter (colour, density)."""
-    node.inputs["Absorption Coefficients"].default_value = tuple((1.0 - c) * density for c in absorb[:3])
-    node.inputs["Scatter Coefficients"].default_value = tuple(c * sdensity for c in scatter[:3])
+    for i, c in enumerate(absorb[:3]):
+        nt.nodes["AE_WaterAbsorb"].inputs[i].default_value = (1.0 - c) * density
+    for i, c in enumerate(scatter[:3]):
+        nt.nodes["AE_WaterScatter"].inputs[i].default_value = c * sdensity
 
 
 def water_material_preset(preset):
     w = preset["water"]
     m = water_material()
     m.name = "AE_Water_" + preset["key"]
-    for n in m.node_tree.nodes:
-        if n.bl_idname == "ShaderNodeVolumeCoefficients":
-            _set_water_volume(n, w["absorb"], w["density"], w["scatter"], w["sdensity"])
+    _set_water_volume(m.node_tree, w["absorb"], w["density"], w["scatter"], w["sdensity"])
     return m
 
 
@@ -907,8 +933,45 @@ FOLIAGE = {
 }
 
 
+def _preview(m, color, rough=0.7, alpha=1.0, terrain=None, alpha_attr=None):
+    """A light second shader for Blender's realtime engine, and a colour for Solid view.
+
+    The full shaders are hundreds of nodes and use the multiple-scattering sky, which the realtime engine
+    either cannot compile (it shows magenta) or takes minutes over. They now feed a Cycles-only output; the
+    realtime engine gets a plain Principled shader. For terrain it is coloured from the zone masks."""
+    nt = m.node_tree
+    T = NT(nt)
+    for n in nt.nodes:
+        if n.bl_idname == "ShaderNodeOutputMaterial":
+            n.target = 'CYCLES'
+    col = _rgb(T, color)
+    if terrain is not None:
+        A = lambda name: T.out(T.new("ShaderNodeAttribute", attribute_name=name, attribute_type='GEOMETRY'), "Fac")
+        col = _rgb(T, terrain["grass"])
+        col = T.mixc(T.ss(A("ae_height"), 0.5, -0.5), col, _rgb(T, terrain["seabed"]))
+        col = T.mixc(A("ae_beach"), col, _rgb(T, terrain["sand"]))
+        col = T.mixc(T.clamp01(T.add(A("ae_cliff"), T.mul(A("ae_scree"), 0.6))), col, _rgb(T, terrain["rock"]))
+        col = T.mixc(A("ae_snow"), col, _rgb(T, (0.85, 0.87, 0.9)))
+    b = T.new("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": rough, "Alpha": alpha})
+    if alpha_attr:
+        T.L.new(T.mul(T.ss(T.out(T.new("ShaderNodeAttribute", attribute_name=alpha_attr, attribute_type='GEOMETRY'), "Fac"),
+                           0.3, 0.9), alpha), b.inputs["Alpha"])
+    o = T.new("ShaderNodeOutputMaterial")
+    o.target = 'EEVEE'
+    T.L.new(b.outputs[0], o.inputs["Surface"])
+    m.diffuse_color = (color[0], color[1], color[2], alpha)
+    m.roughness = rough
+    if alpha < 1.0 and hasattr(m, "surface_render_method"):
+        m.surface_render_method = 'BLENDED'
+
+
+def _bright(c, k=2.2):
+    return tuple(min(1.0, v * k) for v in c[:3])
+
+
 def build_presets():
     """All shared groups + per-preset terrain/water/rock/pebble/grass + foliage + debug materials."""
+    scale_group()
     haze_group()
     rock_group_granite()
     rock_group_basalt()
@@ -942,4 +1005,26 @@ def build_presets():
     out["bark"] = bark_material()
     out["foam"] = foam_material()
     out["debug"] = debug_material()
+    # viewport previews and Solid-view colours
+    for i, pr in enumerate(PRESETS):
+        pal, rk, key = pr["palette"], pr["rock"], pr["key"]
+        one = lambda c: c[len(c) // 2] if isinstance(c[0], (tuple, list)) else c      # some palette entries are ramps
+        gcol = _bright(one(pal["grass"]), 1.6)
+        solid = tuple(0.5 * a + 0.5 * min(1.0, b * 1.4) for a, b in zip(gcol, one(rk["mid"])))   # earthy, for Solid view
+        _preview(out["terrain"][i], solid, 0.85, terrain={"grass": gcol, "seabed": one(pal["seabed"]),
+                                                          "sand": one(pal["sand"]), "rock": one(rk["mid"])})
+        wc = tuple(0.08 + 0.35 * c for c in pr["water"]["absorb"][:3])
+        _preview(out["water"][i], wc, 0.08, alpha=0.55)
+        _preview(out["rock"][key], one(rk["mid"]), 0.8)
+        _preview(out["rock_wet"][key], tuple(c * 0.6 for c in one(rk["mid"])[:3]), 0.4)
+    for k, col in (("granite", (0.16, 0.15, 0.13)), ("basalt", (0.04, 0.04, 0.038)), ("chalk", (0.12, 0.1, 0.08)),
+                   ("sandstone", (0.4, 0.22, 0.11)), ("karst", (0.3, 0.29, 0.27))):
+        _preview(out["pebble"][k], col, 0.6)
+    for k, col in (("iceland", (0.17, 0.17, 0.05)), ("lush", (0.09, 0.15, 0.035)), ("dry", (0.24, 0.2, 0.1)),
+                   ("tropical", (0.08, 0.16, 0.035)), ("temperate", (0.1, 0.16, 0.04))):
+        _preview(out["grass"][k], col, 0.8)
+    for k, (greens, _t, _i, _b) in FOLIAGE.items():
+        _preview(out["fol"][k], _bright(greens[1]), 0.7)
+    _preview(out["bark"], (0.1, 0.07, 0.05), 0.9)
+    _preview(out["foam"], (0.8, 0.82, 0.84), 0.6, alpha=0.85, alpha_attr="ae_foam")
     return out

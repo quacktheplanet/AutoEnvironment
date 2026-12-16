@@ -4,6 +4,45 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.0.1 - 2026-12-16: works on any mesh, usable viewport
+
+First hands-on test (Blender 5.2.2 LTS on a cloud PC) found 1.0.0 unusable: far too slow, almost impossible
+to select anything, purple in the viewport, and it only really worked on a dense grid.
+
+### Added
+- **Make Landscape** works on any selected mesh: a plane, a cube, a modelled shape, at any size, open or
+  closed, rotated or scaled. The mesh is rebuilt at real scale inside the object (*Real-World Width*,
+  250 m by default) and the object is scaled down by the same factor, so it keeps its size and place.
+- **New Flat Plane**: a single quad that is already a seabed; cut it up and pull land out of it.
+- **Remove Landscape**.
+- Closed meshes keep their sides; only open sheets are skirted and trimmed.
+- Sea level, tree line and snow line are set from the shape's height when the landscape is made.
+- A simple second shader on every material for Blender's realtime engine, and a Solid-view colour.
+- Support for Blender 5.1.
+- `visual_test.py`: renders Make Landscape on a cube, a pulled plane and a modelled shape.
+
+### Fixed
+- **Purple viewport.** The terrain shader read about 40 attributes and the realtime engine refused it
+  ("uses too many attributes"). Reproduced here, then fixed: the full shader now feeds Cycles only.
+- **Could not select anything.** The landscape was drawn over the mesh in Edit Mode. It is now hidden while
+  editing unless *Live While Editing* is on.
+- **Unusably slow.** The viewport drew 3 to 5 million triangles of grass, pebbles and scree and rebuilt at
+  1.5 to 2 m detail. Ground cover is now off in the viewport (*Viewport Grass and Pebbles*), new
+  landscapes start at *Draft* (3 m), and the landform grid follows the viewport detail. The demo rebuilds
+  in about 3.5 s instead of 14 s on a 2-core CPU, with a few hundred instances instead of about 10,000.
+- The foam sheet no longer shows as white slabs in Solid view.
+
+### Changed
+- Removed New Blockout Grid and Add to Selected Mesh; Make Landscape and New Flat Plane replace them.
+- Haze, water depth and view-distance effects are divided by the object's scale, so a scaled-down
+  landscape renders like the full-size one (checked: mean difference 4 to 8 of 255 per channel).
+
+### Tested
+- `test_addon.py` passes on Blender 5.1.2, 5.2.6 LTS and 5.3.0. The zip is built with 5.1.2.
+- Granite Coast re-audited on the new generator: 0 overlaps, 0 folds.
+- Not tested: Blender's window itself, GPU rendering, the "full render preview was broken" report (no
+  details yet).
+
 ## 1.0.0 - 2026-12-16: installable add-on
 
 ### Added

@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "auto_environment"
-version = "1.0.0"
+version = "1.0.1"
 name = "AutoEnvironment"
 tagline = "Pull geometry and get a landscape in a real-world geology"
 maintainer = "quacktheplanet"
@@ -9,7 +9,7 @@ type = "add-on"
 website = "https://github.com/quacktheplanet/AutoEnvironment"
 tags = ["Geometry Nodes", "Scene", "Add Mesh"]
 
-blender_version_min = "5.2.0"
+blender_version_min = "5.1.0"
 
 license = ["SPDX:GPL-3.0-or-later"]
 copyright = ["2026 quacktheplanet"]
