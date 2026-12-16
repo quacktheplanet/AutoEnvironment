@@ -9,3 +9,4 @@ film_draft/
 film_run.log
 renders/
 presets*/
+build/

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Geology presets: one block of data per real-world rock / coast type.
 
 Each preset drives four layers of the system:

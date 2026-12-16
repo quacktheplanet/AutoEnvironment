@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Geometry-level rock styles (macro + meso forms) for each geology preset.
 
 Every style returns the same dict of fields so the preset dropdown can switch between them:

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Build the labelled preset comparison sheet: hero (left) and sea cave (right) per preset.
 usage: python3 make_sheet.py RENDER_DIR OUT.png "TITLE SUFFIX"
 """

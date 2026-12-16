@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Procedural materials for AutoEnvironment (Cycles/EEVEE, no image textures needed)."""
 import bpy
 from ae_nodes import NT

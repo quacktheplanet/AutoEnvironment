@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Sun + physical sky, Cycles settings and demo cameras."""
 import math
 import bpy

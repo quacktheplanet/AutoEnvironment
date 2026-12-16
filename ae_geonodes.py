@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """AutoEnvironment geometry-nodes group.
 
 Pull geometry out of a mesh; the modifier fuses it into one solid (SDF), weathers it, re-meshes it

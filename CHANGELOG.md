@@ -4,6 +4,33 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.0.0 - 2026-12-16: installable add-on
+
+### Added
+- **Blender extension** `auto_environment`, installed from `dist/auto_environment-1.0.0.zip` with
+  Install from Disk. The generator, its materials and its stand-in plants and rocks ship in
+  `ae_library.blend` inside the zip and are appended the first time they are needed.
+- **Sidebar panel** (3D Viewport > N > AutoEnv) with the Geology and View dropdowns and 26 of the 66
+  settings in five groups. All settings stay on the modifier.
+- Operators: **New Blockout Grid** (also in Add > Mesh), **Add to Selected Mesh**, **Demo Island**,
+  **Sun, Sky and Colour Setup**, and **Draft / Normal / Fine** viewport quality.
+- **Update While Editing** toggle in the panel.
+- `package_addon.py` builds the zip; `test_addon.py` installs it headless, runs every operator, evaluates
+  all five geologies and resolves every sidebar input.
+- GPL-3.0-or-later licence and SPDX headers.
+
+### Changed
+- New modifiers start at 2 m viewport detail (was 1.5 m), about 8 s per update instead of 14 s on the
+  demo with a 2-core CPU.
+
+### Tested
+- `test_addon.py` passes on Blender 5.2.6 LTS and 5.3.0. The zip is built with 5.2.6 so both can read it.
+- Not tested: the panel's appearance in Blender's window, GPU rendering, Blender 5.1 and older.
+
+### Not changed
+- The generator and the five presets are the same as 0.6.0, so the art-review scores stand.
+- The demo film still shows the 0.5.0 look.
+
 ## 0.6.0 - 2026-12-16: artifact audit and Clean Re-mesh
 
 A measured audit of every preset's terrain at render resolution (about 1.1 million triangles each) found

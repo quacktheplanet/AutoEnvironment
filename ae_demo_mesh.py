@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Demo input: a plain grid edited only with 'artist moves' (proportional grab + extrude)."""
 import math
 import bmesh

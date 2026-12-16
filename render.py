@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Render demo cameras.  python render.py file.blend OUTDIR --cams CAM_Hero,CAM_SeaCave --res 960x540 --spp 32
 --before renders the raw input mesh (clay) instead of the generated environment."""
 import os

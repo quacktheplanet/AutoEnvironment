@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Visual audit: each preset from the hero and sea-cave cameras, textured and with every material
 replaced by plain clay (so geometry and shading-normal faults cannot hide behind textures).
 usage: python audit_render.py BLEND OUTDIR "Preset Name" [WxH] [spp]

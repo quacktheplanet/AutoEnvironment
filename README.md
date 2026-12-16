@@ -10,28 +10,47 @@ chosen real-world geology, and scatters matching plants and rocks. It renders in
 The same blockout in all five geologies (left: wide view, right: sea cave). A one-minute demo film is in
 [docs/AutoEnvironment_Demo.mp4](docs/AutoEnvironment_Demo.mp4).
 
-**Status:** working prototype, version 0.6.0. Five geology presets. Built and tested with Blender 5.3
-(the `bpy` 5.3.0 wheel) on CPU. See [CHANGELOG.md](CHANGELOG.md) for what changed and when, and
-[ROADMAP.md](ROADMAP.md) for what is next.
+**Status:** version 1.0.0, a free Blender add-on under GPL-3.0-or-later. Five geology presets. Needs
+Blender 5.2 LTS or newer; tested on 5.2.6 LTS and 5.3.0, on CPU. See [CHANGELOG.md](CHANGELOG.md) for
+what changed and when, and [ROADMAP.md](ROADMAP.md) for what is next.
+
+## Install
+1. Download [dist/auto_environment-1.0.0.zip](dist/auto_environment-1.0.0.zip). Do not unzip it.
+2. In Blender: Edit > Preferences > Get Extensions. Open the menu at the top right, choose
+   **Install from Disk** and pick the zip.
+3. In the 3D Viewport press **N** and open the **AutoEnv** tab.
 
 ## Quick start
-1. Open `AutoEnvironment.blend` in Blender 5.x.
-2. Select **AE_Terrain**, press Tab and extrude faces. The modifier updates live.
-3. Pick a **Geology** at the top of the modifier.
-4. Render with Cycles. Renders use the full-resolution settings automatically.
+- **Demo Island** builds the 256 m demo with a sun, sky and camera. Pick a **Geology** and render.
+- **New Blockout Grid** makes a flat seabed grid. Tab into Edit Mode and extrude faces upward: they become
+  land, cliffs and caves. Push faces sideways for overhangs.
+- **Add to Selected Mesh** puts the generator on your own mesh. Open sheets such as grids work best.
+- One Blender unit is one metre, and sea level is Z = 0.
 
-To rebuild the file from source:
+The sidebar shows the 26 settings that matter most, in five groups: Landform, Rock, Sea and Zones, Plants
+and Rocks, Quality and Speed. All 66 settings are on the modifier in Properties > Modifiers.
 
+**Speed.** Every edit rebuilds the landscape. On the demo island with a 2-core CPU that takes about 3.5 s at
+*Draft* viewport quality, 8 s at *Normal* and 14 s at *Fine*; a full-quality render update takes about
+160 s. Use *Draft* while blocking out, or turn off **Update While Editing**.
+
+## Build from source
 ```
-blender -b -P build.py -- --out AutoEnvironment.blend
+python package_addon.py                          # dist/auto_environment-<version>.zip
+python test_addon.py dist/auto_environment-1.0.0.zip
+python build.py --out AutoEnvironment.blend      # the demo file with four cameras
 ```
-
-or, with the `bpy` wheel installed (`pip install bpy`), `python build.py --out AutoEnvironment.blend`.
+These need a Python with the `bpy` wheel (`pip install bpy`), or run them with `blender -b -P <script>`.
+`AutoEnvironment.blend` in this repository is that demo file (saved with Blender 5.2.6), ready to open
+without installing anything.
 
 ## What is in this repository
 | Path | What it is |
 |---|---|
-| `AutoEnvironment.blend` | The system plus the demo island, ready to open |
+| `addon/` | The add-on: operators, sidebar panel and extension manifest |
+| `package_addon.py`, `test_addon.py` | Build the installable zip; test it headless on any Blender version |
+| `dist/` | The built add-on zip |
+| `AutoEnvironment.blend` | The generator plus the demo island and cameras, ready to open |
 | `build.py` | Rebuilds the `.blend` from the modules below |
 | `ae_geonodes.py` | The Geometry Nodes generator: landform, zones, rock, clean re-mesh, scatter, sea |
 | `ae_geology.py` | The five presets as data: one block of numbers, colours and plant families each |
@@ -196,5 +215,10 @@ set real Tree Line and Snow Line values and use a coarser voxel size.
 - Scatter is only checked by eye: trees or rocks can still intersect each other.
 - The water surface is flat geometry with bump waves. For low hero angles, add an Ocean modifier.
 - There is no automatic wave-cut platform or seabed skirt yet; shape the shallows in the input mesh.
-- It is a `.blend` plus build scripts, not yet a packaged Blender add-on.
+- The add-on's operators and inputs are covered by an automated test, which cannot open Blender's window.
+  Layout problems in the sidebar are possible; please report them.
+- Only CPU rendering has been tested.
 - The demo film was rendered before the artifact fixes of 0.6.0 and still shows the old torn edges.
+
+## Licence
+GPL-3.0-or-later. See [LICENSE](LICENSE).

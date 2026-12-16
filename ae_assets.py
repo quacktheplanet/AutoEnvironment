@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Procedural proxy assets. Swap any collection's contents for real assets (Megascans, SpeedTree...)
 and the scatter picks them up: one object per variant, origin at the base, +Z up, metres."""
 import math

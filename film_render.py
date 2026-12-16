@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Demo-film renders: the blockout part-way through its pulls, as clay or as a finished geology.
 usage: python film_render.py BLEND OUTDIR JOBS.json
 job: {"name": "...", "mode": "clay"|"style", "stage": 1-5, "t": 0-1, "geo": "Granite Coast", "cam": "CAM_Film",

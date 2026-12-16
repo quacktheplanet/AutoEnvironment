@@ -1,6 +1,6 @@
 # Roadmap
 
-A snapshot of the project tracker as of 2026-12-16 (version 0.6.0).
+A snapshot of the project tracker as of 2026-12-16 (version 1.0.0).
 
 ## Phases
 | # | Phase | Item | Status |
@@ -20,7 +20,8 @@ A snapshot of the project tracker as of 2026-12-16 (version 0.6.0).
 | 13 | Large scale | Climate gradients over hundreds to thousands of km (temperature, rainfall, rain shadow) | Backlog |
 | 14 | Large scale | Geologic provinces map | Backlog |
 | 15 | Large scale | Scale-aware detail and tiling | Backlog |
-| 16 | Plugin | Blender add-on panel: preset browser, demo scenes, mask painting, bake, export | Backlog |
+| 16 | Plugin | Blender add-on: installable extension, sidebar panel, blockout and demo buttons | Done in 1.0.0 |
+| 16b | Plugin | Preset browser with thumbnails, mask painting, bake, export | Backlog |
 | 17 | Plugin | Presets as shareable files | Backlog |
 | 18 | Unreal | Port the rules to Unreal 5 (Landscape, PCG, runtime material) | Backlog |
 

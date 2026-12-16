@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Assemble the one-minute demo film from the stills in film_src/ (see film_render.py).
 usage: python3 film_make.py [--preview]     -> film_out/AutoEnvironment_Demo.mp4
 One encoded file per scene, joined with the concat demuxer; the soundtrack is synthesised here.

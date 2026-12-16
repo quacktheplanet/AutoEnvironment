@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Tiny node-building helpers shared by the shader and geometry-node builders (Blender 4.2+ / 5.x)."""
 import bpy
 

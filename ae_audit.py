@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Mesh audit: measures the generated terrain for the faults that show up as render artifacts.
 usage: python ae_audit.py BLEND "Preset Name" OUT.json [--set "Name=val;..."]
 Counts self-intersections (overlapping geometry), fold-overs, loose shells, holes, non-manifold edges,
