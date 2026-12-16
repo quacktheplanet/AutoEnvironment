@@ -39,15 +39,15 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 All presets: keep more of the summit's height through the landform reshape.
 
 ## Geology library
-Built so far: 7 of 24. The other 17 are built in this order, quickest first. Estimates are working time to
+Built so far: 9 of 24. The other 15 are built in this order, quickest first. Estimates are working time to
 the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 
 | Order | Geology | Real places | Estimate | Why |
 |---|---|---|---|---|
 | 1 | Orange-lichen granite | Bay of Fires | done in 1.1.0 | Granite with rounder forms and an orange lichen palette |
 | 2 | Sandstone mesas and buttes | Monument Valley | done in 1.1.0 | Sandstone over a sloping shale apron |
-| 3 | Limestone stacks and arches | Twelve Apostles, Durdle Door | 1-2 h | Chalk rules with golden layered limestone |
-| 4 | Layered flagstone cliffs | Cliffs of Moher | 1-2 h | Flat-lying beds: basalt-style benches, sedimentary rock |
+| 3 | Limestone stacks and arches | Twelve Apostles, Durdle Door | done in 1.1.0 | Chalk rules with golden layered limestone |
+| 4 | Layered flagstone cliffs | Cliffs of Moher | done in 1.1.0 | Flat-lying beds: basalt-style benches, sedimentary rock |
 | 5 | Tropical granite boulders | Anse Source d'Argent | 2-3 h | Granite boulders with flutes, plus a palm tree |
 | 6 | Granite domes and big walls | Yosemite | 3-4 h | Exfoliation sheets, large talus |
 | 7 | Sandstone fins and arches | Arches NP | 3-4 h | Parallel fins, freestanding arches |
@@ -74,3 +74,5 @@ the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 | Tower karst seascape | Hạ Long Bay, Phang Nga Bay, El Nido | 3.5 / 5 |
 | Orange-lichen granite | Bay of Fires | not reviewed |
 | Sandstone mesas | Monument Valley | not reviewed |
+| Limestone stacks | Twelve Apostles, Durdle Door | not reviewed |
+| Flagstone cliffs | Cliffs of Moher | not reviewed |

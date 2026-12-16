@@ -607,8 +607,10 @@ def rock_group_chalk():
     stain = T.ss(T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.12)), 0.12, 3.0, 0.6), 0.55, 0.75)
     c = T.mixc(T.mul(stain, 0.45), c, _rgb(T, (0.42, 0.33, 0.22)))
     grey = T.ss(T.noise(p, 0.03, 3.0, 0.55), 0.45, 0.7)
-    c = T.mixc(T.mul(grey, 0.35), c, _rgb(T, (0.4, 0.41, 0.37)))
-    c = T.mixc(T.mul(T.ss(T.out(gi, "Carve"), 0.3, 0.8), 0.5), c, _rgb(T, (0.8, 0.79, 0.75)))
+    # grey patches and freshly eroded faces follow the geology's own colours (white chalk stays white,
+    # golden limestone stays golden): Mid x 0.7 and Light x 1.12 match the old fixed chalk values
+    c = T.mixc(T.mul(grey, 0.35), c, T.v('SCALE', T.out(gi, "Mid"), scale=0.7))
+    c = T.mixc(T.mul(T.ss(T.out(gi, "Carve"), 0.3, 0.8), 0.5), c, T.v('SCALE', T.out(gi, "Light"), scale=1.12))
     c = T.mixc(T.mul(flint, 0.95), c, T.out(gi, "Accent"))
     rough = T.sub(0.88, T.mul(flint, 0.35))
     pits = T.inv(T.ss(T.voronoi(p, 5.0, feature='F1'), 0.0, 0.25))

@@ -13,12 +13,18 @@ Not yet scored by the art review.
   bright orange from the splash zone up, white quartz sand, clear turquoise water, coastal heath.
 - **Sandstone Mesas** (Monument Valley): sheer red walls over debris aprons, flat tops, a red desert
   floor to the horizon instead of a sea, sparse juniper, pinyon and sage.
+- **Limestone Stacks** (Twelve Apostles, Durdle Door): golden layered limestone, sheer cliffs under a flat
+  grassy plateau, stacks with undercut bases, sandy coves, blue-green water.
+- **Flagstone Cliffs** (Cliffs of Moher): dark thinly bedded sandstone and shale ribbed with ledges, green
+  grass to the edge, boulder beaches, dark Atlantic water.
 - Per-geology settings for the new looks: lichen band height and cover, lichen on loose boulders, how
   much rock pattern stays on gentle slopes, extra talus for debris aprons, sandstone bleaching, and
   "no sea" (a desert floor at Sea Level).
 - `AGENTS.md`, `CLAUDE.md`, `ae_render.py` (mesh file in, render out), `list_inputs.py` and
   `docs/inputs.md`.
 - Pebbles for a new geology take their colours from its rock unless given their own.
+- The chalk shader's grey patches and freshly eroded faces now follow the geology's own rock colours
+  (they were fixed off-white). Chalk Cliffs looks the same.
 
 ### Known issues
 - The crossing diagonal joints of the granite style still quilt smooth domes, in both granite geologies.

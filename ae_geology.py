@@ -152,6 +152,48 @@ PRESETS = [
         assets=dict(trees="juniper", trees_high="pinyon", shrubs="sage", grass="dry", rocks="hull",
                     pebbles="round", stalactites="none", cliffrocks="slab"),
     ),
+    dict(
+        key="limestone", name="Limestone Stacks",
+        ref="Twelve Apostles (Victoria), Durdle Door (Dorset), Ponta da Piedade (Algarve)",
+        # Soft golden limestone in horizontal beds: sheer cliffs under a flat grassy plateau, stacks with
+        # undercut bases, arches and sea caves, sandy coves, blue-green Southern Ocean water, low coastal scrub.
+        gn=dict(style=STYLE_CHALK, feature=1.2, relief=0.5, big=3.0, notch=1.0, weather=-1,
+                trees=0.0, trees_high=0.0, shrubs=1.3, grass=1.2, boulders=0.5, pebbles=0.5,
+                stalactites=0.0, cliffrocks=0.0, steep_veg=0.0, dryness=0.3, slab=0.3, micro=0.05, pavement=0.0, soft_tops=0.0, splash=1.0, shrub_scale=0.6, soft_coast=0.0, soft_inland=0.6, soft_radius=14.0, scree_off=6, cliff_off=6,
+                macro=0.9, macro_r=18.0, macro_land=3.0, macro_terrace=0.0, macro_towers=0.0, macro_tower_size=46.0, macro_gap=5.0, cave_keep=10.0, cave_slot=6.0, cave_slot_gap=22.0, cave_round=3.0, tree_sea_gap=0.0, lichen_band=3.0, slope_rock=0.08, sea_show=1.0, talus_add=0),
+        palette=dict(grass=((0.06, 0.10, 0.03), (0.10, 0.13, 0.04), (0.17, 0.16, 0.07)),
+                     floor=((0.06, 0.05, 0.025), (0.05, 0.07, 0.02)),
+                     alpine=((0.12, 0.12, 0.06), (0.09, 0.1, 0.05)),
+                     sand=((0.48, 0.32, 0.15), (0.60, 0.43, 0.22)),
+                     gravel=((0.2, 0.13, 0.06), (0.36, 0.24, 0.12)),
+                     seabed=(0.42, 0.31, 0.17), splash=(0.12, 0.1, 0.06), lichen=(0.45, 0.35, 0.15)),
+        rock=dict(light=(0.52, 0.31, 0.12), mid=(0.40, 0.225, 0.085), dark=(0.19, 0.10, 0.04),
+                  accent=(0.24, 0.13, 0.055)),
+        water=dict(absorb=(0.16, 0.62, 0.7), density=0.4, scatter=(0.3, 0.6, 0.6), sdensity=0.035),
+        assets=dict(trees="none", trees_high="none", shrubs="heath", grass="lush", rocks="hull",
+                    pebbles="round", stalactites="none", cliffrocks="none"),
+    ),
+    dict(
+        key="flagstone", name="Flagstone Cliffs",
+        ref="Cliffs of Moher (Ireland), Kilkee (Ireland)",
+        # Flat-lying dark sandstone, siltstone and shale in thin beds: sheer walls ribbed by ledges, green grass
+        # to the very edge, boulder beaches at the foot, dark grey-green Atlantic water.
+        gn=dict(style=STYLE_CHALK, feature=0.6, relief=1.6, big=3.0, notch=0.5, weather=-2,
+                trees=0.0, trees_high=0.0, shrubs=0.5, grass=1.5, boulders=1.0, pebbles=1.0,
+                stalactites=0.0, cliffrocks=0.6, steep_veg=0.0, dryness=0.1, slab=0.6, micro=0.06, pavement=0.0, soft_tops=0.0, splash=1.2, shrub_scale=0.6, soft_coast=0.0, soft_inland=0.5, soft_radius=14.0, scree_off=8, cliff_off=4,
+                macro=0.9, macro_r=24.0, macro_land=3.0, macro_terrace=0.0, macro_towers=0.0, macro_tower_size=46.0, macro_gap=5.0, cave_keep=8.0, cave_slot=0.0, cave_slot_gap=20.0, cave_round=2.0, tree_sea_gap=0.0, lichen_band=3.0, slope_rock=0.08, sea_show=1.0, talus_add=0),
+        palette=dict(grass=((0.04, 0.11, 0.02), (0.07, 0.14, 0.03), (0.12, 0.15, 0.05)),
+                     floor=((0.04, 0.05, 0.02), (0.03, 0.06, 0.015)),
+                     alpine=((0.1, 0.12, 0.05), (0.07, 0.09, 0.04)),
+                     sand=((0.12, 0.11, 0.09), (0.2, 0.18, 0.15)),
+                     gravel=((0.06, 0.055, 0.05), (0.16, 0.15, 0.13)),
+                     seabed=(0.1, 0.1, 0.09), splash=(0.025, 0.025, 0.025), lichen=(0.4, 0.38, 0.2)),
+        rock=dict(light=(0.2, 0.18, 0.15), mid=(0.12, 0.108, 0.09), dark=(0.04, 0.037, 0.032),
+                  accent=(0.012, 0.011, 0.01)),
+        water=dict(absorb=(0.1, 0.45, 0.55), density=0.6, scatter=(0.15, 0.35, 0.4), sdensity=0.02),
+        assets=dict(trees="none", trees_high="none", shrubs="gorse", grass="lush", rocks="hull",
+                    pebbles="round", stalactites="none", cliffrocks="slab"),
+    ),
 ]
 
 SLOTS = ["Trees Lowland", "Trees Highland", "Shrubs", "Grass", "Boulders", "Scree", "Pebbles",

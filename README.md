@@ -10,7 +10,7 @@ chosen real-world geology, and scatters matching plants and rocks. It renders in
 The same blockout in all five geologies (left: wide view, right: sea cave). A one-minute demo film is in
 [docs/AutoEnvironment_Demo.mp4](docs/AutoEnvironment_Demo.mp4).
 
-**Status:** version 1.1.0, a free Blender add-on under GPL-3.0-or-later. Seven geology presets. Needs
+**Status:** version 1.1.0, a free Blender add-on under GPL-3.0-or-later. Nine geology presets. Needs
 Blender 5.1 or newer; tested on 5.1.2, 5.2.6 LTS and 5.3.0, on CPU. See [CHANGELOG.md](CHANGELOG.md) for
 what changed and when, and [ROADMAP.md](ROADMAP.md) for what is next.
 
