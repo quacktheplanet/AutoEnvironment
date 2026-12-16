@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.blend1
+# render and audit output
+audit/
+film_src/
+film_out/
+film_draft/
+film_run.log
+renders/
+presets*/

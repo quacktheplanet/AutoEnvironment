@@ -1,0 +1,911 @@
+[
+{
+"name": "clay_s1_f0",
+"mode": "clay",
+"stage": 1,
+"t": 0.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s1_f1",
+"mode": "clay",
+"stage": 1,
+"t": 0.08,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s1_f2",
+"mode": "clay",
+"stage": 1,
+"t": 0.25,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s1_f3",
+"mode": "clay",
+"stage": 1,
+"t": 0.5,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s1_f4",
+"mode": "clay",
+"stage": 1,
+"t": 0.78,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s1_f5",
+"mode": "clay",
+"stage": 1,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s1_f6",
+"mode": "clay",
+"stage": 1,
+"t": 1.1,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s1_f7",
+"mode": "clay",
+"stage": 1,
+"t": 1.04,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s1_f8",
+"mode": "clay",
+"stage": 1,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s2_f1",
+"mode": "clay",
+"stage": 2,
+"t": 0.08,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s2_f2",
+"mode": "clay",
+"stage": 2,
+"t": 0.25,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s2_f3",
+"mode": "clay",
+"stage": 2,
+"t": 0.5,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s2_f4",
+"mode": "clay",
+"stage": 2,
+"t": 0.78,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s2_f5",
+"mode": "clay",
+"stage": 2,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s2_f6",
+"mode": "clay",
+"stage": 2,
+"t": 1.1,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s2_f7",
+"mode": "clay",
+"stage": 2,
+"t": 1.04,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s2_f8",
+"mode": "clay",
+"stage": 2,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s3_f1",
+"mode": "clay",
+"stage": 3,
+"t": 0.08,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s3_f2",
+"mode": "clay",
+"stage": 3,
+"t": 0.25,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s3_f3",
+"mode": "clay",
+"stage": 3,
+"t": 0.5,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s3_f4",
+"mode": "clay",
+"stage": 3,
+"t": 0.78,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s3_f5",
+"mode": "clay",
+"stage": 3,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s3_f6",
+"mode": "clay",
+"stage": 3,
+"t": 1.1,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s3_f7",
+"mode": "clay",
+"stage": 3,
+"t": 1.04,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s3_f8",
+"mode": "clay",
+"stage": 3,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s4_f1",
+"mode": "clay",
+"stage": 4,
+"t": 0.08,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s4_f2",
+"mode": "clay",
+"stage": 4,
+"t": 0.25,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s4_f3",
+"mode": "clay",
+"stage": 4,
+"t": 0.5,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s4_f4",
+"mode": "clay",
+"stage": 4,
+"t": 0.78,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s4_f5",
+"mode": "clay",
+"stage": 4,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s4_f6",
+"mode": "clay",
+"stage": 4,
+"t": 1.1,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s4_f7",
+"mode": "clay",
+"stage": 4,
+"t": 1.04,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s4_f8",
+"mode": "clay",
+"stage": 4,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s5_f1",
+"mode": "clay",
+"stage": 5,
+"t": 0.08,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s5_f2",
+"mode": "clay",
+"stage": 5,
+"t": 0.25,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s5_f3",
+"mode": "clay",
+"stage": 5,
+"t": 0.5,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s5_f4",
+"mode": "clay",
+"stage": 5,
+"t": 0.78,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s5_f5",
+"mode": "clay",
+"stage": 5,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s5_f6",
+"mode": "clay",
+"stage": 5,
+"t": 1.1,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s5_f7",
+"mode": "clay",
+"stage": 5,
+"t": 1.04,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "clay_s5_f8",
+"mode": "clay",
+"stage": 5,
+"t": 1.0,
+"res": [
+768,
+432
+],
+"spp": 8
+},
+{
+"name": "fin_CAM_Hero_Granite_Coast",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Granite Coast",
+"cam": "CAM_Hero",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_SeaCave_Granite_Coast",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Granite Coast",
+"cam": "CAM_SeaCave",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_Hero_Columnar_Basalt",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Columnar Basalt",
+"cam": "CAM_Hero",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_SeaCave_Columnar_Basalt",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Columnar Basalt",
+"cam": "CAM_SeaCave",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_Hero_Chalk_Cliffs",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Chalk Cliffs",
+"cam": "CAM_Hero",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_SeaCave_Chalk_Cliffs",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Chalk Cliffs",
+"cam": "CAM_SeaCave",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_Hero_Navajo_Sandstone",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Navajo Sandstone",
+"cam": "CAM_Hero",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_SeaCave_Navajo_Sandstone",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Navajo Sandstone",
+"cam": "CAM_SeaCave",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_Hero_Tower_Karst",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Tower Karst",
+"cam": "CAM_Hero",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "fin_CAM_SeaCave_Tower_Karst",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Tower Karst",
+"cam": "CAM_SeaCave",
+"res": [
+960,
+540
+],
+"spp": 16,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0
+}
+},
+{
+"name": "s5_Granite_Coast",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Granite Coast",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s5_Columnar_Basalt",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Columnar Basalt",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s5_Chalk_Cliffs",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Chalk Cliffs",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s5_Navajo_Sandstone",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Navajo Sandstone",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s5_Tower_Karst",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Tower Karst",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s1_Granite_Coast",
+"mode": "style",
+"stage": 1,
+"t": 1.0,
+"geo": "Granite Coast",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s1_Tower_Karst",
+"mode": "style",
+"stage": 1,
+"t": 1.0,
+"geo": "Tower Karst",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s2_Columnar_Basalt",
+"mode": "style",
+"stage": 2,
+"t": 1.0,
+"geo": "Columnar Basalt",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s2_Navajo_Sandstone",
+"mode": "style",
+"stage": 2,
+"t": 1.0,
+"geo": "Navajo Sandstone",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s3_Chalk_Cliffs",
+"mode": "style",
+"stage": 3,
+"t": 1.0,
+"geo": "Chalk Cliffs",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s3_Granite_Coast",
+"mode": "style",
+"stage": 3,
+"t": 1.0,
+"geo": "Granite Coast",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s4_Navajo_Sandstone",
+"mode": "style",
+"stage": 4,
+"t": 1.0,
+"geo": "Navajo Sandstone",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "s4_Tower_Karst",
+"mode": "style",
+"stage": 4,
+"t": 1.0,
+"geo": "Tower Karst",
+"cam": "CAM_Film",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "ctl_lf0",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Granite Coast",
+"cam": "CAM_Hero",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 0.0,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "ctl_lf05",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Granite Coast",
+"cam": "CAM_Hero",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 0.5,
+"Cave Style": 1.0,
+"Render Voxel Size": 0.5
+}
+},
+{
+"name": "ctl_cave0",
+"mode": "style",
+"stage": 99,
+"t": 1.0,
+"geo": "Chalk Cliffs",
+"cam": "CAM_SeaCave",
+"res": [
+768,
+432
+],
+"spp": 10,
+"set": {
+"Landform": 1.0,
+"Cave Style": 0.0,
+"Render Voxel Size": 0.5
+}
+}
+]

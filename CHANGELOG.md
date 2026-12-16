@@ -1,0 +1,118 @@
+# Changelog
+
+Every change to AutoEnvironment, newest first. Each version that changed the look was scored by an
+independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
+in [docs/history/](docs/history/).
+
+## 0.6.0 - 2026-12-16: artifact audit and Clean Re-mesh
+
+A measured audit of every preset's terrain at render resolution (about 1.1 million triangles each) found
+faces overlapping and folding through each other in all five. Cause: rock relief, the wave notch and the
+silhouette pull moved the surface after it was meshed.
+
+| Preset | Overlapping face pairs | Fold-overs | Inward shading normals |
+|---|---|---|---|
+| Granite Coast | 7,364 → 0 | 2,352 → 0 | 2,026 → 1 |
+| Columnar Basalt | 821 → 0 | 6,973 → 0 | 4,081 → 3 |
+| Chalk Cliffs | 38 → 0 | 670 → 0 | 199 → 0 |
+| Navajo Sandstone | 3,212 → 0 | 1,109 → 0 | 1,147 → 2 |
+| Tower Karst | 384 → 0 | 1,561 → 0 | 1,286 → 0 |
+
+Full numbers: [docs/audit/](docs/audit/). Picture: [docs/artifact_audit_before_after.jpg](docs/artifact_audit_before_after.jpg).
+
+### Added
+- **Clean Re-mesh** (Shape panel, on by default). After all displacement the surface is closed, converted
+  back to a volume and meshed once more, so it cannot cross itself. Gaps and blades thinner than one voxel
+  are sealed or removed, zero-area faces are welded, and loose points and stray shells are deleted. Every
+  `ae_*` mask is carried over from the old surface.
+- `ae_audit.py` and `audit_run.sh`: count overlaps, folds, loose shells, holes, non-manifold edges,
+  degenerate and sliver triangles, and inward shading normals.
+- `audit_render.py` and `audit_render_run.sh`: render each preset textured and with every material replaced
+  by plain clay.
+
+### Fixed
+- Water shader exceeded Cycles' closure limit ("Maximum number of closures exceeded: 77 > 64"). Its two
+  volume nodes are now one; the water renders the same.
+- Basalt: broken column pieces stood on cliff rims like fence posts. They now lie on their sides.
+- Basalt: column outlines smeared into a quilted mosaic on oblique faces. They fade there, and cross
+  joints are kept to walls.
+- Boulders, scree and cliff slabs were faceted low-poly hulls. They are subdivided and relaxed so they
+  shade smoothly.
+- Grass tufts on near-vertical walls read as specks of dirt. Grass stops at about 55 degrees.
+- The re-mesh stage silently lost its closing slab because a later variable reused the name `cap`.
+
+### Changed
+- A full-resolution update of the 256 m demo takes about 160 s on 2 CPU cores, up from about 135 s.
+- Rock detail finer than about two voxels is slightly softer.
+
+### Not checked
+- The after-fix audit of the final file was run on Granite Coast only. The other four were audited on the
+  same terrain code just before the last material and rock-asset changes.
+- Scatter (trees, shrubs, rocks) was checked by eye, not measured.
+- The demo film was not re-rendered.
+
+## 0.5.0 - 2026-12-08: Cave Style and the demo film
+
+### Added
+- **Cave Style** slider (Landform panel, 0 to 1). At 0 caves and overhangs stay exactly as modelled. At 1
+  the cave stays where it was put but takes the rock's own shape: granite joint slot, basalt arched cave
+  (at most 14 m), chalk narrow arch (at most 13 m), sandstone rounded alcove, karst 3.5 m tidal notch.
+- One-minute demo film, 1280×720 with a synthesised soundtrack: the blockout is pulled out in five moves
+  and bursts into the geologies. `film_render.py`, `film_jobs.json`, `film_run.sh`, `film_make.py`.
+- `ae_demo_mesh.build_demo_bmesh(stage, t)` builds the blockout part-way through its five pulls.
+
+### Not reviewed
+- This version was not scored by the art review.
+
+## 0.4.0 - 2026-12-07: Landform reshape
+
+Review round 3: granite 3, basalt 3, chalk 3, sandstone 2.5, karst 3.5 (average 3.0, was 2.8).
+
+### Added
+- **Landform** and **Landform Scale** (Landform panel). Each geology reshapes the blockout's height and
+  outline at full tier scale before any rock detail: granite whalebacks, basalt lava-flow benches of about
+  9 m, chalk downland behind one sheer sea wall, sandstone domes, karst towers split by drowned corridors.
+  Landform 0 returns the blockout unchanged. Modelled caves and overhangs are kept.
+- No trees within 40 m of the sea on the granite coast.
+- Joints, slots and alcoves fade to smooth slab on moderate slopes.
+
+### Reviewer notes still open
+- Summit relief dropped in every preset; granite and sandstone share one dome skyline.
+- Basalt benches are too regular; the chalk hill is too steep for downland.
+
+## 0.3.0 - 2026-12-07: silhouette shaping
+
+Review round 2: granite 2.5, basalt 3, chalk 2.5, sandstone 2.5, karst 3.5 (average 2.8, was 2.4).
+
+### Added
+- **Silhouette** panel: Softness, Soft Radius, Thin Feature Protection. The surface is pulled toward a
+  heavily smoothed copy of the solid, by different amounts on the coast and inland per geology.
+- Shore rules: basalt column pavement stepping into the sea, a 12 m sandstone bathtub ring with no plants
+  below it, karst scrub on walls up to about 88 degrees, chalk grass on scarps up to about 42 degrees.
+- Cliff rocks only sit on ledges.
+
+### Fixed
+- The demo's sea stacks were built narrower than intended (4 × 2 m instead of 6 × 6 m), and carving ate
+  thin features. Stacks now keep their width; carving and the pull are capped at 10% of local thickness
+  per side.
+
+## 0.2.0 - 2026-12-07: five geologies
+
+Review round 1: granite 2, basalt 3, chalk 2, sandstone 2, karst 3 (average 2.4).
+
+### Added
+- **Geology** dropdown with five presets, each with its own rock pattern, shader, water, shore and plants:
+  Granite Coast, Columnar Basalt, Chalk Cliffs, Navajo Sandstone, Tower Karst.
+- **Natural Variety** panel: sun-facing and shaded slopes, wind exposure and lean, drainage hollows.
+- **View** dropdown: Final, Zones, Slope, Height.
+- A library of 24 candidate geologies to build one at a time (now [ROADMAP.md](ROADMAP.md)).
+
+## 0.1.0 - 2026-12-06: first build
+
+### Added
+- The pull-geometry generator for Blender 5.x: a blockout sheet is fused into a solid, weathered and
+  re-meshed, then every point is classified by height above sea level, slope, enclosure, convexity and
+  distance to sea and cliffs.
+- Zones: seabed, shingle, beach, splash zone, meadow, forest, scree, cliff, talus, alpine, snow, cave.
+- Granite-style jointed rock, scatter of procedural trees, shrubs, grass and rocks, a sea with depth
+  colour and shoreline foam, sun and sky, four demo cameras, Cycles renders.
