@@ -39,6 +39,7 @@ os.makedirs(outdir, exist_ok=True)
 jobs = json.load(open(jobs_path))
 last_key = None
 n_style = 0
+applied = {}
 for j in jobs:
     out = os.path.join(outdir, j["name"] + ".png")
     if os.path.exists(out):
@@ -59,9 +60,14 @@ for j in jobs:
     raw.hide_render = not clay_mode
     sea.hide_render = not clay_mode
     if not clay_mode:
-        ae_geonodes.set_input(mod, "Geology", j["geo"])
-        for k, v in j.get("set", {}).items():
-            ae_geonodes.set_input(mod, k, v)
+        # Only touch inputs that change. With persistent render data the landscape is then rebuilt only
+        # when it has to be, so the hero and sea-cave shots of one geology share a single rebuild.
+        want = dict(j.get("set", {}), Geology=j["geo"])
+        for k, v in want.items():
+            if applied.get(k) != v:
+                ae_geonodes.set_input(mod, k, v)
+                applied[k] = v
+        sc.render.use_persistent_data = True
     sc.camera = bpy.data.objects[j.get("cam", "CAM_Film")]
     sc.render.resolution_x, sc.render.resolution_y = j.get("res", [960, 540])
     sc.render.resolution_percentage = 100
@@ -71,7 +77,10 @@ for j in jobs:
     bpy.ops.render.render(write_still=True)
     print(f"RENDERED {out} in {time.time() - t0:.1f}s", flush=True)
     n_style += 0 if clay_mode else 1
-    if n_style >= 4:          # fresh process every few generator renders keeps memory flat
+    nxt = next((k for k in jobs[jobs.index(j) + 1:] if not os.path.exists(os.path.join(outdir, k["name"] + ".png"))), None)
+    same_next = nxt is not None and nxt.get("geo") == j.get("geo") and nxt.get("set") == j.get("set") and \
+        nxt.get("stage", 99) == j.get("stage", 99)
+    if n_style >= 4 and not same_next:     # fresh process every few generator renders keeps memory flat
         print("PARTIAL", flush=True)
         sys.exit(0)
 print("JOBSDONE", flush=True)

@@ -37,6 +37,13 @@ to select anything, purple in the viewport, and it only really worked on a dense
 - Haze, water depth and view-distance effects are divided by the object's scale, so a scaled-down
   landscape renders like the full-size one (checked: mean difference 4 to 8 of 255 per channel).
 
+### Demo film
+- Re-rendered with the 1.0.1 generator, so the torn edges of the old cut are gone.
+- New segment: a default cube, a plane with a few faces pulled up, and a sphere, cube and cone pushed
+  together, each shown as Solid view draws them and then after Make Landscape (tower karst, Navajo
+  sandstone, chalk cliffs). Rendered through the add-on itself by `film_anymesh.py`.
+- The finale is shorter to make room; the film is still 60 seconds. `film_all.sh` runs the whole pipeline.
+
 ### Tested
 - `test_addon.py` passes on Blender 5.1.2, 5.2.6 LTS and 5.3.0. The zip is built with 5.1.2.
 - Granite Coast re-audited on the new generator: 0 overlaps, 0 folds.

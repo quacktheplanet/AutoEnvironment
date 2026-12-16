@@ -199,13 +199,29 @@ def scene_finale(idx):
     k, name, ref = PRESETS[idx]
     sc = Scene(f"s{10 + idx:02d}_finale")
     ov = overlay(hud="RENDER", hud_on=True, caption="SAME BLOCKOUT", name=name, ref=ref)
-    hold(sc, still(f"fin_CAM_Hero_{k}"), 8 * BEAT, ov, 1.0, 1.09, 0.42, 0.52)
-    hold(sc, still(f"fin_CAM_SeaCave_{k}"), 4 * BEAT, ov, 1.06, 1.0, 0.5, 0.55)
+    hold(sc, still(f"fin_CAM_Hero_{k}"), 5 * BEAT, ov, 1.0, 1.07, 0.42, 0.52)
+    hold(sc, still(f"fin_CAM_SeaCave_{k}"), 2 * BEAT, ov, 1.05, 1.0, 0.5, 0.55)
+    return sc.close()
+
+
+ANY = [("cube", "A DEFAULT CUBE", "Tower_Karst"),
+       ("plane", "A PLANE WITH A FEW FACES PULLED UP", "Navajo_Sandstone"),
+       ("modelled", "A SPHERE, A CUBE AND A CONE", "Chalk_Cliffs")]
+
+
+def scene_anymesh(idx):
+    """The add-on's own workflow: an ordinary mesh as Solid view shows it, then Make Landscape."""
+    case, what, k = ANY[idx]
+    sc = Scene(f"s{20 + idx:02d}_anymesh")
+    ov_clay = overlay(hud="YOUR MESH", caption=what, name="MODEL ANYTHING", ref="Any mesh, any size")
+    hold(sc, still(f"any_{case}_clay"), 3 * BEAT, ov_clay, 1.0, 1.04, 0.5, 0.5, ov_fade=2)
+    ov = overlay(hud="MAKE LANDSCAPE", hud_on=True, caption=what, name=PD[k][0], ref=PD[k][1])
+    hold(sc, still(f"any_{case}_{k}"), 5 * BEAT, ov, 1.0, 1.08, 0.5, 0.5)
     return sc.close()
 
 
 def scene_controls():
-    sc = Scene("s20_controls")
+    sc = Scene("s30_controls")
     g = "Granite_Coast"
     for nm, v, n in (("ctl_lf0", 0.0, 32), ("ctl_lf05", 0.5, 32), (f"fin_CAM_Hero_{g}", 1.0, 32)):
         ov = overlay(hud="CONTROL", hud_on=True, caption="YOUR SHAPE  ↔  NATURAL LANDFORM", slider=("LANDFORM", v),
@@ -220,7 +236,7 @@ def scene_controls():
 
 
 def scene_end(n):
-    sc = Scene("s30_end")
+    sc = Scene("s40_end")
     bg = Image.new("RGB", (W, H), (12, 14, 18))
     d = ImageDraw.Draw(bg)
     tw, th = 232, 130
@@ -232,8 +248,10 @@ def scene_end(n):
         x += tw + 12
     t1 = "AutoEnvironment"
     d.text(((W - d.textlength(t1, font=F_TITLE)) / 2, 370), t1, font=F_TITLE, fill=(255, 255, 255))
-    t2 = "One blockout. Five geologies. For Blender."
+    t2 = "Any mesh. Five geologies. A free Blender add-on."
     d.text(((W - d.textlength(t2, font=F_SUB)) / 2, 482), t2, font=F_SUB, fill=ACCENT)
+    t3 = "Blender 5.1+  ·  GPL-3.0"
+    d.text(((W - d.textlength(t3, font=F_HUD)) / 2, 540), t3, font=F_HUD, fill=(170, 172, 178))
     black = Image.new("RGB", (W, H), (0, 0, 0))
     for i in range(n):
         a = min(1.0, (i + 1) / 8.0) * min(1.0, (n - i) / 18.0)
@@ -349,9 +367,15 @@ def main():
         f0 += 12 * BEAT
     for i in range(5):
         files.append(scene_finale(i))
-        hits += [f0, f0 + 8 * BEAT]
-        f0 += 12 * BEAT
+        hits += [f0, f0 + 5 * BEAT]
+        f0 += 7 * BEAT
+    for i in range(len(ANY)):
+        files.append(scene_anymesh(i))
+        risers.append(f0 + 2 * BEAT)
+        hits.append(f0 + 3 * BEAT)
+        f0 += 8 * BEAT
     files.append(scene_controls())
+    hits.append(f0)
     f0 += 144
     end_n = 1800 - f0
     files.append(scene_end(end_n))

@@ -80,7 +80,7 @@ without installing anything.
 | `render.py`, `make_sheet.py` | Headless renders of the demo cameras; the labelled comparison sheet |
 | `ae_audit.py`, `audit_run.sh` | Measure the generated terrain for render-breaking faults |
 | `audit_render.py`, `audit_render_run.sh` | Render each preset textured and as plain clay |
-| `film_render.py`, `film_jobs.json`, `film_run.sh`, `film_make.py` | Render and cut the demo film |
+| `film_all.sh`, `film_finish.sh`, `film_render.py`, `film_jobs.json`, `film_run.sh`, `film_anymesh.py`, `film_make.py` | Render and cut the demo film (`PY=python ./film_all.sh`, resumable, about 2 hours on 2 CPU cores; `film_finish.sh` redoes only the any-mesh shots and the cut) |
 | `docs/` | Images, the demo film, audit results, and one image per past version |
 
 ## Checking for artifacts
@@ -244,7 +244,6 @@ set real Tree Line and Snow Line values and use a coarser voxel size.
 - Open meshes that are not ground-like sheets (a tube without caps, a head with eye holes) get curtains
   from their open edges down to the floor. Close the holes first.
 - Only CPU rendering has been tested.
-- The demo film was rendered before the artifact fixes of 0.6.0 and still shows the old torn edges.
 
 ## Licence
 GPL-3.0-or-later. See [LICENSE](LICENSE).
