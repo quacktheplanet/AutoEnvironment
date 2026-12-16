@@ -52,6 +52,14 @@ The sidebar shows the 28 settings that matter most. All 67 are on the modifier i
 Grass, pebbles and scree are left out of the viewport by default (they are several million triangles);
 renders always include them.
 
+## For AI agents and scripts
+[AGENTS.md](AGENTS.md) explains how to drive the add-on from Python or through a Blender MCP: the operators,
+`set_input`, timings and checks. `ae_render.py` goes from a mesh file to a rendered landscape in one command:
+
+```
+python ae_render.py --mesh island.glb --geology "Chalk Cliffs" --out chalk.png
+```
+
 ## Build from source
 ```
 python package_addon.py                          # dist/auto_environment-<version>.zip
@@ -66,6 +74,8 @@ without installing anything.
 ## What is in this repository
 | Path | What it is |
 |---|---|
+| `AGENTS.md`, `docs/inputs.md` | Guide for AI agents; every modifier input with its range |
+| `ae_render.py`, `list_inputs.py` | Mesh file in, rendered landscape out; regenerate the input reference |
 | `addon/` | The add-on: operators, sidebar panel and extension manifest |
 | `package_addon.py`, `test_addon.py`, `visual_test.py` | Build the installable zip; test it headless; render what a user gets from ordinary shapes |
 | `dist/` | The built add-on zip |

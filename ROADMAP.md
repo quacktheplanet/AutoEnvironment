@@ -39,31 +39,36 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 All presets: keep more of the summit's height through the landform reshape.
 
 ## Geology library
-Built so far: 5 of 24.
+Built so far: 5 of 24. The other 19 are built in this order, quickest first. Estimates are working time to
+the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 
-| # | Geology | Real places | Status |
-|---|---|---|---|
-| 1 | Granite coast | Lofoten, Land's End, Bohuslän | Built, in review |
-| 2 | Columnar basalt coast | Giant's Causeway, Reynisfjara, Fingal's Cave | Built, in review |
-| 3 | Chalk cliffs | Étretat, Dover, Seven Sisters, Rügen | Built, in review |
-| 4 | Sandstone canyon walls | Zion, Coyote Buttes, Antelope Canyon | Built, in review |
-| 5 | Sandstone mesas and buttes | Monument Valley | Backlog |
-| 6 | Tower karst seascape | Hạ Long Bay, Phang Nga Bay, El Nido | Built, in review |
-| 7 | Limestone stacks and arches | Twelve Apostles, Durdle Door, Ponta da Piedade | Backlog |
-| 8 | Layered flagstone cliffs | Cliffs of Moher | Backlog |
-| 9 | Volcanic fluted cliffs | Nā Pali Coast | Backlog |
-| 10 | Lava coast | Hawaiʻi Island, Lanzarote | Backlog |
-| 11 | Glacial fjord | Geirangerfjord, Milford Sound | Backlog |
-| 12 | Granite domes and big walls | Yosemite | Backlog |
-| 13 | Tropical granite boulders | Anse Source d'Argent | Backlog |
-| 14 | Hoodoos | Bryce Canyon | Backlog |
-| 15 | Badlands | Badlands NP, Zabriskie Point | Backlog |
-| 16 | Layered canyon | Grand Canyon | Backlog |
-| 17 | Dolomite spires | Tre Cime | Backlog |
-| 18 | Volcanic tuff chimneys | Cappadocia | Backlog |
-| 19 | Sandstone fins and arches | Arches NP | Backlog |
-| 20 | Coral atoll | Maldives, Bora Bora | Backlog |
-| 21 | Arctic layered mountains | Svalbard | Backlog |
-| 22 | Granite spires | Torres del Paine, Fitz Roy | Backlog |
-| 23 | Folded slate coast | Tintagel, North Cornwall | Backlog |
-| 24 | Orange-lichen granite | Bay of Fires | Backlog |
+| Order | Geology | Real places | Estimate | Why |
+|---|---|---|---|---|
+| 1 | Orange-lichen granite | Bay of Fires | 1-2 h | Granite with rounder forms and an orange lichen palette |
+| 2 | Sandstone mesas and buttes | Monument Valley | 1-2 h | Sandstone over a sloping shale apron |
+| 3 | Limestone stacks and arches | Twelve Apostles, Durdle Door | 1-2 h | Chalk rules with golden layered limestone |
+| 4 | Layered flagstone cliffs | Cliffs of Moher | 1-2 h | Flat-lying beds: basalt-style benches, sedimentary rock |
+| 5 | Tropical granite boulders | Anse Source d'Argent | 2-3 h | Granite boulders with flutes, plus a palm tree |
+| 6 | Granite domes and big walls | Yosemite | 3-4 h | Exfoliation sheets, large talus |
+| 7 | Sandstone fins and arches | Arches NP | 3-4 h | Parallel fins, freestanding arches |
+| 8 | Dolomite spires | Tre Cime | 3-4 h | Pale towers over scree cones |
+| 9 | Granite spires | Torres del Paine, Fitz Roy | 3-4 h | Vertical towers, dark caps |
+| 10 | Hoodoos | Bryce Canyon | 3-4 h | Pinnacles under caprocks |
+| 11 | Volcanic tuff chimneys | Cappadocia | 3-4 h | Soft cones under hard caps |
+| 12 | Layered canyon | Grand Canyon | 3-4 h | Cliff-slope staircase of many layers |
+| 13 | Badlands | Badlands NP, Zabriskie Point | 3-4 h | Dense rills, banded colour, no plants |
+| 14 | Folded slate coast | Tintagel | 3-4 h | Steeply folded layers |
+| 15 | Volcanic fluted cliffs | Nā Pali | 3-4 h | Knife ridges and deep vertical flutes |
+| 16 | Lava coast | Hawaiʻi, Lanzarote | 3-4 h | Lava-flow surfaces, black sand |
+| 17 | Glacial fjord | Geirangerfjord, Milford Sound | 5-8 h | U-shaped valleys, hanging valleys, waterfalls |
+| 18 | Arctic layered mountains | Svalbard | 5-8 h | Glaciers, huge scree aprons |
+| 19 | Coral atoll | Maldives, Bora Bora | 5-8 h | Reefs, lagoons, very low islands |
+
+### Built
+| Geology | Real places | Review score |
+|---|---|---|
+| Granite coast | Lofoten, Land's End, Bohuslän | 3 / 5 |
+| Columnar basalt coast | Giant's Causeway, Reynisfjara, Fingal's Cave | 3 / 5 |
+| Chalk cliffs | Étretat, Dover, Seven Sisters, Rügen | 3 / 5 |
+| Sandstone canyon walls | Zion, Coyote Buttes, Antelope Canyon | 2.5 / 5 |
+| Tower karst seascape | Hạ Long Bay, Phang Nga Bay, El Nido | 3.5 / 5 |
