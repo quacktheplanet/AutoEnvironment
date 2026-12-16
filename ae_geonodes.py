@@ -373,7 +373,8 @@ def build(pdata):
     sdf0 = switch(T.m('GREATER_THAN', lf, 0.001), s_in, s_new)
 
     # ---------------------------------------------------------------- 2. SDF: fuse, weather, re-mesh
-    sdf = T.new("GeometryNodeSDFGridFillet", {"Grid": sdf0, "Iterations": I("Talus Fill")})
+    sdf = T.new("GeometryNodeSDFGridFillet", {"Grid": sdf0,
+                "Iterations": T.mn(T.add(I("Talus Fill"), pval("talus_add")), 80.0)})    # + debris aprons (mesas)
     sdf = T.new("GeometryNodeSDFGridMean", {"Grid": T.out(sdf), "Width": 2,
                                              "Iterations": T.mx(T.add(I("Weathering"), pval("weather")), 0.0)})
     mesh = T.new("GeometryNodeGridToMesh", {"Grid": T.out(sdf), "Threshold": 0.0, "Adaptivity": 0.0})
@@ -526,10 +527,13 @@ def build(pdata):
     exposure = T.inv(T.ss(sea_dist, 12.0, 45.0))
     splash_top = T.mul(T.add(T.mul(I("Splash Height"), pval("splash")), T.mul(n_hi, 0.7)), exposure)
     splash = T.mul(T.inv(T.ss(h, T.sub(splash_top, 0.3), T.add(splash_top, 0.3))), T.ss(h, -0.6, 0.3))
+    splash = T.mul(splash, pval("sea_show"))                        # no sea: no splash zone or salt lichen
+    lband = pval("lichen_band")                                     # height of the lichen band above the splash zone
     lichen = T.mul(T.ss(h, T.add(splash_top, 0.3), T.add(splash_top, 1.2)),
-                   T.inv(T.ss(h, T.add(splash_top, 3.0), T.add(splash_top, 5.0))))
+                   T.inv(T.ss(h, T.add(splash_top, lband), T.add(splash_top, T.add(lband, 2.0)))))
+    lichen = T.mul(lichen, pval("sea_show"))
     wet_top = T.add(I("Wet Band"), T.mul(n_hi, 0.15))
-    wet = T.inv(T.ss(h, T.sub(wet_top, 0.2), T.add(wet_top, 0.2)))
+    wet = T.mul(T.inv(T.ss(h, T.sub(wet_top, 0.2), T.add(wet_top, 0.2))), pval("sea_show"))
 
     snow_line = T.add(I("Snow Line"), T.mul(j_m, 1.5))
     snow_line = T.add(snow_line, T.mul(T.sub(sunny, shaded), 8.0))
@@ -653,7 +657,8 @@ def build(pdata):
     rock_w = T.mx(rock_w, T.mul(A("ae_slab"), 0.35))
     rock_w = T.mul(rock_w, T.inv(T.mul(A("ae_beach"), 1.0)))
     # joints, slots and alcoves belong on steep faces; on whalebacks and domes they fade to smooth slab
-    steep_w = T.add(0.08, T.mul(T.ss(A("ae_slope"), 50.0, 68.0), 0.92))
+    floor_w = pval("slope_rock")          # how much rock pattern stays on gentle slopes (boulder-pile granite: a lot)
+    steep_w = T.add(floor_w, T.mul(T.ss(A("ae_slope"), 50.0, 68.0), T.sub(1.0, floor_w)))
     d_rock = T.mul(T.mul(T.mul(rock, rock_w), steep_w), T.mul(pval("relief"), I("Rock Relief")))
     cliff_w = T.ss(A("ae_cliff"), 0.15, 0.85)
     d_rock = T.add(d_rock, T.mul(T.mul(T.mul(big, cliff_w), steep_w), T.mul(pval("big"), I("Big Forms"))))
@@ -678,7 +683,8 @@ def build(pdata):
     ground = T.mul(ground, T.ss(h, 0.3, 2.0))       # keep beaches and the water line smooth
     ground = T.sub(ground, T.mul(A("ae_drain"), 0.6))  # drainage hollows deepen into shallow gullies
     disp = T.add(d_rock, ground)
-    for nm, val in (("ae_joint", T.mul(joint, T.add(0.15, T.mul(T.ss(A("ae_slope"), 45.0, 62.0), 0.85)))), ("ae_block", cell_r), ("ae_carve", T.mul(carve, rock_w)),
+    jfloor = T.mx(0.15, floor_w)
+    for nm, val in (("ae_joint", T.mul(joint, T.add(jfloor, T.mul(T.ss(A("ae_slope"), 45.0, 62.0), T.sub(1.0, jfloor))))), ("ae_block", cell_r), ("ae_carve", T.mul(carve, rock_w)),
                     ("ae_cave_near", cave_near), ("ae_extra", extra), ("ae_feat", feat), ("ae_jdir", jdir),
                     ("ae_micro", T.mul(pval("micro"), I("Micro Detail"))), ("ae_view", vidx)):
         geo = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": geo, "Name": nm, "Value": val},
@@ -864,7 +870,16 @@ def build(pdata):
     # closed box so that a Cycles viewport render still gets a proper water volume; its Solid-view colour
     # is translucent.
     show_w = T.out(T.new("FunctionNodeBooleanMath", {0: I("Show Water"), 1: is_final}, operation='AND'))
+    show_w = T.out(T.new("FunctionNodeBooleanMath", {0: show_w, 1: T.m('GREATER_THAN', pval("sea_show"), 0.5)},
+                         operation='AND'))                                      # desert geologies have no sea
     sea_geo = switch(show_w, None, switch(is_vp, T.out(sea_join), water, 'GEOMETRY'), 'GEOMETRY')
+    # Dry geologies: a desert floor at Sea Level out to the horizon instead of the sea
+    gplane = T.new("GeometryNodeMeshGrid", {"Size X": ext_sz, "Size Y": ext_sz, "Vertices X": 2, "Vertices Y": 2})
+    gplane = T.new("GeometryNodeTransform", {"Geometry": T.out(gplane, "Mesh"), "Translation": T.xyz(cx, cy, T.sub(sea, 0.02))})
+    gplane = T.out(T.new("GeometryNodeSetMaterial", {"Geometry": T.out(gplane), "Material": pick(pdata["ground"], 'MATERIAL')}))
+    show_g = T.out(T.new("FunctionNodeBooleanMath", {0: I("Show Water"), 1: T.m('LESS_THAN', pval("sea_show"), 0.5)},
+                         operation='AND'))
+    sea_geo = switch(show_g, sea_geo, gplane, 'GEOMETRY')
 
     final = T.new("GeometryNodeJoinGeometry")
     for g in (scat, sea_geo, terrain_final):

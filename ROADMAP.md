@@ -39,13 +39,13 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 All presets: keep more of the summit's height through the landform reshape.
 
 ## Geology library
-Built so far: 5 of 24. The other 19 are built in this order, quickest first. Estimates are working time to
+Built so far: 7 of 24. The other 17 are built in this order, quickest first. Estimates are working time to
 the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 
 | Order | Geology | Real places | Estimate | Why |
 |---|---|---|---|---|
-| 1 | Orange-lichen granite | Bay of Fires | 1-2 h | Granite with rounder forms and an orange lichen palette |
-| 2 | Sandstone mesas and buttes | Monument Valley | 1-2 h | Sandstone over a sloping shale apron |
+| 1 | Orange-lichen granite | Bay of Fires | done in 1.1.0 | Granite with rounder forms and an orange lichen palette |
+| 2 | Sandstone mesas and buttes | Monument Valley | done in 1.1.0 | Sandstone over a sloping shale apron |
 | 3 | Limestone stacks and arches | Twelve Apostles, Durdle Door | 1-2 h | Chalk rules with golden layered limestone |
 | 4 | Layered flagstone cliffs | Cliffs of Moher | 1-2 h | Flat-lying beds: basalt-style benches, sedimentary rock |
 | 5 | Tropical granite boulders | Anse Source d'Argent | 2-3 h | Granite boulders with flutes, plus a palm tree |
@@ -72,3 +72,5 @@ the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 | Chalk cliffs | Étretat, Dover, Seven Sisters, Rügen | 3 / 5 |
 | Sandstone canyon walls | Zion, Coyote Buttes, Antelope Canyon | 2.5 / 5 |
 | Tower karst seascape | Hạ Long Bay, Phang Nga Bay, El Nido | 3.5 / 5 |
+| Orange-lichen granite | Bay of Fires | not reviewed |
+| Sandstone mesas | Monument Valley | not reviewed |

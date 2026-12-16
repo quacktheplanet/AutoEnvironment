@@ -131,13 +131,16 @@ mod = AE.find_modifier(demo)
 sc = bpy.context.scene
 check("sun, world and camera exist", bpy.data.objects.get("AE_Sun") is not None and sc.world is not None and sc.camera is not None)
 seen = set()
-for geo in ("Granite Coast", "Columnar Basalt", "Chalk Cliffs", "Navajo Sandstone", "Tower Karst"):
+menu = [n for n in mod.node_group.nodes if n.bl_idname == "GeometryNodeMenuSwitch"][0]
+GEOS = [it.name for it in menu.enum_definition.enum_items]
+for geo in GEOS:
     AE.set_input(mod, "Geology", geo)
     nv, mats, inst, dt = evaluate(demo)
     seen.add((nv, inst, tuple(mats)))
-    check(f"demo in {geo}", nv > 2000 and inst > 20 and any("Terrain" in m for m in mats) and any("Water" in m for m in mats),
+    check(f"demo in {geo}", nv > 2000 and inst > 20 and any("Terrain" in m for m in mats) and
+          any(("Water" in m or "Ground" in m) for m in mats),
           f"verts={nv} instances={inst} materials={mats} time={dt}s")
-check("the five geologies give five different results", len(seen) == 5, f"{len(seen)} distinct")
+check("every geology gives a different result", len(seen) == len(GEOS), f"{len(seen)} distinct of {len(GEOS)}")
 
 check("new landscapes start at Draft viewport quality", abs(AE.get_input(mod, "Viewport Voxel Size") - 3.0) < 1e-6)
 check("viewport quality operator", bpy.ops.autoenv.preview(level='FINE') == {'FINISHED'}

@@ -512,7 +512,7 @@ ROCK_IN = [("Vector", 'NodeSocketVector', None), ("Convex", 'NodeSocketFloat', 0
            ("Feature", 'NodeSocketFloat', 1.0), ("Height", 'NodeSocketFloat', 10.0), ("Carve", 'NodeSocketFloat', 0.0),
            ("Extra", 'NodeSocketFloat', 0.0), ("Light", 'NodeSocketColor', (0.3, 0.3, 0.3, 1)),
            ("Mid", 'NodeSocketColor', (0.15, 0.15, 0.15, 1)), ("Dark", 'NodeSocketColor', (0.05, 0.05, 0.05, 1)),
-           ("Accent", 'NodeSocketColor', (0.3, 0.2, 0.1, 1))]
+           ("Accent", 'NodeSocketColor', (0.3, 0.2, 0.1, 1)), ("Bleach", 'NodeSocketFloat', 0.65)]
 ROCK_OUT = [("Color", 'NodeSocketColor'), ("Roughness", 'NodeSocketFloat'), ("Height", 'NodeSocketFloat'),
             ("Disp", 'NodeSocketFloat')]
 
@@ -639,7 +639,7 @@ def rock_group_sandstone():
     bound = T.inv(T.ss(T.mul(T.mn(fz, T.sub(1.0, fz)), setH), 0.0, 0.12))
     c = T.mixc(T.add(T.mul(stripe, 0.2), T.mul(hard, 0.4)), T.out(gi, "Mid"), T.out(gi, "Light"))
     c = T.mixc(T.mul(T.ss(T.noise(p, 0.05, 2.0), 0.55, 0.75), 0.45), c, T.out(gi, "Dark"))
-    c = T.mixc(T.mul(T.ss(T.out(gi, "Height"), 0.68, 0.85), 0.65), c, _rgb(T, (0.74, 0.62, 0.48)))   # bleached top
+    c = T.mixc(T.mul(T.ss(T.out(gi, "Height"), 0.68, 0.85), T.out(gi, "Bleach")), c, _rgb(T, (0.74, 0.62, 0.48)))   # bleached top
     c = T.mixc(T.mul(bound, 0.22), c, T.out(gi, "Dark"))
     varn = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.045)), 0.9, 3.0, 0.6)
     varn = T.mul(T.ss(varn, 0.55, 0.7), T.inv(T.ss(T.out(gi, "Up"), 0.3, 0.7)))
@@ -694,6 +694,7 @@ def _rock_preset_node(T, preset, vec, **ins):
     rc = preset["rock"]
     for k in ("light", "mid", "dark", "accent"):
         n.inputs[k.capitalize()].default_value = (*rc[k], 1.0)
+    n.inputs["Bleach"].default_value = rc.get("bleach", 0.65)
     return T.out(n, "Color"), T.out(n, "Roughness"), T.out(n, "Height"), T.out(n, "Disp")
 
 
@@ -745,8 +746,9 @@ def terrain_material_preset(preset):
     rock_c = T.mixc(T.mul(T.mul(shade, T.ss(nz, -0.2, 0.6)), pal.get("moss", 0.35)), rock_c, _rgb(T, (0.05, 0.075, 0.02)))
     bl = T.mul(splash, T.ss(T.noise(p, 0.5, 3.0), 0.25, 0.4))
     rock_c = T.mixc(T.mul(bl, 0.85), rock_c, _rgb(T, pal["splash"]))
-    orange = T.mul(lichen, T.ss(T.noise(p, 0.7, 4.0, 0.65), 0.56, 0.64))
-    rock_c = T.mixc(T.mul(orange, 0.7), rock_c, _rgb(T, pal["lichen"]))
+    lo_t = 0.56 + (0.5 - pal.get("lichen_cover", 0.5)) * 0.3        # more cover = lower noise threshold
+    orange = T.mul(lichen, T.ss(T.noise(p, 0.7, 4.0, 0.65), lo_t, lo_t + 0.08))
+    rock_c = T.mixc(T.mul(orange, pal.get("lichen_strength", 0.7)), rock_c, _rgb(T, pal["lichen"]))
     s_n = T.noise(p, 0.15, 3.0, 0.5)
     sand = T.mixc(T.ss(s_n, 0.3, 0.7), _rgb(T, pal["sand"][0]), _rgb(T, pal["sand"][1]))
     ripple = T.new("ShaderNodeTexWave", {"Vector": p, "Scale": 1.1, "Distortion": 4.0, "Detail": 2.0},
@@ -821,6 +823,24 @@ def water_material_preset(preset):
     return m
 
 
+def ground_material_preset(preset):
+    """Desert floor for dry geologies: the preset's sand and floor colours with wind ripples, out to the horizon."""
+    pal = preset["palette"]
+    m, T = _new_mat("AE_Ground_" + preset["key"])
+    p = T.out(T.new("ShaderNodeTexCoord"), "Object")
+    s1, s2 = pal["sand"]
+    c = T.mixc(T.ss(T.noise(p, 0.02, 3.0, 0.55), 0.35, 0.7), _rgb(T, s1), _rgb(T, pal["seabed"]))
+    c = T.mixc(T.mul(T.ss(T.noise(p, 0.006, 2.0, 0.5), 0.5, 0.75), 0.5), c, _rgb(T, s2))
+    c = T.mixc(T.mul(T.ss(T.noise(p, 0.15, 3.0, 0.6), 0.6, 0.72), 0.35), c, _rgb(T, pal["floor"][0]))
+    rip = T.new("ShaderNodeTexWave", {"Vector": p, "Scale": 0.9, "Distortion": 5.0, "Detail": 2.0},
+                wave_type='BANDS', bands_direction='X', wave_profile='SIN')
+    bump = T.new("ShaderNodeBump", {"Strength": 0.25, "Distance": 0.05, "Height": T.out(rip, "Fac")})
+    bsdf = T.new("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": 0.92, "Normal": T.out(bump)})
+    _hazed(T, bsdf.outputs[0])
+    _layout(m.node_tree)
+    return m
+
+
 def rock_asset_material_preset(preset, wet=False):
     name = "AE_Rock_" + preset["key"] + ("_wet" if wet else "")
     m, T = _new_mat(name)
@@ -833,8 +853,15 @@ def rock_asset_material_preset(preset, wet=False):
     feat = preset["gn"]["feature"]
     c, r, h, _ = _rock_preset_node(T, preset, p2, Up=nz, Darken=0.4 if wet else 0.0, Feature=feat, Height=10.0,
                                    Block=rnd)
-    top = T.mul(T.ss(nz, 0.55, 0.9), T.ss(T.noise(p2, 1.5, 3.0), 0.5, 0.62))
-    c = T.mixc(T.mul(top, 0.6), c, _rgb(T, preset["palette"]["grass"][0]))
+    pal = preset["palette"]
+    bl = pal.get("boulder_lichen", 0.0)
+    if bl > 0:
+        # lichen-crusted boulders (Bay of Fires): patches on every face that is not underneath
+        lp = T.mul(T.ss(nz, -0.35, 0.2), T.ss(T.noise(p2, 0.9, 4.0, 0.62), 0.5, 0.58))
+        c = T.mixc(T.mul(lp, bl), c, _rgb(T, pal["lichen"]))
+    else:
+        top = T.mul(T.ss(nz, 0.55, 0.9), T.ss(T.noise(p2, 1.5, 3.0), 0.5, 0.62))
+        c = T.mixc(T.mul(top, 0.6), c, _rgb(T, pal["grass"][0]))
     c = T.mixc(T.mul(T.inv(T.ss(gz, 0.05, 0.3)), 0.5), c, T.mixc(0.6, c, _rgb(T, (0.02, 0.016, 0.01))))
     if wet:
         c = T.mixc(0.45, c, _rgb(T, (0, 0, 0)))
@@ -979,10 +1006,11 @@ def build_presets():
     rock_group_sandstone()
     rock_group_karst()
     from ae_geology import PRESETS
-    out = {"terrain": [], "water": [], "rock": {}, "rock_wet": {}, "pebble": {}, "grass": {}, "fol": {}}
+    out = {"terrain": [], "water": [], "ground": [], "rock": {}, "rock_wet": {}, "pebble": {}, "grass": {}, "fol": {}}
     for pr in PRESETS:
         out["terrain"].append(terrain_material_preset(pr))
         out["water"].append(water_material_preset(pr))
+        out["ground"].append(ground_material_preset(pr))
         out["rock"][pr["key"]] = rock_asset_material_preset(pr)
         out["rock_wet"][pr["key"]] = rock_asset_material_preset(pr, wet=True)
     out["pebble"] = {
@@ -992,6 +1020,10 @@ def build_presets():
         "sandstone": pebble_material_preset("AE_Pebble_sand", (0.2, 0.09, 0.04), (0.4, 0.22, 0.11), (0.5, 0.4, 0.3)),
         "karst": pebble_material_preset("AE_Pebble_karst", (0.12, 0.12, 0.11), (0.3, 0.29, 0.27), (0.35, 0.28, 0.2)),
     }
+    for pr in PRESETS:          # geologies without a hand-made pebble colour take theirs from the rock
+        if pr["key"] not in out["pebble"]:
+            rk = pr["rock"]
+            out["pebble"][pr["key"]] = pebble_material_preset("AE_Pebble_" + pr["key"], rk["dark"], rk["light"], rk["accent"])
     g = {}
     g["iceland"] = grass_material_preset("AE_Grass_iceland", (0.11, 0.14, 0.03), (0.17, 0.17, 0.05), (0.26, 0.21, 0.1))
     g["lush"] = grass_material_preset("AE_Grass_lush", (0.05, 0.11, 0.025), (0.09, 0.15, 0.035), (0.18, 0.17, 0.07))
@@ -1015,6 +1047,7 @@ def build_presets():
                                                           "sand": one(pal["sand"]), "rock": one(rk["mid"])})
         wc = tuple(0.08 + 0.35 * c for c in pr["water"]["absorb"][:3])
         _preview(out["water"][i], wc, 0.08, alpha=0.55)
+        _preview(out["ground"][i], one(pal["sand"]), 0.9)
         _preview(out["rock"][key], one(rk["mid"]), 0.8)
         _preview(out["rock_wet"][key], tuple(c * 0.6 for c in one(rk["mid"])[:3]), 0.4)
     for k, col in (("granite", (0.16, 0.15, 0.13)), ("basalt", (0.04, 0.04, 0.038)), ("chalk", (0.12, 0.1, 0.08)),

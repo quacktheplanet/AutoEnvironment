@@ -33,7 +33,8 @@ python ae_render.py --list          # geology names and every input name
 - `--set "Input Name=value;..."`: any input in [docs/inputs.md](docs/inputs.md).
 - `--detail`: render detail in metres. 0.6 is the default, 0.4 is full quality and about 3 times slower,
   and 1.2 suits quick previews.
-- `--camera az,el,dist`: degrees from +X, degrees above the horizon, distance in shape-widths.
+- `--camera=az,el,dist`: degrees from +X, degrees above the horizon, distance in shape-widths. Write it
+  with `=` when it starts with a minus sign (`--camera=-60,9,2.2`).
 - `--res`, `--samples`, `--lens`.
 
 Run `python ae_render.py --help` for the rest.
@@ -47,7 +48,7 @@ Headless, straight from the zip (this is what `ae_render.py` does):
 ```python
 import bpy, sys, zipfile, tempfile, os
 tmp = tempfile.mkdtemp()
-zipfile.ZipFile("dist/auto_environment-1.0.1.zip").extractall(os.path.join(tmp, "auto_environment"))
+zipfile.ZipFile("dist/auto_environment-1.1.0.zip").extractall(os.path.join(tmp, "auto_environment"))
 sys.path.insert(0, tmp)
 import auto_environment as AE
 AE.register()
@@ -145,8 +146,8 @@ command.
 ## Checking your work
 
 ```
-python test_addon.py dist/auto_environment-1.0.1.zip                     # every operator, all geologies
-python visual_test.py dist/auto_environment-1.0.1.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
+python test_addon.py dist/auto_environment-1.1.0.zip                     # every operator, all geologies
+python visual_test.py dist/auto_environment-1.1.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
 PY=python ./audit_run.sh mytag                                           # geometry faults per geology
 ```
 

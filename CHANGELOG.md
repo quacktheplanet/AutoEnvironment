@@ -4,6 +4,26 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.1.0 - 2026-12-16: new geologies, agent guide
+
+Not yet scored by the art review.
+
+### Added
+- **Orange-Lichen Granite** (Bay of Fires, Tasmania): rounded granite headlands and boulders crusted
+  bright orange from the splash zone up, white quartz sand, clear turquoise water, coastal heath.
+- **Sandstone Mesas** (Monument Valley): sheer red walls over debris aprons, flat tops, a red desert
+  floor to the horizon instead of a sea, sparse juniper, pinyon and sage.
+- Per-geology settings for the new looks: lichen band height and cover, lichen on loose boulders, how
+  much rock pattern stays on gentle slopes, extra talus for debris aprons, sandstone bleaching, and
+  "no sea" (a desert floor at Sea Level).
+- `AGENTS.md`, `CLAUDE.md`, `ae_render.py` (mesh file in, render out), `list_inputs.py` and
+  `docs/inputs.md`.
+- Pebbles for a new geology take their colours from its rock unless given their own.
+
+### Known issues
+- The crossing diagonal joints of the granite style still quilt smooth domes, in both granite geologies.
+- The Monument Valley shale apron has no banding yet.
+
 ## 1.0.1 - 2026-12-16: works on any mesh, usable viewport
 
 First hands-on test (Blender 5.2.2 LTS on a cloud PC) found 1.0.0 unusable: far too slow, almost impossible

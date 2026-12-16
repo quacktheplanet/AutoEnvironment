@@ -17,7 +17,8 @@ blender -b -P ae_render.py -- <arguments>. Uses the packaged add-on in dist/ (ne
 --detail    render detail in metres (default 0.6; 0.4 is the full quality, about 3x slower)
 --res       WIDTHxHEIGHT (default 1280x720)
 --samples   Cycles samples (default 32)
---camera    azimuth,elevation,distance: degrees from +X, degrees above the horizon, distance in widths of
+--camera    azimuth,elevation,distance (write --camera=-60,9,2.2 when it starts with a minus): degrees
+            from +X, degrees above the horizon, distance in widths of
             the shape (default -60,9,2.2)
 --lens      focal length in mm (default 40)
 --out       PNG to write

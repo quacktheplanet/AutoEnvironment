@@ -34,7 +34,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.unit_settings.system = 'METRIC'
 M = ae_materials.build_presets()
 colls = ae_assets.build_presets(M)
-ng = ae_geonodes.build({"terrain": M["terrain"], "water": M["water"], "foam": M["foam"],
+ng = ae_geonodes.build({"terrain": M["terrain"], "water": M["water"], "ground": M["ground"], "foam": M["foam"],
                         "debug": M["debug"], "colls": colls})
 ng.use_fake_user = True
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(stage, "ae_library.blend"), compress=True)
