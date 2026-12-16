@@ -10,7 +10,7 @@ chosen real-world geology, and scatters matching plants and rocks. It renders in
 The same blockout in all five geologies (left: wide view, right: sea cave). A one-minute demo film is in
 [docs/AutoEnvironment_Demo.mp4](docs/AutoEnvironment_Demo.mp4).
 
-**Status:** version 1.1.0, a free Blender add-on under GPL-3.0-or-later. Nine geology presets. Needs
+**Status:** version 1.1.0, a free Blender add-on under GPL-3.0-or-later. Ten geology presets. Needs
 Blender 5.1 or newer; tested on 5.1.2, 5.2.6 LTS and 5.3.0, on CPU. See [CHANGELOG.md](CHANGELOG.md) for
 what changed and when, and [ROADMAP.md](ROADMAP.md) for what is next.
 
@@ -117,6 +117,14 @@ pairs and 0 folds.
 | Chalk Cliffs | Etretat, Dover, Seven Sisters | sheer white walls, nodular flint bands, rain runnels, green algae base, flint shingle, milky water |
 | Navajo Sandstone | Zion, Lake Powell, Coyote Buttes | cross-bedded dune sets, alcoves, slot joints, desert varnish, white "bathtub ring", juniper/pinyon/sage |
 | Tower Karst | Ha Long Bay, Phang Nga, El Nido | deep waterline notch, solution flutes, pockets, jungle on steep faces, stalactites, emerald water |
+| Orange-Lichen Granite | Bay of Fires | rounded granite crusted bright orange, white quartz sand, turquoise water, coastal heath |
+| Sandstone Mesas | Monument Valley | sheer red walls over debris aprons, flat tops, red desert floor to the horizon (no sea) |
+| Limestone Stacks | Twelve Apostles, Durdle Door | golden layered limestone, stacks with undercut bases, grassy plateau, sandy coves |
+| Flagstone Cliffs | Cliffs of Moher | dark thin beds ribbed with ledges, grass to the edge, boulder beaches, Atlantic water |
+| Granite Boulders | Anse Source d'Argent | giant rounded pink-grey boulders on the sand and in the shallows, palms, clear turquoise water |
+
+The last five were added in 1.1.0 and have not had an art review yet. Pictures of each are in
+[docs/geologies/](docs/geologies/).
 
 Each preset lives in `ae_geology.py` as one block of data (rock style, scales, palette, water, ecology,
 proxy families). The full library and its build status are in [ROADMAP.md](ROADMAP.md). Adding a preset = one new block (plus a rock style if it needs a new pattern).

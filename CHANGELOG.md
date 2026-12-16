@@ -17,9 +17,12 @@ Not yet scored by the art review.
   grassy plateau, stacks with undercut bases, sandy coves, blue-green water.
 - **Flagstone Cliffs** (Cliffs of Moher): dark thinly bedded sandstone and shale ribbed with ledges, green
   grass to the edge, boulder beaches, dark Atlantic water.
+- **Granite Boulders** (Anse Source d'Argent, Seychelles): giant rounded pink-grey boulders on the sand and in
+  the shallows, fluted by tropical rain, white coral sand, very clear turquoise water, palms and forest.
+- A coconut palm stand-in (`make_palm`), used by the new `palm` tree family.
 - Per-geology settings for the new looks: lichen band height and cover, lichen on loose boulders, how
-  much rock pattern stays on gentle slopes, extra talus for debris aprons, sandstone bleaching, and
-  "no sea" (a desert floor at Sea Level).
+  much rock pattern stays on gentle slopes, extra talus for debris aprons, sandstone bleaching, calcite
+  crust on fluted rock, giant shore boulders, and "no sea" (a desert floor at Sea Level).
 - `AGENTS.md`, `CLAUDE.md`, `ae_render.py` (mesh file in, render out), `list_inputs.py` and
   `docs/inputs.md`.
 - Pebbles for a new geology take their colours from its rock unless given their own.
@@ -28,6 +31,7 @@ Not yet scored by the art review.
 
 ### Known issues
 - The crossing diagonal joints of the granite style still quilt smooth domes, in both granite geologies.
+- Granite Boulders also makes the talus boulders on slopes five times larger, not only the shore boulders.
 - The Monument Valley shale apron has no banding yet.
 
 ## 1.0.1 - 2026-12-16: works on any mesh, usable viewport

@@ -811,8 +811,12 @@ def build(pdata):
             0.55, 1.35, 0.65, 0.03, 404, tilt=0.12, pkey="grass", ground_cover=True)
     boulder_f = T.add(T.mul(Af("ae_talus"), 0.9), T.add(T.mul(Af("ae_scree"), 0.25), T.mul(Af("ae_veg"), 0.015)))
     boulder_f = T.add(boulder_f, T.add(T.mul(Af("ae_beach"), 0.04), T.mul(Af("ae_shingle"), 0.35)))
-    scatter(T.clamp01(boulder_f), "Boulders", T.mul(I("Rock Density"), 0.09), 'POISSON', 1.3,
-            0.35, 2.8, 0.6, 0.3, 505, scale_pow=2.2, tilt=0.6, pkey="boulders")
+    # shore boulders: giant corestones standing on the sand and in the shallows (Seychelles, Bay of Fires)
+    sb = pval("shore_boulders")
+    boulder_f = T.add(boulder_f, T.mul(sb, T.add(Af("ae_beach"), T.mul(Af("ae_under"), T.ss(Af("ae_height"), -3.0, -1.0)))))
+    scatter(T.clamp01(boulder_f), "Boulders", T.mul(I("Rock Density"), 0.09), 'POISSON', T.add(1.3, T.mul(sb, 4.0)),
+            0.35, 2.8, 0.6, 0.3, 505, scale_pow=2.2, tilt=0.6, pkey="boulders",
+            scale_mul=T.add(1.0, T.mul(sb, 5.0)))
     scree_f = T.mul(T.add(Af("ae_scree"), T.mul(Af("ae_talus"), 0.8)), T.inv(Af("ae_cave")))
     scatter(T.clamp01(scree_f), "Scree", T.mul(I("Rock Density"), 1.6), 'RANDOM', 0.0,
             0.12, 0.55, 0.85, 0.05, 606, scale_pow=1.8, tilt=0.5, pkey="boulders", ground_cover=True)

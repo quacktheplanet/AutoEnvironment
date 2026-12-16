@@ -393,6 +393,59 @@ def make_juniper(name, coll, mats, H, seed, clumps=6, width=0.9):
     return _finish(bm, name, coll, mats)
 
 
+def make_palm(name, coll, mats, H, seed, fronds=12, lean=0.35):
+    """Coconut palm: a slender ringed trunk that leans and curves back up, and a crown of arching fronds,
+    each a midrib with a comb of leaflets on both sides."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    bark = set()
+    a0 = rng.uniform(0, 6.28)
+    lean_dir = Vector((math.cos(a0), math.sin(a0), 0.0))
+    segs, seg_v = 14, 8
+
+    def spine(t):           # trunk centre line: leans out, then curves back toward vertical
+        off = lean_dir * (H * lean * (t - 0.55 * t * t))
+        return Vector((off.x, off.y, H * t))
+    rings = []
+    for i in range(segs + 1):
+        t = i / segs
+        r = 0.18 * (1.0 - 0.35 * t) + 0.08 * max(0.0, 0.12 - t) / 0.12       # swollen base
+        r *= 1.0 + 0.04 * math.sin(i * 2.7)                                 # leaf-scar rings
+        c = spine(t)
+        ring = []
+        for k in range(seg_v):
+            ang = 2 * math.pi * k / seg_v
+            ring.append(bm.verts.new(c + Vector((math.cos(ang) * r, math.sin(ang) * r, 0.0))))
+        rings.append(ring)
+    for i in range(segs):
+        for k in range(seg_v):
+            f = bm.faces.new((rings[i][k], rings[i][(k + 1) % seg_v], rings[i + 1][(k + 1) % seg_v], rings[i + 1][k]))
+            bark.add(f)
+    top = spine(1.0)
+    for j in range(fronds):
+        az = 2 * math.pi * j / fronds + rng.uniform(-0.2, 0.2)
+        rise = rng.uniform(-0.15, 0.75)                    # some fronds up, older ones hanging
+        L = H * rng.uniform(0.32, 0.42)
+        d = Vector((math.cos(az), math.sin(az), 0.0))
+        side = Vector((-d.y, d.x, 0.0))
+        n = 16
+        prev = None
+        for i in range(n + 1):
+            t = i / n
+            p = top + d * (L * t) + Vector((0, 0, L * (rise * t - 0.75 * t * t)))
+            w = L * 0.16 * math.sin(math.pi * min(1.0, t * 1.15)) + 0.02
+            if prev is not None and i % 1 == 0:
+                for sgn in (-1.0, 1.0):                    # one leaflet each side, drooping
+                    tip = p + side * (sgn * w) + Vector((0, 0, -w * 0.45)) + d * (-0.08 * L / n)
+                    q = p + d * (0.35 * L / n)
+                    bm.faces.new((bm.verts.new(prev), bm.verts.new(q), bm.verts.new(tip + d * 0.05),
+                                  bm.verts.new(tip)))
+            prev = p.copy()
+    for f in bm.faces:
+        f.material_index = 0 if f in bark else 1
+    return _finish(bm, name, coll, mats)
+
+
 def make_column_piece(name, coll, mats, d, L, seed, tilt_top=0.08):
     """Hexagonal basalt column section (fallen or broken), origin at the base."""
     rng = random.Random(seed)
@@ -456,6 +509,9 @@ def _family(fam, coll, M, key):
         for i, (H, W, seed, tr) in enumerate([(10.0, 7.0, 4, 1), (7.0, 6.0, 6, 2), (13.0, 9.0, 9, 1), (5.5, 4.5, 12, 2)]):
             make_broadleaf(f"{coll.name}_tropical{i}", coll, [bark, F["tropical"]], H, W, seed, lobes=12,
                            trunks=tr, crown_h=0.55)
+    elif fam == "palm":
+        for i, (H, seed, lean) in enumerate([(12.0, 3, 0.35), (9.0, 7, 0.5), (14.0, 11, 0.2), (7.0, 13, 0.6)]):
+            make_palm(f"{coll.name}_palm{i}", coll, [bark, F["tropical"]], H, seed, lean=lean)
     elif fam == "juniper":
         for i, (H, seed) in enumerate([(4.0, 2), (3.0, 5), (5.0, 7)]):
             make_juniper(f"{coll.name}_juniper{i}", coll, [bark, F["juniper"]], H, seed)

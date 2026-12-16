@@ -512,7 +512,8 @@ ROCK_IN = [("Vector", 'NodeSocketVector', None), ("Convex", 'NodeSocketFloat', 0
            ("Feature", 'NodeSocketFloat', 1.0), ("Height", 'NodeSocketFloat', 10.0), ("Carve", 'NodeSocketFloat', 0.0),
            ("Extra", 'NodeSocketFloat', 0.0), ("Light", 'NodeSocketColor', (0.3, 0.3, 0.3, 1)),
            ("Mid", 'NodeSocketColor', (0.15, 0.15, 0.15, 1)), ("Dark", 'NodeSocketColor', (0.05, 0.05, 0.05, 1)),
-           ("Accent", 'NodeSocketColor', (0.3, 0.2, 0.1, 1)), ("Bleach", 'NodeSocketFloat', 0.65)]
+           ("Accent", 'NodeSocketColor', (0.3, 0.2, 0.1, 1)), ("Bleach", 'NodeSocketFloat', 0.65),
+           ("Calcite", 'NodeSocketFloat', 0.45)]
 ROCK_OUT = [("Color", 'NodeSocketColor'), ("Roughness", 'NodeSocketFloat'), ("Height", 'NodeSocketFloat'),
             ("Disp", 'NodeSocketFloat')]
 
@@ -671,7 +672,7 @@ def rock_group_karst():
     c = T.mixc(T.mul(st, 0.85), c, T.out(gi, "Accent"))
     c = T.mixc(T.mul(T.ss(T.out(gi, "Carve"), 0.3, 0.7), 0.6), c, _rgb(T, (0.42, 0.25, 0.12)))
     calc = T.ss(T.noise(p, 0.12, 2.0), 0.62, 0.7)
-    c = T.mixc(T.mul(calc, 0.45), c, _rgb(T, (0.6, 0.58, 0.55)))
+    c = T.mixc(T.mul(calc, T.out(gi, "Calcite")), c, _rgb(T, (0.6, 0.58, 0.55)))
     moss = T.mul(T.ss(up, 0.35, 0.8), T.ss(T.noise(p, 0.7, 3.0), 0.45, 0.6))
     c = T.mixc(T.mul(moss, 0.75), c, _rgb(T, (0.04, 0.075, 0.018)))
     c = T.mixc(T.mul(T.inv(T.ss(rillen, 0.3, 0.6)), 0.3), c, T.out(gi, "Dark"))
@@ -697,6 +698,7 @@ def _rock_preset_node(T, preset, vec, **ins):
     for k in ("light", "mid", "dark", "accent"):
         n.inputs[k.capitalize()].default_value = (*rc[k], 1.0)
     n.inputs["Bleach"].default_value = rc.get("bleach", 0.65)
+    n.inputs["Calcite"].default_value = rc.get("calcite", 0.45)
     return T.out(n, "Color"), T.out(n, "Roughness"), T.out(n, "Height"), T.out(n, "Disp")
 
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-A snapshot of the project tracker as of 2026-12-16 (version 1.0.0).
+A snapshot of the project tracker as of 2026-12-16 (version 1.1.0).
 
 ## Phases
 | # | Phase | Item | Status |
@@ -38,8 +38,14 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 
 All presets: keep more of the summit's height through the landform reshape.
 
+## Where we paused (2026-12-16)
+- Next geology to build: **#6 Granite domes and big walls** (Yosemite), then the rest of the table in order.
+- The five geologies added in 1.1.0 have not had an art review yet.
+- Still to do from earlier: a hands-on test of the add-on in Blender's window, the granite diagonal-joint
+  fix, and the open fixes per preset listed above.
+
 ## Geology library
-Built so far: 9 of 24. The other 15 are built in this order, quickest first. Estimates are working time to
+Built so far: 10 of 24. The other 14 are built in this order, quickest first. Estimates are working time to
 the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 
 | Order | Geology | Real places | Estimate | Why |
@@ -48,7 +54,7 @@ the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 | 2 | Sandstone mesas and buttes | Monument Valley | done in 1.1.0 | Sandstone over a sloping shale apron |
 | 3 | Limestone stacks and arches | Twelve Apostles, Durdle Door | done in 1.1.0 | Chalk rules with golden layered limestone |
 | 4 | Layered flagstone cliffs | Cliffs of Moher | done in 1.1.0 | Flat-lying beds: basalt-style benches, sedimentary rock |
-| 5 | Tropical granite boulders | Anse Source d'Argent | 2-3 h | Granite boulders with flutes, plus a palm tree |
+| 5 | Tropical granite boulders | Anse Source d'Argent | done in 1.1.0 | Granite boulders with flutes, plus a palm tree |
 | 6 | Granite domes and big walls | Yosemite | 3-4 h | Exfoliation sheets, large talus |
 | 7 | Sandstone fins and arches | Arches NP | 3-4 h | Parallel fins, freestanding arches |
 | 8 | Dolomite spires | Tre Cime | 3-4 h | Pale towers over scree cones |
@@ -76,3 +82,4 @@ the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 | Sandstone mesas | Monument Valley | not reviewed |
 | Limestone stacks | Twelve Apostles, Durdle Door | not reviewed |
 | Flagstone cliffs | Cliffs of Moher | not reviewed |
+| Granite boulders | Anse Source d'Argent | not reviewed |
