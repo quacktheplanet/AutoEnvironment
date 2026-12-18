@@ -265,3 +265,5 @@ set real Tree Line and Snow Line values and use a coarser voxel size.
 
 ## Licence
 GPL-3.0-or-later. See [LICENSE](LICENSE).
+
+Support this project: [ko-fi.com/madebynodev](https://ko-fi.com/madebynodev)
