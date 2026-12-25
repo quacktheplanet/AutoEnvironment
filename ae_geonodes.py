@@ -9,9 +9,10 @@ assets and adds a sea with shoreline foam.
 import math
 import os
 import bpy
-from ae_nodes import NT
+from ae_nodes import NT, lay_out, subgroup
 import ae_geology as GEO
 import ae_rockstyles as RS
+import ae_landform as LF
 
 GROUP_NAME = "AutoEnvironment"
 OFFSET_SHRINK = -1.0   # sign of SDF Grid Offset that shrinks a solid
@@ -170,6 +171,13 @@ def _build_interface(ng):
     ng.interface.new_socket("Geometry", in_out='OUTPUT', socket_type='NodeSocketGeometry')
 
 
+def _prod(T, conds):
+    acc = conds[0]
+    for c in conds[1:]:
+        acc = T.mul(acc, c)
+    return acc
+
+
 # ------------------------------------------------------------------------------------------
 # builder
 # ------------------------------------------------------------------------------------------
@@ -222,8 +230,36 @@ def build(pdata):
                 n.inputs[i + 1].default_value = v
         return n.outputs[0]
 
+    # every per-geology constant, in one group: geology index in, one output per constant
+    old_c = bpy.data.node_groups.get("AE_Constants")
+    if old_c:
+        bpy.data.node_groups.remove(old_c)
+    cg = bpy.data.node_groups.new("AE_Constants", 'GeometryNodeTree')
+    cg.interface.new_socket("Geology", in_out='INPUT', socket_type='NodeSocketInt')
+    ckeys = sorted(GEO.PRESETS[0]["gn"])
+    for ck in ckeys:
+        cg.interface.new_socket(ck, in_out='OUTPUT', socket_type='NodeSocketInt' if ck == "style" else 'NodeSocketFloat')
+    C = NT(cg)
+    c_in, c_out = C.new("NodeGroupInput"), C.new("NodeGroupOutput")
+    for ck in ckeys:
+        vals = [p["gn"][ck] for p in GEO.PRESETS]
+        if len(set(vals)) == 1:
+            c_out.inputs[ck].default_value = vals[0]
+            continue
+        sw_ = C.new("GeometryNodeIndexSwitch", data_type='INT' if ck == "style" else 'FLOAT')
+        while len(sw_.inputs) - 2 < NP:
+            sw_.index_switch_items.new()
+        C.L.new(c_in.outputs[0], sw_.inputs[0])
+        for i, v in enumerate(vals):
+            sw_.inputs[i + 1].default_value = v
+        C.L.new(sw_.outputs[0], c_out.inputs[ck])
+    lay_out(cg)
+    c_node = T.new("GeometryNodeGroup")
+    c_node.node_tree = cg
+    T.L.new(gidx, c_node.inputs[0])
+
     def pval(key, dtype='FLOAT'):
-        return pick([p["gn"][key] for p in GEO.PRESETS], dtype)
+        return c_node.outputs[key]
 
     def matnode(m):
         return T.out(T.new("GeometryNodeInputMaterial", material=m))
@@ -306,6 +342,43 @@ def build(pdata):
     Hb = T.m('DIVIDE', b1, T.mx(b2, 0.001))
     # a stack or islet that is small next to the landform radius keeps its own height
     lone = T.ss(b2, 0.12, 0.3)
+    jd0 = T.m('RADIANS', I("Joint Direction"))
+    lscale = I("Landform Scale")
+    # branching valleys running down the slope of the averaged land (steepest descent of the coast-to-summit
+    # average, so they cut through sea cliffs too)
+    rel = T.mul(T.sub(Hb, sea), pval("gain"))
+    gslope = T.out(T.new("GeometryNodeSetPosition", {"Geometry": g1, "Position": T.xyz(gx, gy, b1)}))
+    gn = T.v('NORMALIZE', T.out(T.new("GeometryNodeInputNormal"), "Normal"))
+    for nm, val in (("ae_dirx", T.sep(gn)[0]), ("ae_diry", T.sep(gn)[1])):
+        gslope = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": gslope, "Name": nm, "Value": val},
+                             data_type='FLOAT', domain='POINT'))
+    g1 = switch(T.m('GREATER_THAN', pval("use_slope"), 0.5), g1, gslope, 'GEOMETRY')
+    G = lambda nm: T.out(T.new("GeometryNodeInputNamedAttribute", {"Name": nm}, data_type='FLOAT'), "Attribute")
+    dirx, diry = G("ae_dirx"), G("ae_diry")
+    steepness = T.m('SQRT', T.madd(dirx, dirx, T.mul(diry, diry)))
+    has_g = T.m('GREATER_THAN', pval("gully"), 0.001)
+    gv, gv_line = LF.gullies(T, gx, gy, dirx, diry, T.mul(pval("gully_size"), lscale), pval("gully_u"), pval("gully_fine"))
+    # flat ground has no downhill direction: use an average depth there, or summits stay behind as needles
+    gv = switch(has_g, 0.0, T.mixf(T.ss(steepness, 0.06, 0.3), 0.4, gv))
+    rel = T.mul(rel, T.sub(1.0, T.mul(gv, pval("gully"))))
+    # layered country: a staircase of cliffs and slopes
+    rel = switch(T.m('GREATER_THAN', pval("strata"), 0.01), rel,
+                 LF.strata(T, rel, gx, gy, T.mul(T.mx(pval("strata"), 0.5), lscale), pval("strata_cliff")))
+    # towers and fins stand where the land is high enough, or only on its slopes (hoodoos below a rim)
+    zone = T.mul(T.ss(rel, pval("spire_min"), T.add(pval("spire_min"), 7.0)),
+                 T.mixf(pval("spire_slope"), 1.0, T.ss(steepness, 0.1, 0.35)))
+    sp_size = T.mul(pval("spire_size"), lscale)
+    s_de, s_f1, s_r, s_g = LF.spire_cells(T, gx, gy, sp_size)
+    has_sp = T.m('GREATER_THAN', pval("spire"), 0.001)
+    rel_sp = LF.spires(T, rel, s_de, s_r, pval("spire_base"), pval("spire_gap"), pval("spire_edge"),
+                       pval("spire_pow"), pval("spire_vary"))
+    rel = switch(has_sp, rel, T.mixf(T.mul(zone, pval("spire")), rel, rel_sp))
+    f_size = T.mul(pval("fin_size"), lscale)
+    f_k, f_f, f_w = LF.fin_coords(T, gx, gy, jd0, f_size)
+    has_fin = T.m('GREATER_THAN', pval("fin"), 0.001)
+    rel_fin = LF.fins(T, rel, f_k, f_f, f_w, f_size, pval("fin_gap"), pval("spire_base"))
+    rel = switch(has_fin, rel, T.mixf(T.mul(zone, pval("fin")), rel, rel_fin))
+    Hb = T.add(sea, rel)
     # lava-flow benches: heights snap to flow units with steep risers
     unit = T.mx(pval("macro_terrace"), 0.5)
     tq = T.add(T.m('DIVIDE', T.sub(Hb, sea), unit), T.mul(T.snoise(T.xyz(gx, gy, 0.0), 1.0 / 70.0, 2.0, 0.5), 0.2))
@@ -328,8 +401,19 @@ def build(pdata):
     H2 = T.mixf(pval("macro_towers"), H2, Htw)
     H2 = T.mixf(lone, Hn, H2)
     Hnew = T.mixf(T.mul(lf, T.ss(hrel, land_lo, T.add(land_lo, 5.0))), Hn, H2)
+    # coral: a ring reef and lagoon on the seabed around the land
+    has_reef = T.m('GREATER_THAN', pval("reef"), 0.5)
+    shore_pts = T.out(T.new("GeometryNodeSeparateGeometry", {"Geometry": g1, "Selection": T.m('GREATER_THAN', hrel, 0.0)},
+                            domain='POINT'), "Selection")
+    land_d = T.out(T.new("GeometryNodeProximity", {"Geometry": shore_pts}, target_element='POINTS'), "Distance")
+    h_reef = T.add(sea, T.mixf(T.ss(hrel, -0.6, 0.2), LF.reef(T, hrel, land_d, gx, gy, T.mul(T.mx(pval("reef"), 1.0), lscale)), hrel))
+    Hnew = switch(has_reef, Hnew, T.mixf(lf, Hnew, switch(T.m('GREATER_THAN', hrel, 0.0), h_reef, Hnew)))
     g2 = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": g1, "Name": "ae_h2", "Value": Hnew},
                      data_type='FLOAT', domain='POINT'))
+    g2 = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": g2, "Name": "ae_gv", "Value": T.mul(gv, lf)},
+                     data_type='FLOAT', domain='POINT'))
+    g2 = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": g2, "Name": "ae_gl", "Value":
+                     T.mul(T.mul(gv_line, T.ss(steepness, 0.1, 0.25)), lf)}, data_type='FLOAT', domain='POINT'))
     Hn2 = T.out(T.new("GeometryNodeInputNamedAttribute", {"Name": "ae_h2"}, data_type='FLOAT'), "Attribute")
     # ---- caves. Air under the creator's overhangs = (everything below the top surface) - (the blockout).
     # Cave Style re-cuts that air the way this rock forms caves:
@@ -370,6 +454,42 @@ def build(pdata):
     air = T.out(T.new("GeometryNodeSDFGridOffset", {"Grid": air, "Distance": T.mul(open_w, OFFSET_SHRINK)}))
     air = T.out(T.new("GeometryNodeSDFGridOffset", {"Grid": air, "Distance": T.mul(open_w, -OFFSET_SHRINK)}))
     s_new = T.out(T.new("GeometryNodeSDFGridBoolean", {"Grid 1": s_mac, "Grid 2": air}, operation='DIFFERENCE'))
+    ball = T.out(T.new("GeometryNodeMeshIcoSphere", {"Radius": 1.0, "Subdivisions": 3}), "Mesh")
+
+    def solids(sel, pos, scale, rot):
+        """Ellipsoids at selected grid points, as a volume."""
+        pts = T.out(T.new("GeometryNodeMeshToPoints", {"Mesh": g2, "Selection": sel, "Position": pos}), "Points")
+        ins = T.out(T.new("GeometryNodeInstanceOnPoints", {"Points": pts, "Instance": ball, "Scale": scale,
+                                                           "Rotation": rot}))
+        ms = T.out(T.new("GeometryNodeRealizeInstances", {"Geometry": ins}))
+        return T.out(T.new("GeometryNodeMeshToSDFGrid", {"Mesh": ms, "Voxel Size": voxel, "Band Width": 6})), ms
+
+    AND = lambda *c: T.m('GREATER_THAN', _prod(T, c), 0.5)
+    rel2 = T.sub(Hn2, sea)
+    # cap stones: a hard slab balanced on each pinnacle (Cappadocia, Bryce)
+    cap_r = T.mul(T.mul(pval("cap"), sp_size), T.mixf(s_g, 0.75, 1.25))
+    cap_sel = AND(T.m('LESS_THAN', T.mul(s_f1, sp_size), T.mul(mcell, 0.62)), T.m('GREATER_THAN', zone, 0.6),
+                  T.m('LESS_THAN', s_r, pval("cap_share")), T.m('GREATER_THAN', s_de, 0.15), T.m('GREATER_THAN', rel2, 7.0))
+    s_cap, cap_geo = solids(cap_sel, T.xyz(gx, gy, T.add(Hn2, T.mul(cap_r, 0.22))),
+                   T.xyz(cap_r, T.mul(cap_r, 0.85), T.mul(cap_r, 0.42)), (0.0, 0.0, 0.0))
+    uni = T.new("GeometryNodeSDFGridBoolean", operation='UNION')
+    T.L.new(s_new, uni.inputs["Grid 2"])
+    T.L.new(s_cap, uni.inputs["Grid 2"])
+    has_cap = AND(T.m('GREATER_THAN', pval("cap"), 0.001), has_sp)
+    s_new = switch(has_cap, s_new, T.out(uni))
+    # freestanding arches: windows cut straight through some of the fins
+    a_q = T.m('DIVIDE', f_w, 17.0)
+    a_k = T.m('FLOOR', a_q)
+    a_r, a_g, _ = LF._hash2(T, f_k, a_k, 3.1)
+    arch_sel = AND(T.m('LESS_THAN', T.mul(T.m('ABSOLUTE', T.sub(f_f, 0.5)), f_size), T.mul(mcell, 0.55)),
+                   T.m('LESS_THAN', T.mul(T.m('ABSOLUTE', T.sub(T.sub(a_q, a_k), 0.5)), 17.0), T.mul(mcell, 0.55)),
+                   T.m('LESS_THAN', a_r, pval("arch")), T.m('GREATER_THAN', rel2, 9.0))
+    a_h = T.mul(rel2, T.mixf(a_g, 0.42, 0.62))
+    s_arch, _ = solids(arch_sel, T.xyz(gx, gy, T.add(sea, T.mul(rel2, 0.22))),
+                    T.xyz(T.mul(f_size, 0.75), T.mul(T.mn(a_h, 9.0), 0.62), a_h),
+                    T.xyz(0.0, 0.0, jd0))
+    s_new = switch(AND(T.m('GREATER_THAN', pval("arch"), 0.001), has_fin), s_new,
+                   T.out(T.new("GeometryNodeSDFGridBoolean", {"Grid 1": s_new, "Grid 2": s_arch}, operation='DIFFERENCE')))
     sdf0 = switch(T.m('GREATER_THAN', lf, 0.001), s_in, s_new)
 
     # ---------------------------------------------------------------- 2. SDF: fuse, weather, re-mesh
@@ -515,7 +635,7 @@ def build(pdata):
     under = T.inv(T.ss(h, -0.7, 0.15))
     beach_top = T.add(I("Beach Height"), T.mul(j_m, 0.4))
     beach = T.mul(T.inv(T.ss_band(h, beach_top, 0.6)),
-                  T.inv(T.ss_band(slope_j, I("Beach Max Slope"), 3.0)))
+                  T.inv(T.ss_band(slope_j, T.add(I("Beach Max Slope"), pval("beach_off")), 3.0)))
     beach = T.mul(beach, T.ss(h, -1.5, -0.4))
     beach = T.mul(beach, T.inv(T.ss(convex, 0.05, 0.35)))          # sand collects in coves, not on points
     # distance to open water: salt spray (and the splash zone) only reach so far inland
@@ -535,11 +655,25 @@ def build(pdata):
     wet_top = T.add(I("Wet Band"), T.mul(n_hi, 0.15))
     wet = T.mul(T.inv(T.ss(h, T.sub(wet_top, 0.2), T.add(wet_top, 0.2))), pval("sea_show"))
 
-    snow_line = T.add(I("Snow Line"), T.mul(j_m, 1.5))
+    # valley floor mask from the landform stage, read straight down from the height grid
+    valley = T.out(T.new("GeometryNodeSampleNearestSurface", {"Mesh": g2, "Value": G("ae_gv"),
+                         "Sample Position": T.xyz(T.sep(P)[0], T.sep(P)[1], 0.0)}, data_type='FLOAT'), "Value")
+    valley = switch(has_g, 0.0, valley)
+    vline = T.out(T.new("GeometryNodeSampleNearestSurface", {"Mesh": g2, "Value": G("ae_gl"),
+                        "Sample Position": T.xyz(T.sep(P)[0], T.sep(P)[1], 0.0)}, data_type='FLOAT'), "Value")
+    vline = switch(has_g, 0.0, vline)
+    snow_line = T.add(T.add(I("Snow Line"), pval("snow_off")), T.mul(j_m, 1.5))
     snow_line = T.add(snow_line, T.mul(T.sub(sunny, shaded), 8.0))
     snow = T.mul(T.ss_band(h, snow_line, 2.0),
                  T.inv(T.ss_band(slope_j, I("Snow Max Slope"), 5.0)))
-    tree_line = T.add(I("Tree Line"), j_m)
+    glacier = T.mul(T.mul(T.ss(valley, 0.62, 0.72), T.ss(h, pval("ice_min"), T.add(pval("ice_min"), 3.0))), pval("glacier"))
+    glacier = T.mul(glacier, T.inv(T.ss(slope, 48.0, 58.0)))
+    snow = T.mx(snow, glacier)
+    fall = T.mul(T.mul(T.ss(vline, 0.74, 0.80), T.ss(slope, 40.0, 50.0)), T.mul(T.ss(h, 0.0, 1.0), pval("falls")))
+    cap_prox = T.new("GeometryNodeProximity", {"Geometry": cap_geo}, target_element='FACES')
+    capm = switch(has_cap, 0.0, T.mul(T.inv(T.ss(T.out(cap_prox, "Distance"), T.mul(voxel, 0.8), T.mul(voxel, 1.8))),
+                                      T.m('GREATER_THAN', lf, 0.001)))
+    tree_line = T.add(T.add(I("Tree Line"), pval("tree_off")), j_m)
     alpine = T.ss_band(h, tree_line, 3.0)
 
     # talus / scree aprons at the foot of cliffs (concave, below a cliff)
@@ -571,6 +705,7 @@ def build(pdata):
     slab = T.mul(T.mul(T.ss(convex, 0.22, 0.5), T.ss(slope, 5.0, 9.0)), T.inv(T.ss(slope, 24.0, 30.0)))
     slab = T.mul(T.mul(slab, T.ss(T.noise(P, 0.05, 3.0, 0.6), 0.45, 0.6)), T.ss(h, splash_top, T.add(splash_top, 1.0)))
     slab = T.clamp01(T.mul(slab, pval("slab")))
+    slab = T.mx(slab, capm)                       # cap stones are bare rock on top as well
     # basalt: column-top pavement stepping into the sea instead of a beach (Giant's Causeway)
     pave = T.mul(T.mul(pval("pavement"), T.ss(h, -2.8, -1.8)), T.mul(T.inv(T.ss(h, 3.5, 5.0)),
                                                                    T.inv(T.ss(slope, 22.0, 32.0))))
@@ -636,7 +771,7 @@ def build(pdata):
         ("ae_cliff_edge", edge), ("ae_cliff_dist", cliff_dist), ("ae_splash", splash), ("ae_lichen", lichen),
         ("ae_shingle", shingle), ("ae_slab", slab), ("ae_tree_scale", tree_scale), ("ae_sea_dist", sea_dist),
         ("ae_sunny", sunny), ("ae_shade", shaded), ("ae_windward", exposed), ("ae_drain", drain),
-        ("ae_pave", pave), ("ae_relh", relh),
+        ("ae_pave", pave), ("ae_relh", relh), ("ae_glacier", glacier), ("ae_fall", fall), ("ae_capm", capm),
     ]
     for name, val in store_list:
         geo = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": geo, "Name": name, "Value": val},
@@ -647,7 +782,18 @@ def build(pdata):
     feat = T.mul(pval("feature"), I("Feature Size"))
     jdir = T.m('RADIANS', I("Joint Direction"))
     pstyle = pval("style", 'INT')
-    outs = [style(T, P, feat, jdir, voxel) for style in RS.STYLES]
+    keys = ("rock", "big", "joint", "block", "carve", "extra")
+
+    def style_group(style):
+        """Each rock pattern is its own node group."""
+        def nodes(S, p_, f_, j_, v_):
+            r = style(S, p_, f_, j_, v_)
+            return {**r, "n1": r.get("n1", (1.0, 0.0, 0.0))}
+        return subgroup(T, "AE_Style_" + style.__name__,
+                        [("Position", 'VECTOR', P), ("Feature", 'FLOAT', feat), ("Direction", 'FLOAT', jdir), ("Voxel", 'FLOAT', voxel)],
+                        [(k, 'FLOAT') for k in keys] + [("n1", 'VECTOR')], nodes)
+
+    outs = [style_group(style) for style in RS.STYLES]
     sw = lambda key: pick([o[key] for o in outs], 'FLOAT', pstyle)
     rock, big, joint = sw("rock"), sw("big"), sw("joint")
     cell_r, carve, extra = sw("block"), sw("carve"), sw("extra")
@@ -901,23 +1047,8 @@ def build(pdata):
     return ng
 
 
-def _layout(ng):
-    """Cheap readable layout: columns by link depth."""
-    depth = {n: 0 for n in ng.nodes}
-    for _ in range(60):
-        changed = False
-        for l in ng.links:
-            d = depth[l.from_node] + 1
-            if d > depth[l.to_node]:
-                depth[l.to_node] = d
-                changed = True
-        if not changed:
-            break
-    rows = {}
-    for n, d in depth.items():
-        r = rows.setdefault(d, 0)
-        n.location = (d * 220, -r * 160)
-        rows[d] = r + 1
+def _layout(nt):
+    lay_out(nt)
 
 
 def set_input(mod, name, value):

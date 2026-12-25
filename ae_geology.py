@@ -11,7 +11,23 @@ Each preset drives four layers of the system:
 Adding a library entry = adding one dict here (plus a rock style if it needs a new pattern).
 """
 
-STYLE_GRANITE, STYLE_BASALT, STYLE_CHALK, STYLE_SANDSTONE, STYLE_KARST = range(5)
+(STYLE_GRANITE, STYLE_BASALT, STYLE_CHALK, STYLE_SANDSTONE, STYLE_KARST,
+ STYLE_SHEET, STYLE_BEDDED, STYLE_FOLDED, STYLE_LAVA) = range(9)
+
+# Landform operators (ae_landform.py) and zone offsets. Off unless a preset sets them.
+GN_DEFAULTS = dict(
+    gain=1.0,                 # vertical exaggeration of the averaged landform
+    use_slope=0.0,            # 1 when gullies or slope-only spires need the downslope direction
+    gully=0.0, gully_size=40.0, gully_u=0.0, gully_fine=1.0,   # depth (share of height), spacing (m), 0 V-shaped .. 1 glacial U
+    strata=0.0, strata_cliff=0.6,                   # layer thickness (m), share of it that stands as cliff
+    spire=0.0, spire_size=30.0, spire_base=0.3, spire_gap=0.04, spire_edge=0.3, spire_pow=1.0, spire_vary=0.4,
+    spire_min=6.0, spire_slope=0.0,                 # only above this height; 1 = only on slopes
+    cap=0.0, cap_share=0.7,                         # cap stone radius (share of spire size), share of spires with one
+    fin=0.0, fin_size=14.0, fin_gap=5.0, arch=0.0,  # parallel walls; share of 17 m wall lengths with an arch
+    reef=0.0,                                       # distance of the ring reef from the land (m)
+    beach_off=0.0,                                  # added to Beach Max Slope
+    snow_off=0.0, tree_off=0.0, glacier=0.0, ice_min=10.0, falls=0.0,
+)
 
 PRESETS = [
     dict(
@@ -217,6 +233,278 @@ PRESETS = [
                     pebbles="round", stalactites="none", cliffrocks="slab"),
     ),
 ]
+
+# ------------------------------------------------------------------------------------------------------------
+# 1.2.0: geologies 6 to 19 of the build order. `_gn` lists only what differs from this common base.
+# ------------------------------------------------------------------------------------------------------------
+def _gn(style, **kw):
+    base = dict(style=style, feature=4.0, relief=1.0, big=3.0, notch=0.0, weather=-1,
+                trees=0.0, trees_high=0.0, shrubs=0.6, grass=0.8, boulders=1.0, pebbles=0.5, stalactites=0.0,
+                cliffrocks=0.4, steep_veg=0.0, dryness=0.3, slab=0.0, micro=0.06, pavement=0.0, soft_tops=0.0,
+                splash=0.15, shrub_scale=0.8, soft_coast=0.0, soft_inland=0.0, soft_radius=6.0, scree_off=0, cliff_off=0,
+                macro=1.0, macro_r=14.0, macro_land=1.0, macro_terrace=0.0, macro_towers=0.0, macro_tower_size=46.0,
+                macro_gap=5.0, cave_keep=6.0, cave_slot=0.0, cave_slot_gap=20.0, cave_round=2.0, tree_sea_gap=0.0,
+                lichen_band=0.0, slope_rock=0.15, sea_show=1.0, talus_add=0, shore_boulders=0.0)
+    unknown = set(kw) - set(base) - set(GN_DEFAULTS)
+    assert not unknown, unknown
+    return {**base, **kw}
+
+
+_MEADOW = dict(grass=((0.05, 0.10, 0.025), (0.09, 0.13, 0.035), (0.16, 0.15, 0.06)),
+               floor=((0.05, 0.036, 0.02), (0.035, 0.05, 0.015)), alpine=((0.13, 0.125, 0.06), (0.09, 0.10, 0.045)),
+               lichen=(0.2, 0.18, 0.1), lichen_strength=0.0)
+_DESERT = dict(moss=0.0, lichen=(0.3, 0.2, 0.1), lichen_strength=0.0)
+_LAKE = dict(absorb=(0.12, 0.6, 0.62), density=0.4, scatter=(0.15, 0.5, 0.5), sdensity=0.02)
+_MILKY = dict(absorb=(0.15, 0.7, 0.75), density=0.5, scatter=(0.35, 0.8, 0.85), sdensity=0.12)
+
+PRESETS += [
+    dict(
+        key="domes", name="Granite Domes",
+        ref="Yosemite Valley (California): Half Dome, El Capitan",
+        # Sheer pale granite walls and bald domes peeling in curved shells, dark water streaks, talus at the foot,
+        # conifers on every ledge and flat, a clear lake below.
+        gn=_gn(STYLE_SHEET, feature=7.0, relief=1.9, big=4.0, weather=3, trees=0.8, trees_high=0.8, shrubs=0.7,
+               grass=0.9, boulders=1.6, slab=1.6, soft_tops=1.0, soft_inland=0.8, soft_coast=0.5, soft_radius=16.0,
+               macro_r=16.0, gain=1.2, talus_add=10, cave_round=3.0, tree_off=14.0, snow_off=30.0, cliff_off=-3,
+               slope_rock=0.5),
+        palette=dict(_MEADOW, sand=((0.36, 0.33, 0.28), (0.48, 0.44, 0.38)), gravel=((0.2, 0.19, 0.175), (0.42, 0.4, 0.37)),
+                     seabed=(0.2, 0.19, 0.15), splash=(0.12, 0.115, 0.105)),
+        rock=dict(light=(0.245, 0.225, 0.198), mid=(0.16, 0.149, 0.134), dark=(0.04, 0.038, 0.036),
+                  accent=(0.29, 0.25, 0.2), streak=0.85),
+        water=_LAKE,
+        assets=dict(trees="spruce", trees_high="fir", shrubs="heath", grass="temperate", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="slab"),
+    ),
+    dict(
+        key="fins", name="Sandstone Fins",
+        ref="Arches National Park (Utah): Fiery Furnace, Devils Garden",
+        # Entrada sandstone split by parallel joints into rows of rounded walls, some pierced by arches; red sand
+        # between them, juniper and blackbrush. Sea Level is the desert floor.
+        gn=_gn(STYLE_SANDSTONE, feature=4.5, relief=0.8, big=1.4, weather=0, trees=0.12, trees_high=0.12, shrubs=1.0,
+               grass=0.3, boulders=0.7, cliffrocks=0.1, dryness=1.0, slab=1.4, sea_show=0.0, splash=0.0,
+               macro_r=8.0, fin=1.0, fin_size=14.0, fin_gap=4.5, arch=0.45, spire_base=0.12, spire_min=4.0,
+               snow_off=200.0, tree_off=200.0, cliff_off=-6, cave_round=2.5, talus_add=-12),
+        palette=dict(_DESERT, grass=((0.26, 0.15, 0.075), (0.32, 0.18, 0.09), (0.38, 0.22, 0.11)),
+                     floor=((0.32, 0.14, 0.06), (0.26, 0.14, 0.065)), alpine=((0.3, 0.18, 0.09), (0.26, 0.15, 0.08)),
+                     sand=((0.46, 0.20, 0.085), (0.58, 0.28, 0.12)), gravel=((0.26, 0.11, 0.05), (0.42, 0.2, 0.095)),
+                     seabed=(0.48, 0.21, 0.085), splash=(0.3, 0.12, 0.05)),
+        rock=dict(light=(0.62, 0.29, 0.13), mid=(0.50, 0.19, 0.075), dark=(0.28, 0.095, 0.04), accent=(0.07, 0.035, 0.025),
+                  bleach=0.12),
+        water=dict(absorb=(0.3, 0.45, 0.4), density=0.5, scatter=(0.3, 0.3, 0.25), sdensity=0.02),
+        assets=dict(trees="juniper", trees_high="pinyon", shrubs="sage", grass="dry", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="slab"),
+    ),
+    dict(
+        key="dolomite", name="Dolomite Spires",
+        ref="Tre Cime di Lavaredo, Cadini di Misurina (Italy)",
+        # Pale grey and ochre towers of level-bedded dolomite standing on long white scree cones over green alp.
+        gn=_gn(STYLE_BEDDED, feature=2.8, relief=1.2, big=2.4, weather=-3, trees=0.35, trees_high=0.5, shrubs=0.7, grass=1.2,
+               boulders=1.4, talus_add=4, macro_r=13.0, gain=1.45, spire=1.0, spire_size=27.0, spire_base=0.36,
+               spire_gap=0.03, spire_edge=0.13, spire_pow=0.7, spire_vary=0.5, spire_min=13.0, tree_off=-22.0,
+               snow_off=45.0, scree_off=-5),
+        palette=dict(_MEADOW, sand=((0.5, 0.48, 0.44), (0.62, 0.6, 0.55)), gravel=((0.36, 0.345, 0.32), (0.62, 0.6, 0.56)),
+                     seabed=(0.42, 0.42, 0.37), splash=(0.3, 0.29, 0.27)),
+        rock=dict(light=(0.36, 0.335, 0.295), mid=(0.25, 0.236, 0.212), dark=(0.1, 0.095, 0.088), accent=(0.4, 0.25, 0.135),
+                  streak=0.75, bands=0.55),
+        water=_LAKE,
+        assets=dict(trees="spruce", trees_high="fir", shrubs="heath", grass="lush", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="slab"),
+    ),
+    dict(
+        key="spires", name="Granite Spires",
+        ref="Torres del Paine (Chile), Monte Fitz Roy (Argentina)",
+        # Smooth vertical granite needles, dark slate caps, snow in the couloirs, milky glacial lake, wind-bent beech.
+        gn=_gn(STYLE_SHEET, feature=5.5, relief=1.7, big=3.0, weather=-2, trees=0.25, trees_high=0.6, shrubs=0.9,
+               boulders=1.5, talus_add=0, macro_r=17.0, gain=1.75, spire=1.0, spire_size=25.0, spire_base=0.34,
+               spire_gap=0.0, spire_edge=0.26, spire_pow=1.1, spire_vary=0.55, spire_min=16.0, tree_off=-18.0,
+               snow_off=-14.0, scree_off=-4, slope_rock=0.4),
+        palette=dict(_MEADOW, sand=((0.3, 0.29, 0.27), (0.42, 0.4, 0.37)), gravel=((0.17, 0.16, 0.15), (0.36, 0.34, 0.315)),
+                     seabed=(0.3, 0.32, 0.31), splash=(0.12, 0.115, 0.11)),
+        rock=dict(light=(0.27, 0.225, 0.18), mid=(0.185, 0.157, 0.13), dark=(0.045, 0.042, 0.04), accent=(0.34, 0.25, 0.17),
+                  streak=0.6, cap=0.9),
+        water=_MILKY,
+        assets=dict(trees="pinyon", trees_high="pinyon", shrubs="heath", grass="temperate", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="slab"),
+    ),
+    dict(
+        key="hoodoos", name="Hoodoos",
+        ref="Bryce Canyon (Utah)",
+        # A pine plateau breaking into an amphitheatre of knobbly pink, orange and white pinnacles.
+        gn=_gn(STYLE_BEDDED, feature=2.1, relief=1.25, big=0.8, weather=-3, trees=0.35, trees_high=0.45, shrubs=0.6, grass=0.35,
+               boulders=0.35, cliffrocks=0.0, dryness=0.9, sea_show=0.0, splash=0.0, macro_r=15.0, gain=1.1,
+               use_slope=1.0, gully=0.35, gully_size=34.0, spire=1.0, spire_size=10.0, spire_base=0.2, spire_gap=0.1,
+               spire_edge=0.12, spire_pow=0.6, spire_vary=0.45, spire_min=5.0, spire_slope=1.0, cap=0.26, cap_share=0.55,
+               snow_off=200.0, tree_off=200.0, cliff_off=-8, scree_off=-8, talus_add=-12),
+        palette=dict(_DESERT, grass=((0.3, 0.19, 0.1), (0.36, 0.23, 0.12), (0.42, 0.28, 0.15)),
+                     floor=((0.28, 0.16, 0.08), (0.2, 0.14, 0.065)), alpine=((0.3, 0.2, 0.1), (0.26, 0.17, 0.09)),
+                     sand=((0.55, 0.28, 0.14), (0.64, 0.38, 0.22)), gravel=((0.44, 0.2, 0.095), (0.62, 0.35, 0.2)),
+                     seabed=(0.52, 0.26, 0.13), splash=(0.3, 0.12, 0.05)),
+        rock=dict(light=(0.56, 0.27, 0.12), mid=(0.47, 0.165, 0.062), dark=(0.33, 0.09, 0.036), accent=(0.62, 0.46, 0.33),
+                  streak=0.25, bands=1.0),
+        water=_LAKE,
+        assets=dict(trees="pinyon", trees_high="pinyon", shrubs="sage", grass="dry", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="none"),
+    ),
+    dict(
+        key="tuff", name="Tuff Chimneys",
+        ref="Göreme and Paşabağ, Cappadocia (Türkiye)",
+        # Smooth cream cones of soft volcanic ash, many under a dark hard cap stone; dry valleys with orchards.
+        gn=_gn(STYLE_CHALK, feature=5.0, relief=0.35, big=0.9, weather=0, trees=0.03, trees_high=0.0, shrubs=0.7, grass=0.5,
+               boulders=0.3, cliffrocks=0.0, dryness=0.8, sea_show=0.0, splash=0.0, macro_r=17.0, spire=1.0,
+               spire_size=16.0, spire_base=0.22, spire_gap=0.0, spire_edge=0.46, spire_pow=1.15, spire_vary=0.5,
+               spire_min=4.0, cap=0.3, cap_share=0.75, snow_off=200.0, tree_off=200.0, cliff_off=-6, scree_off=0,
+               cave_round=1.5, talus_add=-8),
+        palette=dict(_DESERT, grass=((0.24, 0.2, 0.11), (0.3, 0.25, 0.14), (0.36, 0.3, 0.18)),
+                     floor=((0.3, 0.24, 0.15), (0.2, 0.18, 0.09)), alpine=((0.3, 0.25, 0.14), (0.26, 0.22, 0.12)),
+                     sand=((0.41, 0.31, 0.205), (0.49, 0.385, 0.265)), gravel=((0.26, 0.2, 0.135), (0.37, 0.29, 0.2)),
+                     seabed=(0.38, 0.285, 0.185), splash=(0.3, 0.25, 0.18)),
+        rock=dict(light=(0.47, 0.37, 0.255), mid=(0.37, 0.275, 0.18), dark=(0.23, 0.16, 0.105), accent=(0.44, 0.33, 0.23),
+                  cap_color=(0.13, 0.1, 0.085)),
+        water=_LAKE,
+        assets=dict(trees="pinyon", trees_high="none", shrubs="sage", grass="dry", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="none"),
+    ),
+    dict(
+        key="canyon", name="Layered Canyon",
+        ref="Grand Canyon (Arizona)",
+        # A staircase of red and cream cliffs and rubble slopes cut by branching side canyons, muddy green river.
+        gn=_gn(STYLE_BEDDED, feature=2.6, relief=0.9, big=2.0, weather=-3, trees=0.12, trees_high=0.25, shrubs=0.8, grass=0.3,
+               boulders=0.8, dryness=1.0, macro_r=26.0, gain=1.35, use_slope=1.0, gully=0.6, gully_size=58.0,
+               strata=11.0, strata_cliff=0.68, snow_off=200.0, tree_off=200.0, scree_off=-7, cliff_off=-4, talus_add=-8),
+        palette=dict(_DESERT, grass=((0.25, 0.16, 0.09), (0.3, 0.2, 0.11), (0.34, 0.25, 0.14)),
+                     floor=((0.26, 0.15, 0.08), (0.2, 0.14, 0.07)), alpine=((0.24, 0.18, 0.09), (0.2, 0.16, 0.08)),
+                     sand=((0.42, 0.27, 0.16), (0.52, 0.36, 0.23)), gravel=((0.28, 0.14, 0.075), (0.44, 0.26, 0.15)),
+                     seabed=(0.26, 0.17, 0.1), splash=(0.24, 0.15, 0.09)),
+        rock=dict(light=(0.43, 0.25, 0.14), mid=(0.34, 0.125, 0.06), dark=(0.19, 0.06, 0.035), accent=(0.47, 0.37, 0.25),
+                  streak=0.5, bands=1.0),
+        water=dict(absorb=(0.35, 0.6, 0.4), density=0.8, scatter=(0.4, 0.5, 0.35), sdensity=0.1),
+        assets=dict(trees="juniper", trees_high="pinyon", shrubs="sage", grass="dry", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="slab"),
+    ),
+    dict(
+        key="badlands", name="Badlands",
+        ref="Badlands National Park (South Dakota), Zabriskie Point (Death Valley)",
+        # Bare clay cut into knife ridges and endless rills, level bands of cream, pink, grey and gold.
+        gn=_gn(STYLE_BEDDED, feature=3.4, relief=0.18, big=0.3, weather=-4, trees=0.0, trees_high=0.0, shrubs=0.12, grass=0.25,
+               boulders=0.05, pebbles=0.1, cliffrocks=0.0, dryness=1.0, sea_show=0.0, splash=0.0, micro=0.03,
+               macro_r=22.0, use_slope=1.0, gully=0.78, gully_size=15.0, snow_off=200.0, tree_off=200.0, cliff_off=-27,
+               scree_off=-22, talus_add=-14, gully_fine=1.7),
+        palette=dict(_DESERT, grass=((0.36, 0.3, 0.18), (0.42, 0.35, 0.21), (0.46, 0.4, 0.26)),
+                     floor=((0.4, 0.33, 0.22), (0.36, 0.3, 0.19)), alpine=((0.42, 0.35, 0.22), (0.38, 0.31, 0.2)),
+                     sand=((0.4, 0.31, 0.205), (0.47, 0.375, 0.255)), gravel=((0.34, 0.27, 0.18), (0.42, 0.34, 0.235)),
+                     seabed=(0.37, 0.28, 0.18), splash=(0.3, 0.25, 0.18)),
+        rock=dict(light=(0.46, 0.36, 0.23), mid=(0.36, 0.25, 0.155), dark=(0.27, 0.115, 0.08), accent=(0.5, 0.455, 0.37),
+                  streak=0.0, bands=1.0, blocks=0.0),
+        water=_LAKE,
+        assets=dict(trees="none", trees_high="none", shrubs="sage", grass="dry", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="none"),
+    ),
+    dict(
+        key="slate", name="Folded Slate Coast",
+        ref="Tintagel and Hartland Quay (Cornwall and Devon)",
+        # Dark slate and sandstone beds bent into zigzags across the sea cliffs, reefs of tilted ribs, green tops.
+        gn=_gn(STYLE_FOLDED, feature=1.9, relief=1.5, big=2.6, notch=0.4, weather=-3, shrubs=0.9, grass=1.4, boulders=1.2,
+               pebbles=1.0, splash=1.0, shrub_scale=0.6, soft_inland=0.6, soft_radius=14.0, macro=0.95, macro_r=20.0,
+               macro_land=2.5, cave_keep=9.0, cave_slot=5.0, cave_slot_gap=18.0, lichen_band=3.0, tree_off=10.0,
+               snow_off=60.0, talus_add=-6),
+        palette=dict(grass=((0.045, 0.10, 0.022), (0.08, 0.13, 0.032), (0.14, 0.15, 0.055)),
+                     floor=((0.04, 0.05, 0.02), (0.03, 0.06, 0.015)), alpine=((0.1, 0.12, 0.05), (0.08, 0.1, 0.04)),
+                     sand=((0.2, 0.18, 0.15), (0.3, 0.27, 0.22)), gravel=((0.075, 0.075, 0.075), (0.19, 0.185, 0.175)),
+                     seabed=(0.14, 0.14, 0.12), splash=(0.03, 0.03, 0.03), lichen=(0.42, 0.33, 0.1), lichen_strength=0.45),
+        rock=dict(light=(0.24, 0.225, 0.2), mid=(0.135, 0.135, 0.135), dark=(0.05, 0.052, 0.056), accent=(0.33, 0.24, 0.15),
+                  streak=0.4, bands=1.0),
+        water=dict(absorb=(0.12, 0.55, 0.62), density=0.5, scatter=(0.2, 0.5, 0.5), sdensity=0.025),
+        assets=dict(trees="none", trees_high="none", shrubs="gorse", grass="lush", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="slab"),
+    ),
+    dict(
+        key="fluted", name="Fluted Volcanic Cliffs",
+        ref="Nā Pali Coast (Kauaʻi, Hawaiʻi)",
+        # Knife ridges and deep vertical flutes in old lava, red-brown rock under a green velvet of plants.
+        gn=_gn(STYLE_KARST, feature=3.6, relief=1.0, big=2.5, notch=0.4, weather=-4, trees=0.12, trees_high=0.05, shrubs=0.7,
+               grass=1.2, boulders=0.6, cliffrocks=0.0, steep_veg=0.3, dryness=0.1, splash=1.0, macro_r=22.0, gain=1.8,
+               use_slope=1.0, gully=0.9, gully_size=27.0, snow_off=300.0, tree_off=300.0, cave_keep=7.0, cave_round=2.5, talus_add=-8, gully_fine=1.4),
+        palette=dict(wall_green=0.8, grass=((0.045, 0.11, 0.02), (0.08, 0.15, 0.03), (0.14, 0.16, 0.05)),
+                     floor=((0.05, 0.05, 0.02), (0.035, 0.065, 0.015)), alpine=((0.07, 0.12, 0.03), (0.06, 0.1, 0.03)),
+                     sand=((0.52, 0.42, 0.28), (0.64, 0.54, 0.38)), gravel=((0.09, 0.06, 0.045), (0.2, 0.13, 0.095)),
+                     seabed=(0.3, 0.27, 0.2), splash=(0.03, 0.027, 0.025), lichen=(0.1, 0.08, 0.05), lichen_strength=0.0),
+        rock=dict(light=(0.22, 0.13, 0.085), mid=(0.14, 0.08, 0.055), dark=(0.05, 0.032, 0.026), accent=(0.03, 0.022, 0.02),
+                  calcite=0.0),
+        water=dict(absorb=(0.06, 0.45, 0.72), density=0.5, scatter=(0.08, 0.35, 0.55), sdensity=0.02),
+        assets=dict(trees="tropical", trees_high="tropical", shrubs="tropical_shrub", grass="tropical", rocks="hull",
+                    pebbles="round", stalactites="none", cliffrocks="none"),
+    ),
+    dict(
+        key="lava", name="Lava Coast",
+        ref="Hawaiʻi Volcanoes coast (Hawaiʻi), Timanfaya and Los Hervideros (Lanzarote)",
+        # Young black lava: lobes and ropy skin over the whole land, low broken sea cliffs, black sand, first plants.
+        gn=_gn(STYLE_LAVA, feature=3.6, relief=2.2, big=3.0, notch=0.8, weather=-2, trees=0.05, shrubs=0.1, grass=0.12,
+               boulders=0.9, pebbles=0.8, cliffrocks=0.0, dryness=0.7, slab=0.0, splash=1.2, macro=1.0, macro_r=18.0,
+               macro_terrace=3.0, macro_land=1.5, cave_keep=7.0, cave_round=2.6, snow_off=200.0, tree_off=100.0,
+               cliff_off=-60, scree_off=-60, slope_rock=0.9, talus_add=-8, gain=0.5),
+        palette=dict(_DESERT, grass=((0.03, 0.03, 0.026), (0.045, 0.042, 0.035), (0.07, 0.06, 0.045)),
+                     floor=((0.03, 0.028, 0.024), (0.04, 0.05, 0.02)), alpine=((0.06, 0.035, 0.025), (0.05, 0.04, 0.03)),
+                     sand=((0.02, 0.02, 0.021), (0.036, 0.035, 0.035)), gravel=((0.018, 0.017, 0.017), (0.06, 0.05, 0.045)),
+                     seabed=(0.03, 0.03, 0.03), splash=(0.012, 0.012, 0.012)),
+        rock=dict(light=(0.085, 0.083, 0.085), mid=(0.042, 0.04, 0.04), dark=(0.017, 0.016, 0.016), accent=(0.15, 0.055, 0.03)),
+        water=dict(absorb=(0.06, 0.5, 0.68), density=0.45, scatter=(0.1, 0.45, 0.55), sdensity=0.02),
+        assets=dict(trees="palm", trees_high="none", shrubs="heath", grass="tropical", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="none"),
+    ),
+    dict(
+        key="fjord", name="Glacial Fjord",
+        ref="Geirangerfjord (Norway), Milford Sound (New Zealand)",
+        # Ice-cut gneiss walls straight out of deep water, broad hanging valleys, waterfalls, birch and spruce, snow tops.
+        gn=_gn(STYLE_SHEET, feature=6.0, relief=1.9, big=3.6, weather=0, trees=1.1, trees_high=0.9, shrubs=0.4, grass=1.1,
+               boulders=1.0, steep_veg=0.1, dryness=0.0, macro_r=24.0, gain=2.0, use_slope=1.0, gully=0.55, gully_size=74.0,
+               gully_u=1.0, falls=1.0, tree_off=12.0, snow_off=12.0, slope_rock=0.35, cave_keep=5.0),
+        palette=dict(_MEADOW, wall_green=0.0, sand=((0.2, 0.19, 0.17), (0.3, 0.28, 0.25)), gravel=((0.1, 0.098, 0.094), (0.25, 0.24, 0.225)),
+                     seabed=(0.07, 0.08, 0.07), splash=(0.05, 0.05, 0.047)),
+        rock=dict(light=(0.2, 0.192, 0.18), mid=(0.125, 0.12, 0.114), dark=(0.04, 0.04, 0.04), accent=(0.3, 0.27, 0.225),
+                  streak=0.85),
+        water=dict(absorb=(0.08, 0.4, 0.42), density=0.8, scatter=(0.1, 0.35, 0.33), sdensity=0.02),
+        assets=dict(trees="spruce", trees_high="fir", shrubs="heath", grass="lush", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="slab"),
+    ),
+    dict(
+        key="arctic", name="Arctic Layered Mountains",
+        ref="Isfjorden and Templet (Svalbard)",
+        # Flat-topped mountains of level beds above huge fans of scree, glaciers down the valleys, tundra, no trees.
+        gn=_gn(STYLE_BEDDED, feature=3.0, relief=1.0, big=2.2, weather=-3, shrubs=0.15, grass=0.45, boulders=1.2, talus_add=-4,
+               macro_r=24.0, gain=1.6, use_slope=1.0, gully=0.5, gully_size=46.0, gully_u=0.75, strata=15.0, strata_cliff=0.5,
+               glacier=1.0, ice_min=3.0, snow_off=-28.0, tree_off=-22.0, scree_off=-6, cliff_off=-2, shrub_scale=0.4),
+        palette=dict(grass=((0.13, 0.115, 0.055), (0.16, 0.13, 0.065), (0.19, 0.12, 0.06)),
+                     floor=((0.08, 0.07, 0.04), (0.07, 0.075, 0.03)), alpine=((0.15, 0.13, 0.095), (0.12, 0.105, 0.08)),
+                     sand=((0.17, 0.155, 0.135), (0.26, 0.24, 0.21)), gravel=((0.13, 0.115, 0.1), (0.29, 0.26, 0.225)),
+                     seabed=(0.11, 0.12, 0.11), splash=(0.09, 0.085, 0.075), lichen=(0.2, 0.2, 0.1), lichen_strength=0.0, moss=0.1),
+        rock=dict(light=(0.34, 0.29, 0.235), mid=(0.225, 0.19, 0.155), dark=(0.085, 0.074, 0.066), accent=(0.43, 0.37, 0.29),
+                  streak=0.3, bands=0.9),
+        water=dict(absorb=(0.1, 0.5, 0.58), density=0.55, scatter=(0.2, 0.55, 0.6), sdensity=0.05),
+        assets=dict(trees="none", trees_high="none", shrubs="moss", grass="iceland", rocks="hull", pebbles="round",
+                    stalactites="none", cliffrocks="slab"),
+    ),
+    dict(
+        key="atoll", name="Coral Lagoon",
+        ref="Bora Bora (French Polynesia); low blockouts give a Maldives-style atoll",
+        # Whatever you pull up becomes a green volcanic island; around it the seabed becomes a white-sand lagoon with
+        # coral heads, a ring reef at the surface and low palm islets on it, then deep blue ocean.
+        gn=_gn(STYLE_KARST, feature=3.2, relief=1.0, big=2.5, notch=0.2, weather=0, trees=0.9, trees_high=0.6, shrubs=1.0,
+               grass=0.9, boulders=0.4, pebbles=0.1, cliffrocks=0.0, steep_veg=0.6, dryness=0.0, splash=0.0, macro_r=20.0,
+               gain=1.4, use_slope=1.0, gully=0.55, gully_size=36.0, reef=38.0, snow_off=300.0, tree_off=300.0, beach_off=16.0, scree_off=20),
+        palette=dict(wall_green=1.0, grass=((0.045, 0.11, 0.02), (0.08, 0.15, 0.03), (0.14, 0.16, 0.05)),
+                     floor=((0.06, 0.055, 0.025), (0.04, 0.07, 0.015)), alpine=((0.07, 0.12, 0.03), (0.06, 0.1, 0.03)),
+                     sand=((0.76, 0.72, 0.63), (0.86, 0.83, 0.75)), gravel=((0.09, 0.07, 0.05), (0.2, 0.16, 0.12)),
+                     seabed=(0.74, 0.72, 0.62), splash=(0.05, 0.045, 0.04), lichen=(0.1, 0.08, 0.05), lichen_strength=0.0),
+        rock=dict(light=(0.17, 0.125, 0.095), mid=(0.11, 0.08, 0.062), dark=(0.04, 0.03, 0.026), accent=(0.028, 0.023, 0.02),
+                  calcite=0.0),
+        water=dict(absorb=(0.1, 0.85, 0.93), density=0.33, scatter=(0.15, 0.7, 0.8), sdensity=0.03),
+        assets=dict(trees="palm", trees_high="tropical", shrubs="tropical_shrub", grass="tropical", rocks="hull",
+                    pebbles="round", stalactites="none", cliffrocks="none"),
+    ),
+]
+
+for _p in PRESETS:
+    _p["gn"] = {**GN_DEFAULTS, **_p["gn"]}
 
 SLOTS = ["Trees Lowland", "Trees Highland", "Shrubs", "Grass", "Boulders", "Scree", "Pebbles",
          "Stalactites", "Cliff Rocks"]

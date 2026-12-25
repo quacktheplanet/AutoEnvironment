@@ -150,8 +150,8 @@ def build_demo_bmesh(size=256.0, cell=2.0, seabed=-6.0, stage=99, t=1.0):
     # 7. Offshore reef: proportional grab up to just under the surface
     for v in bm.verts:
         d = math.hypot(v.co.x - 68, v.co.y + 62)
-        if d < 18 and v.co.z < -4:
-            v.co.z = v.co.z + (seabed + 5.2 * _smooth(18, 2, d) - v.co.z) * a5
+        if d < 18 and v.co.z < -0.8:          # only ever raise the bed, so the reef blends into the shore slope
+            v.co.z += max(0.0, seabed + 5.2 * _smooth(18, 2, d) - v.co.z) * a5
 
     bm.normal_update()
     return bm

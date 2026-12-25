@@ -160,4 +160,95 @@ def karst(T, P, feat, jdir, voxel):
     return dict(rock=rock, big=big, joint=T.inv(T.ss(ridged, 0.2, 0.5)), block=p_r, carve=pit, extra=pit)
 
 
-STYLES = [granite, basalt, chalk, sandstone, karst]
+def sheet(T, P, feat, jdir, voxel):
+    """Massive granite: exfoliation shells peeling off in broad arcs, one sparse vertical joint set."""
+    sp = feat
+    n1 = T.xyz(T.m('SINE', jdir), T.m('COSINE', jdir), 0.0)
+    # shell edges are level lines of a smooth noise: thin steps in long curved arcs, never a lattice
+    q = T.mul(T.noise(T.v('MULTIPLY', P, (1.0, 1.0, 0.55)), T.m('DIVIDE', 0.28, sp), 2.0, 0.45), 7.0)
+    k = T.m('FLOOR', q)
+    f = T.sub(q, k)
+    shell_r, _, _, _ = _wn(T, T.xyz(k, 2.1, 0.3))
+    lip = T.ss(f, 0.0, 0.10)
+    shell = T.add(T.mul(T.sub(shell_r, 0.5), 0.75), T.mul(T.sub(lip, 1.0), 0.35))
+    u = T.add(T.m('DIVIDE', T.v('DOT_PRODUCT', P, n1), T.mul(sp, 1.5)),
+              T.mul(T.snoise(P, T.m('DIVIDE', 0.12, sp), 2.0, 0.5), 0.45))
+    kv = T.m('FLOOR', u)
+    fv = T.sub(u, kv)
+    slab_r, on, _, _ = _wn(T, T.xyz(kv, 7.7, 1.0))
+    crack = T.mul(T.inv(T.ss(_band_dist(T, fv, T.mul(sp, 1.5)), 0.0, T.mx(T.mul(voxel, 1.4), 0.25))), T.ss(on, 0.45, 0.55))
+    rock = T.sub(T.add(T.mul(shell, 0.7), T.mul(T.snoise(P, 0.18, 3.0, 0.5), 0.12)), T.mul(crack, 0.55))
+    butt = T.snoise(T.v('MULTIPLY', P, (1.0 / 18.0, 1.0 / 18.0, 1.0 / 90.0)), 1.0, 2.0, 0.5)
+    big = T.add(T.mul(butt, 0.45), T.sub(T.mul(T.sub(slab_r, 0.5), 0.7), T.mul(crack, 0.3)))
+    return dict(rock=rock, big=big, joint=T.mul(crack, 0.7), block=shell_r, carve=T.mul(T.inv(shell_r), 0.5),
+                extra=T.inv(lip), n1=n1)
+
+
+def _beds(T, w, unit):
+    """Layers of uneven thickness and hardness: (hardness 0..1, distance to the nearest contact in m)."""
+    q = T.add(T.m('DIVIDE', w, unit), T.mul(T.snoise(T.xyz(0.0, 0.0, T.m('DIVIDE', w, T.mul(unit, 3.0))), 1.0, 1.0, 0.5), 0.8))
+    k = T.m('FLOOR', q)
+    f = T.sub(q, k)
+    hard, _, _, _ = _wn(T, T.xyz(k, 3.3, 5.1))
+    q2 = T.mul(q, 3.7)
+    k2 = T.m('FLOOR', q2)
+    thin, _, _, _ = _wn(T, T.xyz(k2, 9.2, 0.4))
+    f2 = T.sub(q2, k2)
+    return hard, thin, _band_dist(T, f, unit), _band_dist(T, f2, T.m('DIVIDE', unit, 3.7))
+
+
+def bedded(T, P, feat, jdir, voxel):
+    """Level sedimentary beds: hard layers stand out as ledges, soft ones are cut back; vertical joints."""
+    px, py, pz = T.sep(P)
+    w = T.add(pz, T.mul(T.snoise(P, 0.025, 2.0, 0.5), T.mul(feat, 0.35)))
+    hard, thin, d1, d2 = _beds(T, w, feat)
+    jw = T.mx(T.mul(voxel, 1.5), 0.3)
+    contact = T.inv(T.ss(d1, 0.0, jw))
+    jv = T.new("ShaderNodeTexVoronoi", {"Vector": T.xyz(T.m('DIVIDE', px, T.mul(feat, 1.7)), T.m('DIVIDE', py, T.mul(feat, 1.7)), 0.4),
+                                        "Scale": 1.0, "Randomness": 0.9}, voronoi_dimensions='3D', feature='F1')
+    b_r, _, _ = T.sep(T.out(jv, "Color"))
+    rock = T.add(T.mul(T.sub(hard, 0.55), 0.95), T.mul(T.sub(thin, 0.5), 0.35))
+    rock = T.sub(rock, T.add(T.mul(contact, 0.25), T.mul(b_r, 0.3)))
+    rock = T.add(rock, T.mul(T.snoise(P, 0.3, 4.0, 0.6), 0.1))
+    butt = T.snoise(T.v('MULTIPLY', P, (1.0 / 14.0, 1.0 / 14.0, 1.0 / 70.0)), 1.0, 3.0, 0.55)
+    big = T.sub(T.mul(butt, 0.6), T.mul(b_r, 0.25))
+    return dict(rock=rock, big=big, joint=T.mul(contact, 0.6), block=b_r, carve=T.mul(T.inv(hard), 0.4), extra=w)
+
+
+def folded(T, P, feat, jdir, voxel):
+    """Slate and sandstone beds tilted and folded: hard beds run across the cliff as ribs and zigzags."""
+    n1 = T.xyz(T.m('SINE', jdir), T.m('COSINE', jdir), 0.0)
+    _, _, pz = T.sep(P)
+    u = T.v('DOT_PRODUCT', P, n1)
+    uw = T.add(u, T.mul(T.snoise(P, 0.02, 2.0, 0.5), 12.0))
+    ph = T.add(T.m('DIVIDE', T.add(uw, T.mul(pz, 0.45)), 34.0), T.mul(T.snoise(P, 0.012, 1.0, 0.5), 0.5))
+    tri = T.m('PINGPONG', ph, 0.5)                               # chevron limbs, rounded at the hinges
+    hinge = T.mul(T.m('COSINE', T.mul(ph, 6.28318)), -0.25)
+    fold = T.mul(T.add(T.mul(tri, 0.6), T.mul(T.add(hinge, 0.25), 0.4)), 38.0)
+    w = T.add(T.add(T.mul(pz, 0.8), T.mul(u, 0.35)), fold)
+    w = T.add(w, T.mul(T.snoise(P, 0.09, 2.0, 0.5), T.mul(feat, 0.4)))
+    hard, thin, d1, d2 = _beds(T, w, feat)
+    contact = T.inv(T.ss(d1, 0.0, T.mx(T.mul(voxel, 1.4), 0.25)))
+    rock = T.add(T.mul(T.sub(hard, 0.6), 1.0), T.mul(T.sub(thin, 0.5), 0.4))
+    rock = T.add(T.sub(rock, T.mul(contact, 0.25)), T.mul(T.snoise(P, 0.35, 4.0, 0.6), 0.12))
+    butt = T.snoise(T.v('MULTIPLY', P, (1.0 / 16.0, 1.0 / 16.0, 1.0 / 45.0)), 1.0, 3.0, 0.55)
+    big = T.add(T.mul(butt, 0.6), T.mul(T.sub(hard, 0.5), 0.4))
+    return dict(rock=rock, big=big, joint=T.mul(contact, 0.6), block=thin, carve=T.mul(T.inv(hard), 0.4), extra=w)
+
+
+def lava(T, P, feat, jdir, voxel):
+    """Young lava: overlapping toes and lobes, ropy skin, clinker rubble, open cooling cracks."""
+    wp = T.v('ADD', P, T.v('SCALE', T.v('SUBTRACT', T.noise(P, 0.12, 2.0, 0.5, out="Color"), (0.5, 0.5, 0.5)), scale=5.0))
+    lv = T.new("ShaderNodeTexVoronoi", {"Vector": T.v('SCALE', T.v('MULTIPLY', wp, (1.0, 1.0, 2.2)), scale=T.m('DIVIDE', 1.0, feat)),
+                                        "Scale": 1.0, "Randomness": 1.0}, voronoi_dimensions='3D', feature='F1')
+    l_d, l_r = T.out(lv, "Distance"), T.sep(T.out(lv, "Color"))[0]
+    lobe = T.sub(1.0, T.mul(T.mul(l_d, l_d), 1.6))
+    clink = T.mul(T.snoise(P, 0.7, 4.0, 0.7), T.ss(T.noise(P, 0.03, 2.0, 0.5), 0.45, 0.6))
+    ce = T.voronoi(T.v('SCALE', wp, scale=1.0 / 9.0), 1.0, feature='DISTANCE_TO_EDGE')
+    crack = T.inv(T.ss(ce, 0.0, 0.035))
+    rock = T.sub(T.add(T.mul(T.sub(lobe, 0.6), 0.8), T.mul(clink, 0.45)), T.mul(crack, 0.5))
+    big = T.sub(T.mul(T.snoise(T.v('MULTIPLY', P, (1.0 / 13.0, 1.0 / 13.0, 1.0 / 9.0)), 1.0, 3.0, 0.6), 0.7), T.mul(crack, 0.2))
+    return dict(rock=rock, big=big, joint=T.mul(crack, 0.8), block=l_r, carve=T.mul(T.inv(l_r), 0.3), extra=clink)
+
+
+STYLES = [granite, basalt, chalk, sandstone, karst, sheet, bedded, folded, lava]

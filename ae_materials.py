@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Procedural materials for AutoEnvironment (Cycles/EEVEE, no image textures needed)."""
 import bpy
-from ae_nodes import NT
+from ae_nodes import NT, lay_out
 
 V = bpy.app.version
 
@@ -41,21 +41,7 @@ def _rgb(T, c):
 
 
 def _layout(nt):
-    depth = {n: 0 for n in nt.nodes}
-    for _ in range(80):
-        ch = False
-        for l in nt.links:
-            d = depth[l.from_node] + 1
-            if d > depth[l.to_node]:
-                depth[l.to_node] = d
-                ch = True
-        if not ch:
-            break
-    rows = {}
-    for n, d in depth.items():
-        r = rows.setdefault(d, 0)
-        n.location = (d * 220, -r * 180)
-        rows[d] = r + 1
+    lay_out(nt)
 
 
 # ------------------------------------------------------------------------------------------
@@ -293,6 +279,17 @@ def terrain_material():
     rough = T.mixf(w_snow, rough, 0.8)
     h = T.mixf(w_snow, h, snow_h)
     # caves: dark, damp, a little moss near the mouth
+    if preset["gn"].get("glacier", 0.0) > 0:        # old blue ice shows through the snow, with crevasses across the flow
+        ice = T.mul(A("ae_glacier"), T.ss(T.noise(p, 0.1, 3.0, 0.6), 0.42, 0.6))
+        crev = T.inv(T.ss(T.voronoi(T.v('MULTIPLY', p, (0.35, 0.35, 0.9)), 1.0, feature='DISTANCE_TO_EDGE'), 0.0, 0.07))
+        c = T.mixc(T.mul(ice, 0.75), c, _rgb(T, (0.42, 0.62, 0.72)))
+        c = T.mixc(T.mul(T.mul(crev, A("ae_glacier")), 0.7), c, _rgb(T, (0.08, 0.22, 0.32)))
+        rough = T.mixf(ice, rough, 0.35)
+    if preset["gn"].get("falls", 0.0) > 0:          # waterfalls where hanging valleys meet the wall
+        fl = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.07)), 1.6, 3.0, 0.6)
+        w_fall = T.mul(A("ae_fall"), T.ss(fl, 0.36, 0.5))
+        c = T.mixc(w_fall, c, _rgb(T, (0.82, 0.86, 0.88)))
+        rough = T.mixf(w_fall, rough, 0.3)
     moss = T.mul(T.mul(cave, T.inv(cave)), 3.0)
     c = T.mixc(T.mul(cave, 0.65), c, T.mixc(0.5, c, _rgb(T, (0.012, 0.012, 0.011))))
     c = T.mixc(T.clamp01(T.mul(moss, T.ss(T.noise(p, 0.6, 3.0), 0.45, 0.6))), c, _rgb(T, (0.02, 0.04, 0.01)))
@@ -367,8 +364,11 @@ def foam_material():
     a = T.mul(a, T.ss(k, 0.1, 0.5))
     bsdf = T.new("ShaderNodeBsdfPrincipled", {"Base Color": (0.68, 0.7, 0.72, 1.0), "Roughness": 0.6})
     tr = T.new("ShaderNodeBsdfTransparent")
-    mix = T.new("ShaderNodeMixShader", {0: a, 1: tr.outputs[0], 2: bsdf.outputs[0]})
-    _hazed(T, mix.outputs[0])
+    # haze only the foam itself: hazing the transparent part too drew a pale sheet with a stepped edge on the sea
+    out = _hazed(T, bsdf.outputs[0])
+    hazed = out.inputs["Surface"].links[0].from_socket
+    mix = T.new("ShaderNodeMixShader", {0: a, 1: tr.outputs[0], 2: hazed})
+    T.L.new(mix.outputs[0], out.inputs["Surface"])
     if hasattr(m, "surface_render_method"):
         m.surface_render_method = 'DITHERED'
     _layout(m.node_tree)
@@ -513,7 +513,8 @@ ROCK_IN = [("Vector", 'NodeSocketVector', None), ("Convex", 'NodeSocketFloat', 0
            ("Extra", 'NodeSocketFloat', 0.0), ("Light", 'NodeSocketColor', (0.3, 0.3, 0.3, 1)),
            ("Mid", 'NodeSocketColor', (0.15, 0.15, 0.15, 1)), ("Dark", 'NodeSocketColor', (0.05, 0.05, 0.05, 1)),
            ("Accent", 'NodeSocketColor', (0.3, 0.2, 0.1, 1)), ("Bleach", 'NodeSocketFloat', 0.65),
-           ("Calcite", 'NodeSocketFloat', 0.45)]
+           ("Calcite", 'NodeSocketFloat', 0.45), ("Streak", 'NodeSocketFloat', 0.5),
+           ("Bands", 'NodeSocketFloat', 1.0), ("Blocks", 'NodeSocketFloat', 1.0)]
 ROCK_OUT = [("Color", 'NodeSocketColor'), ("Roughness", 'NodeSocketFloat'), ("Height", 'NodeSocketFloat'),
             ("Disp", 'NodeSocketFloat')]
 
@@ -684,8 +685,110 @@ def rock_group_karst():
     return g
 
 
+def rock_group_sheet():
+    """Massive granite and gneiss: clean pale faces, long dark water streaks, pale fresh shell scars."""
+    g, T, gi, go = _new_group("AE_Rock_sheet", ROCK_IN, ROCK_OUT)
+    p, up = T.out(gi, "Vector"), T.out(gi, "Up")
+    steep = T.inv(T.ss(up, 0.45, 0.85))
+    c = T.mixc(T.ss(T.noise(p, 0.06, 4.0, 0.55), 0.35, 0.68), T.out(gi, "Mid"), T.out(gi, "Light"))
+    c = T.mixc(T.mul(T.ss(T.out(gi, "Carve"), 0.2, 0.5), 0.35), c, T.out(gi, "Accent"))
+    s1 = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.03)), 0.55, 4.0, 0.62)
+    s2 = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.05)), 2.2, 2.0, 0.55)
+    st = T.mul(T.mul(T.ss(s1, 0.5, 0.66), T.ss(s2, 0.3, 0.6)), steep)
+    c = T.mixc(T.mul(st, T.out(gi, "Streak")), c, T.out(gi, "Dark"))
+    c = T.mixc(T.mul(T.ss(T.out(gi, "Joint"), 0.2, 0.7), 0.6), c, T.mixc(0.5, T.out(gi, "Dark"), _rgb(T, (0, 0, 0))))
+    c = T.mixc(T.mul(T.ss(T.out(gi, "Convex"), -0.1, -0.6), 0.35), c, T.out(gi, "Dark"))
+    lich = T.mul(T.ss(T.noise(p, 0.8, 4.0, 0.65), 0.55, 0.68), T.ss(up, 0.1, 0.7))
+    c = T.mixc(T.mul(lich, 0.35), c, T.mixc(0.5, T.out(gi, "Dark"), T.out(gi, "Mid")))
+    # tall fracture plates: long steep cracks and a few cross breaks, wobbled so they never form a net
+    wv = T.v('ADD', p, T.v('SCALE', T.noise(p, 0.25, 3.0, 0.55, out="Color"), scale=3.0))
+    pl = T.new("ShaderNodeTexVoronoi", {"Vector": T.v('MULTIPLY', wv, (0.17, 0.17, 0.02)), "Scale": 1.0, "Randomness": 1.0},
+               voronoi_dimensions='3D', feature='F1')
+    plate, _, _ = T.sep(T.out(pl, "Color"))
+    pe = T.voronoi(T.v('MULTIPLY', wv, (0.17, 0.17, 0.02)), 1.0, feature='DISTANCE_TO_EDGE')
+    crk = T.mul(T.mul(T.inv(T.ss(pe, 0.0, 0.018)), T.ss(T.noise(p, 0.09, 2.0), 0.48, 0.62)), steep)
+    fe = T.voronoi(T.v('MULTIPLY', wv, (0.75, 0.75, 0.3)), 1.0, feature='DISTANCE_TO_EDGE')
+    crk2 = T.mul(T.inv(T.ss(fe, 0.0, 0.03)), T.ss(T.noise(p, 0.16, 2.0), 0.5, 0.62))
+    c = T.mixc(T.mul(plate, 0.3), c, T.v('SCALE', c, scale=0.55))
+    c = T.mixc(T.mul(T.mx(crk, T.mul(crk2, 0.45)), 0.6), c, T.v('SCALE', T.out(gi, "Dark"), scale=0.4))
+    grain = T.noise(p, 9.0, 2.0, 0.6)
+    c = T.mixc(T.mul(T.ss(grain, 0.5, 0.75), 0.25), c, T.v('SCALE', c, scale=1.6))
+    hgt = T.add(T.mul(T.noise(p, 0.5, 5.0, 0.6), 0.7), T.mul(grain, 0.15))
+    hgt = T.sub(T.add(hgt, T.mul(plate, 0.5)), T.add(T.mul(crk, 0.8), T.mul(crk2, 0.35)))
+    _finish_rock(T, go, c, T.add(0.62, T.mul(grain, 0.2)), hgt, T.mul(T.sub(hgt, 0.42), 0.5), T.out(gi, "Darken"))
+    _layout(g)
+    return g
+
+
+def rock_group_strata():
+    """Layered rock, level or folded. Extra carries the bed coordinate in metres, so colour bands follow the beds."""
+    g, T, gi, go = _new_group("AE_Rock_strata", ROCK_IN, ROCK_OUT)
+    p, up, w = T.out(gi, "Vector"), T.out(gi, "Up"), T.out(gi, "Extra")
+    unit = T.mx(T.out(gi, "Feature"), 0.1)
+    px, py, _ = T.sep(p)
+    wq = T.add(T.m('DIVIDE', w, unit), T.mul(T.snoise(p, 0.5, 3.0, 0.55), 0.07))
+    along = lambda f, seed, det=2.0: T.noise(T.xyz(T.mul(px, 0.006), T.mul(py, 0.006), T.add(T.mul(wq, f), seed)), 1.0, det, 0.6)
+    b1, b2, b3 = along(0.45, 3.1), along(1.4, 17.7), along(5.0, 41.3, 3.0)
+    bands = T.out(gi, "Bands")
+    c = T.mixc(T.ss(T.mixf(bands, 0.5, b1), 0.36, 0.62), T.out(gi, "Mid"), T.out(gi, "Light"))
+    c = T.mixc(T.mul(T.mul(T.ss(b2, 0.54, 0.64), 0.75), bands), c, T.out(gi, "Dark"))
+    c = T.mixc(T.mul(T.mul(T.ss(T.sub(1.0, b2), 0.58, 0.68), 0.85), bands), c, T.out(gi, "Accent"))
+    c = T.mixc(T.mul(T.ss(b3, 0.52, 0.66), 0.35), c, T.mixc(0.6, c, _rgb(T, (0, 0, 0))))
+    st = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.05)), 0.8, 3.0, 0.6)
+    st = T.mul(T.ss(st, 0.52, 0.7), T.inv(T.ss(up, 0.3, 0.7)))
+    c = T.mixc(T.mul(st, T.mul(T.out(gi, "Streak"), 0.7)), c, T.v('SCALE', c, scale=0.4))
+    c = T.mixc(T.mul(T.ss(T.out(gi, "Joint"), 0.2, 0.6), 0.35), c, T.v('SCALE', c, scale=0.35))
+    n = T.noise(p, 1.6, 4.0, 0.62)
+    c = T.mixc(T.mul(T.ss(n, 0.45, 0.75), 0.25), c, T.v('SCALE', c, scale=1.35))
+    # blocks: each bed is broken by its own vertical joints, so cracks stop at the bedding planes
+    bk = T.m('FLOOR', T.mul(wq, 1.6))
+    jv = T.xyz(T.add(T.mul(px, 0.42), T.mul(bk, 5.3)), T.add(T.mul(py, 0.42), T.mul(bk, 2.9)), 0.35)
+    je = T.voronoi(jv, 1.0, feature='DISTANCE_TO_EDGE')
+    jb = T.new("ShaderNodeTexVoronoi", {"Vector": jv, "Scale": 1.0, "Randomness": 1.0}, voronoi_dimensions='3D', feature='F1')
+    blk, _, _ = T.sep(T.out(jb, "Color"))
+    bf = T.m('FRACT', T.mul(wq, 1.6))
+    bp = T.inv(T.ss(T.mn(bf, T.sub(1.0, bf)), 0.0, 0.06))
+    jm = T.mul(T.mul(T.mx(T.inv(T.ss(je, 0.0, 0.035)), bp), T.ss(T.noise(p, 0.1, 2.0), 0.35, 0.6)), T.out(gi, "Blocks"))
+    c = T.mixc(T.mul(T.mul(blk, T.out(gi, "Blocks")), 0.28), c, T.v('SCALE', c, scale=0.55))
+    c = T.mixc(T.mul(jm, 0.65), c, T.v('SCALE', c, scale=0.22))
+    hgt = T.add(T.mul(b3, 0.6), T.mul(n, 0.4))
+    hgt = T.sub(T.add(hgt, T.mul(T.mul(blk, T.out(gi, "Blocks")), 0.35)), T.mul(jm, 0.6))
+    _finish_rock(T, go, c, T.add(0.78, T.mul(n, 0.12)), hgt, T.mul(T.sub(hgt, 0.5), 0.8), T.out(gi, "Darken"))
+    _layout(g)
+    return g
+
+
+def rock_group_lava():
+    """Fresh pahoehoe and aa: near-black, silvery glassy skin, ropy folds, rusty clinker, open cracks."""
+    g, T, gi, go = _new_group("AE_Rock_lava", ROCK_IN, ROCK_OUT)
+    p, up = T.out(gi, "Vector"), T.out(gi, "Up")
+    wp = T.v('ADD', p, T.v('SCALE', T.noise(p, 0.35, 2.0, 0.5, out="Color"), scale=4.0))
+    rope = T.new("ShaderNodeTexWave", {"Vector": wp, "Scale": 0.9, "Distortion": 5.0, "Detail": 2.0, "Detail Scale": 0.8},
+                 wave_type='BANDS', bands_direction='DIAGONAL', wave_profile='SIN')
+    clink = T.ss(T.out(gi, "Extra"), 0.02, 0.2)
+    smooth = T.mul(T.inv(clink), T.ss(up, 0.2, 0.7))
+    rp = T.mul(T.out(rope, "Fac"), smooth)
+    n = T.noise(p, 0.4, 4.0, 0.6)
+    c = T.mixc(T.ss(n, 0.35, 0.7), T.out(gi, "Dark"), T.out(gi, "Mid"))
+    c = T.mixc(T.mul(T.ss(T.out(gi, "Block"), 0.55, 0.9), 0.6), c, T.out(gi, "Light"))
+    flow = T.ss(T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 1.6)), 0.035, 3.0, 0.6, distortion=1.2), 0.46, 0.53)     # younger flow over older
+    c = T.mixc(T.mul(flow, 0.6), T.v('SCALE', c, scale=0.55), T.mixc(0.5, c, T.out(gi, "Light")))
+    toe = T.voronoi(T.v('MULTIPLY', wp, (0.22, 0.22, 0.45)), 1.0, feature='DISTANCE_TO_EDGE')
+    seam = T.inv(T.ss(toe, 0.0, 0.09))
+    c = T.mixc(T.mul(seam, 0.75), c, _rgb(T, (0.006, 0.006, 0.006)))
+    c = T.mixc(T.mul(clink, T.mul(T.ss(T.noise(p, 0.18, 3.0), 0.48, 0.62), 0.7)), c, T.out(gi, "Accent"))
+    c = T.mixc(T.mul(T.out(gi, "Joint"), 0.7), c, _rgb(T, (0.004, 0.004, 0.004)))
+    rough = T.mixf(smooth, 0.85, 0.42)
+    ves = T.voronoi(p, 7.0, feature='F1')
+    hgt = T.add(T.add(T.mul(rp, 0.55), T.mul(T.noise(p, 2.4, 5.0, 0.7), T.mixf(clink, 0.25, 0.8))), T.mul(ves, 0.12))
+    hgt = T.sub(hgt, T.mul(seam, 0.7))
+    _finish_rock(T, go, c, rough, hgt, T.mul(T.sub(hgt, 0.4), 0.6), T.out(gi, "Darken"))
+    _layout(g)
+    return g
+
+
 ROCK_GROUPS = {0: "AE_Rock_granite", 1: "AE_Rock_basalt", 2: "AE_Rock_chalk", 3: "AE_Rock_sandstone",
-               4: "AE_Rock_karst"}
+               4: "AE_Rock_karst", 5: "AE_Rock_sheet", 6: "AE_Rock_strata", 7: "AE_Rock_strata", 8: "AE_Rock_lava"}
 
 
 def _rock_preset_node(T, preset, vec, **ins):
@@ -699,6 +802,9 @@ def _rock_preset_node(T, preset, vec, **ins):
         n.inputs[k.capitalize()].default_value = (*rc[k], 1.0)
     n.inputs["Bleach"].default_value = rc.get("bleach", 0.65)
     n.inputs["Calcite"].default_value = rc.get("calcite", 0.45)
+    n.inputs["Streak"].default_value = rc.get("streak", 0.5)
+    n.inputs["Bands"].default_value = rc.get("bands", 1.0)
+    n.inputs["Blocks"].default_value = rc.get("blocks", 1.0)
     return T.out(n, "Color"), T.out(n, "Roughness"), T.out(n, "Height"), T.out(n, "Disp")
 
 
@@ -746,6 +852,18 @@ def terrain_material_preset(preset):
     rock_c, rock_r, rock_h, rock_d = _rock_preset_node(
         T, preset, p, Convex=convex, Up=nz, Darken=T.mul(cave, 0.7), Joint=A("ae_joint"), Block=A("ae_block"),
         Feature=A("ae_feat"), Height=A("ae_relh"), Carve=carve, Extra=A("ae_extra"))
+    if "cap" in preset["rock"]:              # dark slate roof on granite needles (Torres del Paine)
+        cz = T.add(T.mul(T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.3)), 0.09, 4.0, 0.65), 50.0), 40.0)
+        rock_c = T.mixc(T.mul(T.ss(hgt, cz, T.add(cz, 1.5)), preset["rock"]["cap"]), rock_c,
+                        T.mixc(T.noise(p, 0.6, 3.0), _rgb(T, (0.03, 0.03, 0.032)), _rgb(T, (0.1, 0.095, 0.09))))
+    if "cap_color" in preset["rock"]:        # hard cap stones on the chimneys (mask from the geometry)
+        rock_c = T.mixc(T.mul(A("ae_capm"), 0.9), rock_c, T.mixc(T.noise(p, 1.2, 4.0, 0.6),
+                        _rgb(T, preset["rock"]["cap_color"]), _rgb(T, tuple(1.9 * v for v in preset["rock"]["cap_color"]))))
+    if pal.get("wall_green", 0.0) > 0:       # wet tropics: ferns and grass hold on all but the sheerest rock
+        wg = T.add(T.mul(T.ss(nz, -0.05, 0.45), 0.75), T.mul(T.sub(T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.35)), 0.16, 5.0, 0.65), 0.5), 1.5))
+        wg = T.mul(T.ss(wg, 0.42 - 0.3 * pal["wall_green"], 0.62 - 0.3 * pal["wall_green"]), T.ss(hgt, 3.0, 7.0))
+        gc = T.mixc(T.ss(T.noise(p, 0.5, 4.0, 0.6), 0.35, 0.65), T.v('SCALE', _rgb(T, gl), scale=0.6), _rgb(T, gm))
+        rock_c = T.mixc(wg, rock_c, gc)
     # shaded rock gathers moss / algae; splash zone and lichen band from the palette
     rock_c = T.mixc(T.mul(T.mul(shade, T.ss(nz, -0.2, 0.6)), pal.get("moss", 0.35)), rock_c, _rgb(T, (0.05, 0.075, 0.02)))
     bl = T.mul(splash, T.ss(T.noise(p, 0.5, 3.0), 0.25, 0.4))
@@ -856,7 +974,7 @@ def rock_asset_material_preset(preset, wet=False):
     _, _, gz = T.sep(T.out(T.new("ShaderNodeTexCoord"), "Generated"))
     feat = preset["gn"]["feature"]
     c, r, h, _ = _rock_preset_node(T, preset, p2, Up=nz, Darken=0.4 if wet else 0.0, Feature=feat, Height=10.0,
-                                   Block=rnd)
+                                   Block=rnd, **({"Extra": T.sep(p2)[2]} if preset["gn"]["style"] in (6, 7) else {}))
     pal = preset["palette"]
     bl = pal.get("boulder_lichen", 0.0)
     if bl > 0:
@@ -1009,6 +1127,9 @@ def build_presets():
     rock_group_chalk()
     rock_group_sandstone()
     rock_group_karst()
+    rock_group_sheet()
+    rock_group_strata()
+    rock_group_lava()
     from ae_geology import PRESETS
     out = {"terrain": [], "water": [], "ground": [], "rock": {}, "rock_wet": {}, "pebble": {}, "grass": {}, "fol": {}}
     for pr in PRESETS:

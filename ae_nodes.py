@@ -141,3 +141,55 @@ class NT:
         self.inp(n, "Scale", scale)
         self.inp(n, "Randomness", rand)
         return self.out(n, out)
+
+
+def lay_out(nt, dx=220, dy=170):
+    """Readable layout, columns by link depth, written in one call (setting locations one by one re-scans the
+    whole tree each time)."""
+    names = [n.name for n in nt.nodes]
+    idx = {n: i for i, n in enumerate(names)}
+    links = [(idx[l.from_node.name], idx[l.to_node.name]) for l in nt.links]
+    depth = [0] * len(names)
+    for _ in range(80):
+        changed = False
+        for a, b in links:
+            if depth[a] + 1 > depth[b]:
+                depth[b] = depth[a] + 1
+                changed = True
+        if not changed:
+            break
+    rows, co = {}, []
+    for d in depth:
+        r = rows.get(d, 0)
+        rows[d] = r + 1
+        co += [d * dx, -r * dy]
+    nt.nodes.foreach_set("location", co)
+
+
+def subgroup(T, name, ins, outs, fn):
+    """Call `fn(NT, *input sockets) -> {output: socket}` as a node group: built once, then reused. Keeps the main
+    tree small (every edit costs time in proportion to the size of its tree) and readable.
+    ins: [(name, 'FLOAT' | 'VECTOR', value or socket)], outs: [(name, type)]"""
+    typ = {'FLOAT': 'NodeSocketFloat', 'VECTOR': 'NodeSocketVector'}
+    g = bpy.data.node_groups.get(name)
+    if g is not None and g.get("ae_build") != str(id(T.t)):      # left over from an earlier build
+        bpy.data.node_groups.remove(g)
+        g = None
+    if g is None:
+        g = bpy.data.node_groups.new(name, 'GeometryNodeTree')
+        g["ae_build"] = str(id(T.t))
+        for n, t, _ in ins:
+            g.interface.new_socket(n, in_out='INPUT', socket_type=typ[t])
+        for n, t in outs:
+            g.interface.new_socket(n, in_out='OUTPUT', socket_type=typ[t])
+        S = NT(g)
+        gi, go = S.new("NodeGroupInput"), S.new("NodeGroupOutput")
+        res = fn(S, *[gi.outputs[n] for n, _, _ in ins])
+        for n, _ in outs:
+            S.inp(go, n, res[n])
+        lay_out(g)
+    node = T.new("GeometryNodeGroup")
+    node.node_tree = g
+    for n, _, v in ins:
+        T.inp(node, n, v)
+    return {n: node.outputs[n] for n, _ in outs}
