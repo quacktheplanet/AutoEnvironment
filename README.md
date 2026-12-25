@@ -138,6 +138,8 @@ pairs and 0 folds.
 | Arctic Layered Mountains | Svalbard | level beds in cliff-and-slope steps, glaciers in the valleys, tundra, no trees |
 | Coral Lagoon | Bora Bora | green volcanic island in a turquoise lagoon with a ring reef and palm islets |
 
+![The 14 geologies added in 1.2.0, all from the same blockout](docs/new_geologies_1.2.0.jpg)
+
 Only the first five have had an independent art review. Pictures of the others are in
 [docs/geologies/](docs/geologies/).
 

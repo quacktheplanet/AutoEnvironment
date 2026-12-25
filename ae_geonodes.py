@@ -407,6 +407,9 @@ def build(pdata):
                             domain='POINT'), "Selection")
     land_d = T.out(T.new("GeometryNodeProximity", {"Geometry": shore_pts}, target_element='POINTS'), "Distance")
     h_reef = T.add(sea, T.mixf(T.ss(hrel, -0.6, 0.2), LF.reef(T, hrel, land_d, gx, gy, T.mul(T.mx(pval("reef"), 1.0), lscale)), hrel))
+    # the reef sinks to deep water before the edge of the mesh, so its cut side never shows
+    rim_d = T.mn(T.sub(T.mul(sx, 0.5), T.m('ABSOLUTE', T.sub(gx, cx))), T.sub(T.mul(sy, 0.5), T.m('ABSOLUTE', T.sub(gy, cy))))
+    h_reef = T.mixf(T.mul(T.ss(rim_d, 26.0, 8.0), T.m('LESS_THAN', hrel, 0.0)), h_reef, T.add(sea, T.mn(hrel, -14.0)))
     Hnew = switch(has_reef, Hnew, T.mixf(lf, Hnew, switch(T.m('GREATER_THAN', hrel, 0.0), h_reef, Hnew)))
     g2 = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": g1, "Name": "ae_h2", "Value": Hnew},
                      data_type='FLOAT', domain='POINT'))
@@ -678,7 +681,7 @@ def build(pdata):
     glacier = T.mul(T.mul(T.ss(valley, 0.62, 0.72), T.ss(h, pval("ice_min"), T.add(pval("ice_min"), 3.0))), pval("glacier"))
     glacier = T.mul(glacier, T.inv(T.ss(slope, 48.0, 58.0)))
     snow = T.mx(snow, glacier)
-    fall = T.mul(T.mul(T.ss(vline, 0.83, 0.88), T.ss(slope, 40.0, 50.0)), T.mul(T.ss(h, 0.0, 1.0), pval("falls")))
+    fall = T.mul(T.mul(T.ss(vline, 0.765, 0.82), T.ss(slope, 40.0, 50.0)), T.mul(T.ss(h, 0.0, 1.0), pval("falls")))
     cap_prox = T.new("GeometryNodeProximity", {"Geometry": cap_geo}, target_element='FACES')
     capm = switch(has_cap, 0.0, T.mul(T.inv(T.ss(T.out(cap_prox, "Distance"), T.mul(voxel, 0.8), T.mul(voxel, 1.8))),
                                       T.m('GREATER_THAN', lf, 0.001)))
