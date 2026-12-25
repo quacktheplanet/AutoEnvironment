@@ -481,9 +481,18 @@ def build(pdata):
     a_q = T.m('DIVIDE', f_w, 17.0)
     a_k = T.m('FLOOR', a_q)
     a_r, a_g, _ = LF._hash2(T, f_k, a_k, 3.1)
+
+    def leg(sgn):
+        """The wall still stands 8 m further along: without two legs the top of an arch would float."""
+        off = T.xyz(T.mul(T.m('SINE', jd0), -8.0 * sgn), T.mul(T.m('COSINE', jd0), 8.0 * sgn), 0.0)
+        hs = T.out(T.new("GeometryNodeSampleNearestSurface", {"Mesh": g2, "Value": G("ae_h2"),
+                         "Sample Position": T.v('ADD', T.xyz(gx, gy, 0.0), off)}, data_type='FLOAT'), "Value")
+        return T.m('GREATER_THAN', T.sub(hs, sea), T.mul(rel2, 0.7))
+
     arch_sel = AND(T.m('LESS_THAN', T.mul(T.m('ABSOLUTE', T.sub(f_f, 0.5)), f_size), T.mul(mcell, 0.55)),
                    T.m('LESS_THAN', T.mul(T.m('ABSOLUTE', T.sub(T.sub(a_q, a_k), 0.5)), 17.0), T.mul(mcell, 0.55)),
-                   T.m('LESS_THAN', a_r, pval("arch")), T.m('GREATER_THAN', rel2, 9.0))
+                   T.m('LESS_THAN', a_r, pval("arch")), T.m('GREATER_THAN', rel2, 9.0),
+                   leg(1.0), leg(-1.0))
     a_h = T.mul(rel2, T.mixf(a_g, 0.42, 0.62))
     s_arch, _ = solids(arch_sel, T.xyz(gx, gy, T.add(sea, T.mul(rel2, 0.22))),
                     T.xyz(T.mul(f_size, 0.75), T.mul(T.mn(a_h, 9.0), 0.62), a_h),
@@ -511,7 +520,7 @@ def build(pdata):
             T.out(T.new("FunctionNodeCompare", {"A": px, "B": T.sub(maxx, inset_v)}, data_type='FLOAT', operation='GREATER_THAN')),
             T.out(T.new("FunctionNodeCompare", {"A": py, "B": T.add(miny, inset_v)}, data_type='FLOAT', operation='LESS_THAN')),
             T.out(T.new("FunctionNodeCompare", {"A": py, "B": T.sub(maxy, inset_v)}, data_type='FLOAT', operation='GREATER_THAN')),
-            T.out(T.new("FunctionNodeCompare", {"A": pz, "B": T.sub(minz, 1.5)}, data_type='FLOAT', operation='LESS_THAN')),
+            T.out(T.new("FunctionNodeCompare", {"A": pz, "B": T.sub(minz, 4.0)}, data_type='FLOAT', operation='LESS_THAN')),
         ]
         acc = conds[0]
         for c in conds[1:]:
