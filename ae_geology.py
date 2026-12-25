@@ -27,7 +27,10 @@ GN_DEFAULTS = dict(
     fin=0.0, fin_size=14.0, fin_gap=5.0, arch=0.0,  # parallel walls; share of 17 m wall lengths with an arch
     reef=0.0,                                       # distance of the ring reef from the land (m)
     beach_off=0.0,                                  # added to Beach Max Slope
-    snow_off=0.0, tree_off=0.0, glacier=0.0, ice_min=10.0, falls=0.0,
+    snow_off=0.0, tree_off=0.0, glacier=0.0, ice_min=10.0, ice_level=0.66, falls=0.0,
+    # flows (ae_flows.py): springs, distance between them (m), stream width, strand thickness, time step, friction
+    flow=0.0, flow_gap=26.0, flow_n=70.0, flow_width=2.6, flow_strand=0.085, flow_dt=0.13, flow_friction=0.93, flow_wander=9.0,
+    spring_v=0.66, spring_lo=0.42, steam=0.0,
 )
 
 PRESETS = [
@@ -424,7 +427,7 @@ PRESETS += [
         # Knife ridges and deep vertical flutes in old lava, red-brown rock under a green velvet of plants.
         gn=_gn(STYLE_KARST, feature=3.6, relief=1.0, big=2.5, notch=0.4, weather=-4, trees=0.12, trees_high=0.05, shrubs=0.7,
                grass=1.2, boulders=0.6, cliffrocks=0.0, steep_veg=0.3, dryness=0.1, splash=1.0, macro_r=22.0, gain=1.8,
-               use_slope=1.0, gully=0.9, gully_size=27.0, snow_off=300.0, tree_off=300.0, cave_keep=7.0, cave_round=2.5, talus_add=-8, gully_fine=1.4),
+               use_slope=1.0, gully=0.9, gully_size=27.0, snow_off=300.0, tree_off=300.0, cave_keep=7.0, cave_round=2.5, talus_add=-8, gully_fine=1.4, flow=1.0, flow_gap=20.0, flow_width=1.4, spring_lo=0.3),
         palette=dict(wall_green=0.8, grass=((0.045, 0.11, 0.02), (0.08, 0.15, 0.03), (0.14, 0.16, 0.05)),
                      floor=((0.05, 0.05, 0.02), (0.035, 0.065, 0.015)), alpine=((0.07, 0.12, 0.03), (0.06, 0.1, 0.03)),
                      sand=((0.52, 0.42, 0.28), (0.64, 0.54, 0.38)), gravel=((0.09, 0.06, 0.045), (0.2, 0.13, 0.095)),
@@ -439,10 +442,10 @@ PRESETS += [
         key="lava", name="Lava Coast",
         ref="Hawaiʻi Volcanoes coast (Hawaiʻi), Timanfaya and Los Hervideros (Lanzarote)",
         # Young black lava: lobes and ropy skin over the whole land, low broken sea cliffs, black sand, first plants.
-        gn=_gn(STYLE_LAVA, feature=3.6, relief=2.2, big=3.0, notch=0.8, weather=-2, trees=0.05, shrubs=0.1, grass=0.12,
+        gn=_gn(STYLE_LAVA, feature=2.4, relief=0.9, big=1.4, notch=0.8, weather=-2, trees=0.05, shrubs=0.1, grass=0.12,
                boulders=0.9, pebbles=0.8, cliffrocks=0.0, dryness=0.7, slab=0.0, splash=1.2, macro=1.0, macro_r=18.0,
-               macro_terrace=3.0, macro_land=1.5, cave_keep=7.0, cave_round=2.6, snow_off=200.0, tree_off=100.0,
-               cliff_off=-60, scree_off=-60, slope_rock=0.9, talus_add=-8, gain=0.5),
+               macro_terrace=0.0, macro_land=1.5, cave_keep=7.0, cave_round=2.6, snow_off=200.0, tree_off=100.0,
+               cliff_off=-60, scree_off=-60, slope_rock=0.9, talus_add=-8, gain=0.62, flow=1.0, flow_gap=11.0, flow_width=3.0, flow_strand=0.42, flow_dt=0.42, flow_friction=0.86, flow_wander=2.5, spring_v=0.38, spring_lo=0.4, steam=0.1, use_slope=1.0, gully=0.3, gully_size=17.0, gully_fine=1.5, flow_n=24.0),
         palette=dict(_DESERT, grass=((0.03, 0.03, 0.026), (0.045, 0.042, 0.035), (0.07, 0.06, 0.045)),
                      floor=((0.03, 0.028, 0.024), (0.04, 0.05, 0.02)), alpine=((0.06, 0.035, 0.025), (0.05, 0.04, 0.03)),
                      sand=((0.02, 0.02, 0.021), (0.036, 0.035, 0.035)), gravel=((0.018, 0.017, 0.017), (0.06, 0.05, 0.045)),
@@ -458,7 +461,7 @@ PRESETS += [
         # Ice-cut gneiss walls straight out of deep water, broad hanging valleys, waterfalls, birch and spruce, snow tops.
         gn=_gn(STYLE_SHEET, feature=6.0, relief=1.9, big=3.6, weather=0, trees=1.1, trees_high=0.9, shrubs=0.4, grass=1.1,
                boulders=1.0, steep_veg=0.1, dryness=0.0, macro_r=24.0, gain=2.0, use_slope=1.0, gully=0.55, gully_size=74.0,
-               gully_u=1.0, falls=1.0, tree_off=12.0, snow_off=12.0, slope_rock=0.35, cave_keep=5.0),
+               gully_u=1.0, falls=1.0, tree_off=12.0, snow_off=12.0, slope_rock=0.35, cave_keep=5.0, flow=1.0, flow_gap=15.0, spring_lo=0.27),
         palette=dict(_MEADOW, wall_green=0.0, sand=((0.2, 0.19, 0.17), (0.3, 0.28, 0.25)), gravel=((0.1, 0.098, 0.094), (0.25, 0.24, 0.225)),
                      seabed=(0.07, 0.08, 0.07), splash=(0.05, 0.05, 0.047)),
         rock=dict(light=(0.125, 0.12, 0.112), mid=(0.075, 0.072, 0.069), dark=(0.022, 0.022, 0.022), accent=(0.17, 0.15, 0.125),
@@ -473,7 +476,7 @@ PRESETS += [
         # Flat-topped mountains of level beds above huge fans of scree, glaciers down the valleys, tundra, no trees.
         gn=_gn(STYLE_BEDDED, feature=3.0, relief=1.0, big=2.2, weather=-3, shrubs=0.15, grass=0.45, boulders=1.2, talus_add=-4,
                macro_r=24.0, gain=1.6, use_slope=1.0, gully=0.5, gully_size=46.0, gully_u=0.75, strata=15.0, strata_cliff=0.5,
-               glacier=1.0, ice_min=3.0, snow_off=-28.0, tree_off=-22.0, scree_off=-6, cliff_off=-2, shrub_scale=0.4),
+               glacier=1.0, ice_min=1.0, snow_off=-28.0, tree_off=-22.0, scree_off=-6, cliff_off=-2, shrub_scale=0.4),
         palette=dict(grass=((0.13, 0.115, 0.055), (0.16, 0.13, 0.065), (0.19, 0.12, 0.06)),
                      floor=((0.08, 0.07, 0.04), (0.07, 0.075, 0.03)), alpine=((0.15, 0.13, 0.095), (0.12, 0.105, 0.08)),
                      sand=((0.17, 0.155, 0.135), (0.26, 0.24, 0.21)), gravel=((0.13, 0.115, 0.1), (0.29, 0.26, 0.225)),

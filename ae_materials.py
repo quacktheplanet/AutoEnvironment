@@ -756,7 +756,11 @@ def rock_group_lava():
                  wave_type='BANDS', bands_direction='DIAGONAL', wave_profile='SIN')
     clink = T.ss(T.out(gi, "Extra"), 0.02, 0.2)
     smooth = T.mul(T.inv(clink), T.ss(up, 0.2, 0.7))
-    rp = T.mul(T.out(rope, "Fac"), smooth)
+    # pahoehoe ropes: folds across the flow that sag down its middle. Extra 2 (Bands input) is off on loose rocks.
+    _, _, lz = T.sep(p)
+    fold = T.add(T.add(T.mul(lz, 1.9), T.mul(T.out(gi, "Height"), 5.0)), T.mul(T.snoise(p, 0.35, 3.0, 0.55), 0.9))
+    fold = T.m('POWER', T.m('ABSOLUTE', T.m('SINE', T.mul(fold, 3.14159))), 0.7)
+    rp = T.mul(T.mixf(T.ss(T.noise(p, 0.06, 2.0), 0.4, 0.6), T.out(rope, "Fac"), fold), smooth)
     n = T.noise(p, 0.4, 4.0, 0.6)
     c = T.mixc(T.ss(n, 0.35, 0.7), T.out(gi, "Dark"), T.out(gi, "Mid"))
     c = T.mixc(T.mul(T.ss(T.out(gi, "Block"), 0.55, 0.9), 0.6), c, T.out(gi, "Light"))
@@ -769,7 +773,8 @@ def rock_group_lava():
     c = T.mixc(T.mul(T.out(gi, "Joint"), 0.7), c, _rgb(T, (0.004, 0.004, 0.004)))
     rough = T.mixf(smooth, 0.85, 0.42)
     ves = T.voronoi(p, 7.0, feature='F1')
-    hgt = T.add(T.add(T.mul(rp, 0.55), T.mul(T.noise(p, 2.4, 5.0, 0.7), T.mixf(clink, 0.25, 0.8))), T.mul(ves, 0.12))
+    c = T.mixc(T.mul(T.mul(T.inv(rp), smooth), 0.55), c, _rgb(T, (0.008, 0.008, 0.009)))
+    hgt = T.add(T.add(T.mul(rp, 0.8), T.mul(T.noise(p, 2.4, 5.0, 0.7), T.mixf(clink, 0.25, 0.8))), T.mul(ves, 0.12))
     hgt = T.sub(hgt, T.mul(seam, 0.7))
     _finish_rock(T, go, c, rough, hgt, T.mul(T.sub(hgt, 0.4), 0.6), T.out(gi, "Darken"))
     _layout(g)
@@ -853,6 +858,9 @@ def terrain_material_preset(preset):
         wg = T.mul(T.ss(wg, 0.42 - 0.3 * pal["wall_green"], 0.62 - 0.3 * pal["wall_green"]), T.ss(hgt, 3.0, 7.0))
         gc = T.mixc(T.ss(T.noise(p, 0.5, 4.0, 0.6), 0.35, 0.65), T.v('SCALE', _rgb(T, gl), scale=0.6), _rgb(T, gm))
         rock_c = T.mixc(wg, rock_c, gc)
+    if preset["gn"]["style"] == 8:           # rope folds bend with the flow: Height carries the position across it
+        ln = next(n for n in T.N if n.bl_idname == "ShaderNodeGroup" and n.node_tree and n.node_tree.name == "AE_Rock_lava")
+        T.L.new(A("ae_valley"), ln.inputs["Height"])
     # shaded rock gathers moss / algae; splash zone and lichen band from the palette
     rock_c = T.mixc(T.mul(T.mul(shade, T.ss(nz, -0.2, 0.6)), pal.get("moss", 0.35)), rock_c, _rgb(T, (0.05, 0.075, 0.02)))
     bl = T.mul(splash, T.ss(T.noise(p, 0.5, 3.0), 0.25, 0.4))
@@ -892,19 +900,22 @@ def terrain_material_preset(preset):
     c = T.mixc(w_snow, c, snow_c)
     rough = T.mixf(w_snow, rough, 0.8)
     h = T.mixf(w_snow, h, snow_h)
-    if preset["gn"].get("glacier", 0.0) > 0:        # old blue ice shows through the snow, with crevasses across the flow
-        ice = T.mul(A("ae_glacier"), T.ss(T.noise(p, 0.1, 3.0, 0.6), 0.42, 0.6))
-        # crevasses open across the flow, so they follow the contours: thin dark-blue lines in a few zones
-        cz = T.m('FRACT', T.add(T.mul(T.sep(p)[2], 0.55), T.mul(T.noise(p, 0.12, 3.0, 0.6), 3.0)))
-        crev = T.mul(T.inv(T.ss(T.mn(cz, T.sub(1.0, cz)), 0.02, 0.09)), T.ss(T.noise(p, 0.07, 2.0), 0.5, 0.62))
-        c = T.mixc(T.mul(ice, 0.5), c, _rgb(T, (0.5, 0.68, 0.77)))
-        c = T.mixc(T.mul(T.mul(crev, A("ae_glacier")), 0.55), c, _rgb(T, (0.14, 0.32, 0.43)))
-        rough = T.mixf(ice, rough, 0.35)
-    if preset["gn"].get("falls", 0.0) > 0:          # waterfalls where hanging valleys meet the wall
-        fl = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.03)), 1.1, 3.0, 0.55)
-        w_fall = T.mul(T.mul(A("ae_fall"), T.ss(fl, 0.36, 0.6)), 0.85)
-        c = T.mixc(w_fall, c, _rgb(T, (0.82, 0.86, 0.88)))
-        rough = T.mixf(w_fall, rough, 0.3)
+    if preset["gn"].get("glacier", 0.0) > 0:        # snow on the flats, blue ice on steep faces and in crevasses, moraine stripes
+        gl_m, cr = A("ae_glacier"), A("ae_crev")
+        ice = T.mx(T.mul(T.inv(T.ss(nz, 0.62, 0.88)), 0.9), T.mul(T.ss(T.noise(p, 0.09, 4.0, 0.62), 0.5, 0.64), 0.55))
+        ice_c = T.mixc(T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 3.0)), 0.5, 4.0, 0.6), _rgb(T, (0.2, 0.44, 0.56)), _rgb(T, (0.55, 0.74, 0.82)))
+        gc_ = T.mixc(ice, _rgb(T, (0.8, 0.83, 0.86)), ice_c)
+        gc_ = T.mixc(T.ss(cr, 0.15, 0.8), gc_, _rgb(T, (0.045, 0.2, 0.33)))
+        mor = T.ss(T.add(A("ae_vline"), T.mul(T.snoise(p, 0.15, 3.0, 0.6), 0.025)), 0.80, 0.86)                    # rock carried down the middle
+        mor = T.mx(mor, T.mul(T.ss(gl_m, 0.25, 0.5), T.inv(T.ss(gl_m, 0.75, 0.98))))                            # and along the edges
+        gc_ = T.mixc(T.mul(mor, T.ss(T.noise(p, 1.3, 4.0, 0.7), 0.38, 0.6)), gc_, scr)
+        c = T.mixc(T.ss(gl_m, 0.3, 0.7), c, gc_)
+        rough = T.mixf(T.mul(ice, gl_m), rough, 0.3)
+    if preset["gn"].get("flow", 0.0) > 0 and preset["gn"].get("steam", 0.0) == 0:    # spray keeps the rock beside a fall dark
+        damp = T.mul(T.ss(A("ae_vline"), 0.6, 0.8), T.ss(T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.1)), 0.5, 3.0), 0.35, 0.6))
+        damp = T.mul(damp, w_rock)
+        c = T.mixc(T.mul(damp, 0.55), c, T.v('SCALE', c, scale=0.35))
+        rough = T.mixf(damp, rough, 0.3)
     moss = T.mul(T.mul(cave, T.inv(cave)), 3.0)
     c = T.mixc(T.mul(cave, 0.65), c, T.mixc(0.5, c, _rgb(T, (0.012, 0.012, 0.011))))
     c = T.mixc(T.clamp01(T.mul(moss, T.ss(T.noise(p, 0.6, 3.0), 0.45, 0.6))), c, _rgb(T, (0.02, 0.04, 0.01)))
@@ -1020,6 +1031,59 @@ def grass_material_preset(name, lush, mid, dry, root=(0.015, 0.025, 0.008)):
     for n, col in zip(rgbs[:3], (lush, mid, dry)):
         n.outputs[0].default_value = (*col, 1.0)
     return m
+
+
+def flow_materials():
+    """Threads of falling water, lava, and the mist and steam they raise. Attributes fs (step) and fid (strand)."""
+    out = {}
+    for k in ("fall", "lava", "mist", "steam"):
+        old = bpy.data.materials.get("AE_Flow_" + k)
+        if old:
+            bpy.data.materials.remove(old)
+    at = lambda T, n: T.out(T.new("ShaderNodeAttribute", attribute_name=n, attribute_type='GEOMETRY'), "Fac")
+
+    m, T = _new_mat("AE_Flow_fall")
+    st = T.noise(T.xyz(T.mul(at(T, "fid"), 2.3), T.mul(at(T, "fs"), 0.7), 0.0), 1.0, 4.0, 0.7)
+    b = T.new("ShaderNodeBsdfPrincipled", {"Base Color": (0.80, 0.86, 0.89, 1.0), "Roughness": 0.35,
+                                           "Transmission Weight": 0.25, "IOR": 1.2})
+    tr = T.new("ShaderNodeBsdfTransparent")
+    mx = T.new("ShaderNodeMixShader", {0: T.ss(st, 0.27, 0.5), 1: tr.outputs[0]})
+    o = _hazed(T, b.outputs[0])
+    T.L.new(o.inputs["Surface"].links[0].from_socket, mx.inputs[2])
+    T.L.new(mx.outputs[0], o.inputs["Surface"])
+    out["fall"] = m
+
+    m, T = _new_mat("AE_Flow_lava")
+    p = T.out(T.new("ShaderNodeTexCoord"), "Object")
+    hot = T.noise(T.v('ADD', p, T.xyz(0.0, 0.0, T.mul(at(T, "fid"), 0.7))), 0.7, 5.0, 0.68)
+    age = T.ss(at(T, "fs"), 0.0, 130.0)                                  # crust thickens on the way down
+    crust = T.ss(T.sub(hot, T.mul(age, 0.10)), 0.40, 0.55)
+    e = T.mixc(T.ss(hot, 0.5, 0.72), _rgb(T, (1.0, 0.05, 0.002)), _rgb(T, (1.0, 0.24, 0.015)))
+    b = T.new("ShaderNodeBsdfPrincipled", {"Base Color": (0.012, 0.011, 0.011, 1.0), "Roughness": 0.45,
+              "Emission Color": e, "Emission Strength": T.mul(crust, 2.6)})
+    _hazed(T, b.outputs[0])
+    out["lava"] = m
+
+    for k, col, dens in (("mist", (0.86, 0.9, 0.93, 1.0), 0.20), ("steam", (0.85, 0.83, 0.82, 1.0), 0.26)):
+        m, T = _new_mat("AE_Flow_" + k)
+        # soft puff: opaque only where the ball is seen face-on, broken by noise, so no outline shows
+        g = T.new("ShaderNodeNewGeometry")
+        f = T.m('ABSOLUTE', T.v('DOT_PRODUCT', T.out(g, "Normal"), T.out(g, "Incoming")))
+        n = T.noise(T.out(g, "Position"), T.mul(_inv_scale(T), 0.45), 4.0, 0.65)
+        a = T.mul(T.mul(T.m('POWER', f, 2.6), T.ss(n, 0.3, 0.7)), dens)
+        d = T.new("ShaderNodeBsdfDiffuse", {"Color": col})
+        t2 = T.new("ShaderNodeBsdfTranslucent", {"Color": col})
+        ad = T.new("ShaderNodeMixShader", {0: 0.5, 1: d.outputs[0], 2: t2.outputs[0]})
+        tr = T.new("ShaderNodeBsdfTransparent")
+        mx = T.new("ShaderNodeMixShader", {0: a, 1: tr.outputs[0], 2: ad.outputs[0]})
+        o = T.new("ShaderNodeOutputMaterial")
+        T.L.new(mx.outputs[0], o.inputs["Surface"])
+        out[k] = m
+    for k, col, al in (("fall", (0.85, 0.9, 0.93), 1.0), ("lava", (1.0, 0.25, 0.03), 1.0), ("mist", (0.9, 0.9, 0.9), 0.1),
+                       ("steam", (0.9, 0.9, 0.9), 0.1)):
+        _layout(out[k].node_tree)
+        _preview(out[k], col, 0.6, alpha=al)
+    return out
 
 
 def debug_material():

@@ -29,6 +29,7 @@ S = ae_geonodes.set_input
 S(mod, "Geology", preset)
 S(mod, "Show Water", False)
 S(mod, "Show Scatter", False)
+S(mod, "Flows", 0.0)
 S(mod, "Viewport Voxel Size", 0.4)        # audit at render resolution
 for k, v in sets.items():
     try:

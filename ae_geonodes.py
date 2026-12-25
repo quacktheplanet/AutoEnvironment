@@ -13,6 +13,8 @@ from ae_nodes import NT, lay_out, subgroup
 import ae_geology as GEO
 import ae_rockstyles as RS
 import ae_landform as LF
+import ae_flows as FL
+import ae_materials as AM
 
 GROUP_NAME = "AutoEnvironment"
 OFFSET_SHRINK = -1.0   # sign of SDF Grid Offset that shrinks a solid
@@ -84,6 +86,10 @@ SPEC = [
      "Sea size as a multiple of the terrain size"),
     ("Sea & Shore", "Foam Width", 'NodeSocketFloat', 2.5, 0.0, 100.0,
      "Width of surf foam along the shore, doubled against cliffs (m)"),
+
+    ("Sea & Shore", "Flows", 'NodeSocketFloat', 1.0, 0.0, 5.0,
+     "Waterfalls and streams (Glacial Fjord, Fluted Volcanic Cliffs, Coral Lagoon) or glowing lava (Lava Coast) that run down the "
+     "finished terrain: multiplier on the number of springs, 0 = none"),
 
     ("Slopes", "Scree Angle", 'NodeSocketFloat', 33.0, 0.0, 90.0,
      "Above this slope soil gives way to scree and gravel (degrees)"),
@@ -360,10 +366,18 @@ def build(pdata):
     gv, gv_line = LF.gullies(T, gx, gy, dirx, diry, T.mul(pval("gully_size"), lscale), pval("gully_u"), pval("gully_fine"))
     # flat ground has no downhill direction: use an average depth there, or summits stay behind as needles
     gv = switch(has_g, 0.0, T.mixf(T.ss(steepness, 0.06, 0.3), 0.4, gv))
+    rel0 = rel
     rel = T.mul(rel, T.sub(1.0, T.mul(gv, pval("gully"))))
     # layered country: a staircase of cliffs and slopes
     rel = switch(T.m('GREATER_THAN', pval("strata"), 0.01), rel,
                  LF.strata(T, rel, gx, gy, T.mul(T.mx(pval("strata"), 0.5), lscale), pval("strata_cliff")))
+    # glaciers: ice fills the valleys to a fair part of their depth, arched across, smooth over the rock steps
+    has_ice = T.m('GREATER_THAN', pval("glacier"), 0.001)
+    arch_ice = T.mul(T.ss(gv_line, 0.35, 0.95), 0.10)
+    rel_ice = T.mul(rel0, T.sub(1.0, T.mul(pval("gully"), T.sub(pval("ice_level"), arch_ice))))
+    rel_ice = T.sub(rel_ice, T.mul(T.ss(rel_ice, T.add(pval("ice_min"), 5.0), pval("ice_min")), 40.0))    # the snout ends
+    ice_t = switch(has_ice, 0.0, T.mul(T.mx(T.sub(rel_ice, rel), 0.0), T.ss(steepness, 0.05, 0.2)))
+    rel = T.add(rel, ice_t)
     # towers and fins stand where the land is high enough, or only on its slopes (hoodoos below a rim)
     zone = T.mul(T.ss(rel, pval("spire_min"), T.add(pval("spire_min"), 7.0)),
                  T.mixf(pval("spire_slope"), 1.0, T.ss(steepness, 0.1, 0.35)))
@@ -414,6 +428,8 @@ def build(pdata):
     g2 = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": g1, "Name": "ae_h2", "Value": Hnew},
                      data_type='FLOAT', domain='POINT'))
     g2 = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": g2, "Name": "ae_gv", "Value": T.mul(gv, lf)},
+                     data_type='FLOAT', domain='POINT'))
+    g2 = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": g2, "Name": "ae_icet", "Value": T.mul(ice_t, lf)},
                      data_type='FLOAT', domain='POINT'))
     g2 = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": g2, "Name": "ae_gl", "Value":
                      T.mul(T.mul(gv_line, T.ss(steepness, 0.1, 0.25)), lf)}, data_type='FLOAT', domain='POINT'))
@@ -678,8 +694,9 @@ def build(pdata):
     snow_line = T.add(snow_line, T.mul(T.sub(sunny, shaded), 8.0))
     snow = T.mul(T.ss_band(h, snow_line, 2.0),
                  T.inv(T.ss_band(slope_j, I("Snow Max Slope"), 5.0)))
-    glacier = T.mul(T.mul(T.ss(valley, 0.62, 0.72), T.ss(h, pval("ice_min"), T.add(pval("ice_min"), 3.0))), pval("glacier"))
-    glacier = T.mul(glacier, T.inv(T.ss(slope, 48.0, 58.0)))
+    icet = T.out(T.new("GeometryNodeSampleNearestSurface", {"Mesh": g2, "Value": G("ae_icet"),
+                       "Sample Position": T.xyz(T.sep(P)[0], T.sep(P)[1], 0.0)}, data_type='FLOAT'), "Value")
+    glacier = switch(has_ice, 0.0, T.mul(T.ss(icet, 0.25, 0.9), T.ss(h, 0.0, 1.0)))
     snow = T.mx(snow, glacier)
     fall = T.mul(T.mul(T.ss(vline, 0.765, 0.82), T.ss(slope, 40.0, 50.0)), T.mul(T.ss(h, 0.0, 1.0), pval("falls")))
     cap_prox = T.new("GeometryNodeProximity", {"Geometry": cap_geo}, target_element='FACES')
@@ -783,7 +800,7 @@ def build(pdata):
         ("ae_cliff_edge", edge), ("ae_cliff_dist", cliff_dist), ("ae_splash", splash), ("ae_lichen", lichen),
         ("ae_shingle", shingle), ("ae_slab", slab), ("ae_tree_scale", tree_scale), ("ae_sea_dist", sea_dist),
         ("ae_sunny", sunny), ("ae_shade", shaded), ("ae_windward", exposed), ("ae_drain", drain),
-        ("ae_pave", pave), ("ae_relh", relh), ("ae_glacier", glacier), ("ae_fall", fall), ("ae_capm", capm),
+        ("ae_pave", pave), ("ae_relh", relh), ("ae_glacier", glacier), ("ae_fall", fall), ("ae_vline", vline), ("ae_valley", valley), ("ae_capm", capm),
     ]
     for name, val in store_list:
         geo = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": geo, "Name": name, "Value": val},
@@ -840,9 +857,17 @@ def build(pdata):
     ground = T.mul(ground, T.inv(rock_w))
     ground = T.mul(ground, T.ss(h, 0.3, 2.0))       # keep beaches and the water line smooth
     ground = T.sub(ground, T.mul(A("ae_drain"), 0.6))  # drainage hollows deepen into shallow gullies
+    # crevasses open across the flow, so they follow the height lines; deeper where the ice is steep
+    cq = T.add(T.m('DIVIDE', h, 1.7), T.mul(T.snoise(P, 0.07, 3.0, 0.55), 1.5))
+    cf = T.m('FRACT', cq)
+    crev = T.inv(T.ss(T.mn(cf, T.sub(1.0, cf)), 0.05, 0.22))
+    crev = T.mul(crev, T.mx(T.ss(T.noise(P, 0.05, 2.0, 0.5), 0.46, 0.58), T.ss(A("ae_slope"), 26.0, 40.0)))
+    crev = T.mul(crev, T.ss(A("ae_glacier"), 0.6, 0.95))
+    ground = T.sub(T.mul(ground, T.inv(T.mul(A("ae_glacier"), 0.7))), T.mul(crev, 2.4))
+    d_rock = T.mul(d_rock, T.inv(A("ae_glacier")))
     disp = T.add(d_rock, ground)
     jfloor = T.mx(0.15, floor_w)
-    for nm, val in (("ae_joint", T.mul(joint, T.add(jfloor, T.mul(T.ss(A("ae_slope"), 45.0, 62.0), T.sub(1.0, jfloor))))), ("ae_block", cell_r), ("ae_carve", T.mul(carve, rock_w)),
+    for nm, val in (("ae_crev", crev), ("ae_joint", T.mul(joint, T.add(jfloor, T.mul(T.ss(A("ae_slope"), 45.0, 62.0), T.sub(1.0, jfloor))))), ("ae_block", cell_r), ("ae_carve", T.mul(carve, rock_w)),
                     ("ae_cave_near", cave_near), ("ae_extra", extra), ("ae_feat", feat), ("ae_jdir", jdir),
                     ("ae_micro", T.mul(pval("micro"), I("Micro Detail"))), ("ae_view", vidx)):
         geo = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": geo, "Name": nm, "Value": val},
@@ -866,7 +891,7 @@ def build(pdata):
     # zero-area faces from the mesher are welded away
     clean = T.out(T.new("GeometryNodeMergeByDistance", {"Geometry": clean_raw, "Distance": T.mul(voxel, 0.02)}))
     clean = drop_small_shells(crop(clean, T.add(inset, T.add(T.mul(voxel, 3.0), 0.6))))
-    carried = [n for n, _ in store_list] + ["ae_joint", "ae_block", "ae_carve", "ae_cave_near", "ae_extra", "ae_feat",
+    carried = [n for n, _ in store_list] + ["ae_crev", "ae_joint", "ae_block", "ae_carve", "ae_cave_near", "ae_extra", "ae_feat",
                                              "ae_jdir", "ae_micro", "ae_view"]
     for nm in carried:
         val = T.out(T.new("GeometryNodeSampleNearestSurface", {"Mesh": moved, "Value": A(nm)}, data_type='FLOAT'), "Value")
@@ -990,6 +1015,27 @@ def build(pdata):
     scatter(Af("ae_ceiling"), "Stalactites", T.mul(I("Stalactite Density"), 0.9), 'POISSON', 0.55,
             0.2, 0.9, 0.0, -0.08, 808, scale_pow=2.0, tilt=0.06, pkey="stalactites")
 
+    # ---------------------------------------------------------------- 7b. waterfalls and lava
+    n_flow = T.mul(I("Flows"), pval("flow"))
+    has_flow = T.m('GREATER_THAN', T.mul(n_flow, T.mul(1.0, is_final)), 0.001)
+    spring = T.mul(T.ss(Af("ae_vline"), pval("spring_v"), T.add(pval("spring_v"), 0.1)),
+                   T.mul(T.ss(Af("ae_relh"), pval("spring_lo"), T.add(pval("spring_lo"), 0.08)),
+                         T.inv(T.ss(Af("ae_relh"), 0.86, 0.95))))
+    spring = T.mul(spring, T.inv(Af("ae_cave")))
+    tubes, flow_sea, trail = FL.trace(T, pval, switch, terrain_final, spring, sea, voxel, seed, n_flow)
+    fm = AM.flow_materials()
+    is_lava = T.m('GREATER_THAN', pval("steam"), 0.001)
+    tubes = T.out(T.new("GeometryNodeSetMaterial", {"Geometry": tubes, "Material":
+                  switch(is_lava, matnode(fm["fall"]), matnode(fm["lava"]), 'MATERIAL')}))
+    puffs = T.out(T.new("GeometryNodeSetMaterial", {"Geometry": FL.mist(T, pval, trail, sea, seed), "Material":
+                  switch(is_lava, matnode(fm["mist"]), matnode(fm["steam"]), 'MATERIAL')}))
+    puffs = switch(is_vp, puffs, None, 'GEOMETRY')
+    fj = T.new("GeometryNodeJoinGeometry")
+    T.L.new(tubes, fj.inputs[0])
+    T.L.new(puffs, fj.inputs[0])
+    layers.append(switch(has_flow, None, T.out(fj), 'GEOMETRY'))
+    flow_sea = switch(has_flow, None, flow_sea, 'GEOMETRY')
+
     scat_join = T.new("GeometryNodeJoinGeometry")
     for lay in reversed(layers):
         T.L.new(lay, scat_join.inputs[0])
@@ -1016,6 +1062,9 @@ def build(pdata):
     near_cliff = T.out(T.new("GeometryNodeSampleNearestSurface", {"Mesh": terrain_final, "Value": A("ae_cliff")},
                              data_type='FLOAT'), "Value")
     fw = T.mul(I("Foam Width"), T.add(1.0, T.mul(near_cliff, 0.6)))
+    fl_prox = T.new("GeometryNodeProximity", {"Geometry": flow_sea}, target_element='POINTS')
+    fl_d = switch(T.out(fl_prox, "Is Valid"), 1000.0, T.out(fl_prox, "Distance"))
+    fdist = T.mn(fdist, T.mul(fl_d, 0.45))                  # surf where a fall or a lava stream reaches the sea
     k = T.inv(T.ss(fdist, 0.0, T.mx(fw, 0.01)))
     far = T.out(T.new("FunctionNodeCompare", {"A": fdist, "B": T.add(fw, 1.0)}, data_type='FLOAT',
                       operation='GREATER_THAN'))
