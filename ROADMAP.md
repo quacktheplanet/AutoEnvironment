@@ -1,6 +1,6 @@
 # Roadmap
 
-A snapshot of the project tracker as of 2026-12-16 (version 1.1.0).
+A snapshot of the project tracker as of 2026-12-25 (version 1.2.0).
 
 ## Phases
 | # | Phase | Item | Status |
@@ -30,7 +30,7 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 
 | Preset | Score | Open fixes |
 |---|---|---|
-| Granite Coast | 3 / 5 | Smooth one side only and keep lee and sea faces at 70-85° with 4-8 m block steps; replace the crossing joint lattice with surface-parallel sheeting plus one vertical set |
+| Granite Coast | 3 / 5 | Smooth one side only and keep lee and sea faces at 70-85° with 4-8 m block steps; (crossing joints replaced in 1.2.0) |
 | Columnar Basalt | 3 / 5 | Bench height random 6-25 m with 3-20 m setbacks; talus or turf on 30-50% of each riser; column pavement 0.5-1.5 m |
 | Chalk Cliffs | 3 / 5 | Cap inland slope at 8-15° and undulate the cliff crest; deeper arch (now a shallow recess); broken, irregular flint bands |
 | Navajo Sandstone | 2.5 / 5 | Convex 15-35° cap over a 75-90° wall; joints incised 0.5-1 m; bleach ring at most 15% of height |
@@ -38,15 +38,14 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 
 All presets: keep more of the summit's height through the landform reshape.
 
-## Where we paused (2026-12-16)
-- Next geology to build: **#6 Granite domes and big walls** (Yosemite), then the rest of the table in order.
-- The five geologies added in 1.1.0 have not had an art review yet.
-- Still to do from earlier: a hands-on test of the add-on in Blender's window, the granite diagonal-joint
-  fix, and the open fixes per preset listed above.
+## Where we are (2026-12-25)
+- The geology library is complete: 24 of 24 are built.
+- Next: an art review of the 19 geologies added since 1.1.0 (and of the re-patterned granite), then biome
+  blending (phase 9).
+- Still open: a hands-on test of the add-on in Blender's window, and the fixes per preset listed above.
 
 ## Geology library
-Built so far: 10 of 24. The other 14 are built in this order, quickest first. Estimates are working time to
-the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
+All 24 are built. This was the build order. Reaching 4/5 in review is estimated at 1 to 2 hours each.
 
 | Order | Geology | Real places | Estimate | Why |
 |---|---|---|---|---|
@@ -55,20 +54,20 @@ the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 | 3 | Limestone stacks and arches | Twelve Apostles, Durdle Door | done in 1.1.0 | Chalk rules with golden layered limestone |
 | 4 | Layered flagstone cliffs | Cliffs of Moher | done in 1.1.0 | Flat-lying beds: basalt-style benches, sedimentary rock |
 | 5 | Tropical granite boulders | Anse Source d'Argent | done in 1.1.0 | Granite boulders with flutes, plus a palm tree |
-| 6 | Granite domes and big walls | Yosemite | 3-4 h | Exfoliation sheets, large talus |
-| 7 | Sandstone fins and arches | Arches NP | 3-4 h | Parallel fins, freestanding arches |
-| 8 | Dolomite spires | Tre Cime | 3-4 h | Pale towers over scree cones |
-| 9 | Granite spires | Torres del Paine, Fitz Roy | 3-4 h | Vertical towers, dark caps |
-| 10 | Hoodoos | Bryce Canyon | 3-4 h | Pinnacles under caprocks |
-| 11 | Volcanic tuff chimneys | Cappadocia | 3-4 h | Soft cones under hard caps |
-| 12 | Layered canyon | Grand Canyon | 3-4 h | Cliff-slope staircase of many layers |
-| 13 | Badlands | Badlands NP, Zabriskie Point | 3-4 h | Dense rills, banded colour, no plants |
-| 14 | Folded slate coast | Tintagel | 3-4 h | Steeply folded layers |
-| 15 | Volcanic fluted cliffs | Nā Pali | 3-4 h | Knife ridges and deep vertical flutes |
-| 16 | Lava coast | Hawaiʻi, Lanzarote | 3-4 h | Lava-flow surfaces, black sand |
-| 17 | Glacial fjord | Geirangerfjord, Milford Sound | 5-8 h | U-shaped valleys, hanging valleys, waterfalls |
-| 18 | Arctic layered mountains | Svalbard | 5-8 h | Glaciers, huge scree aprons |
-| 19 | Coral atoll | Maldives, Bora Bora | 5-8 h | Reefs, lagoons, very low islands |
+| 6 | Granite domes and big walls | Yosemite | done in 1.2.0 | Exfoliation sheets, large talus |
+| 7 | Sandstone fins and arches | Arches NP | done in 1.2.0 | Parallel fins, freestanding arches |
+| 8 | Dolomite spires | Tre Cime | done in 1.2.0 | Pale towers over scree cones |
+| 9 | Granite spires | Torres del Paine, Fitz Roy | done in 1.2.0 | Vertical towers, dark caps |
+| 10 | Hoodoos | Bryce Canyon | done in 1.2.0 | Pinnacles under caprocks |
+| 11 | Volcanic tuff chimneys | Cappadocia | done in 1.2.0 | Soft cones under hard caps |
+| 12 | Layered canyon | Grand Canyon | done in 1.2.0 | Cliff-slope staircase of many layers |
+| 13 | Badlands | Badlands NP, Zabriskie Point | done in 1.2.0 | Dense rills, banded colour, no plants |
+| 14 | Folded slate coast | Tintagel | done in 1.2.0 | Steeply folded layers |
+| 15 | Volcanic fluted cliffs | Nā Pali | done in 1.2.0 | Knife ridges and deep vertical flutes |
+| 16 | Lava coast | Hawaiʻi, Lanzarote | done in 1.2.0 | Lava-flow surfaces, black sand |
+| 17 | Glacial fjord | Geirangerfjord, Milford Sound | done in 1.2.0 | U-shaped valleys, hanging valleys, waterfalls |
+| 18 | Arctic layered mountains | Svalbard | done in 1.2.0 | Glaciers, huge scree aprons |
+| 19 | Coral atoll | Maldives, Bora Bora | done in 1.2.0 | Reefs, lagoons, very low islands |
 
 ### Built
 | Geology | Real places | Review score |
@@ -83,3 +82,17 @@ the standard of the current five; reaching 4/5 adds about 1 to 2 hours each.
 | Limestone stacks | Twelve Apostles, Durdle Door | not reviewed |
 | Flagstone cliffs | Cliffs of Moher | not reviewed |
 | Granite boulders | Anse Source d'Argent | not reviewed |
+| Granite Domes | Yosemite | not reviewed |
+| Sandstone Fins | Arches NP | not reviewed |
+| Dolomite Spires | Tre Cime di Lavaredo | not reviewed |
+| Granite Spires | Torres del Paine, Fitz Roy | not reviewed |
+| Hoodoos | Bryce Canyon | not reviewed |
+| Tuff Chimneys | Cappadocia | not reviewed |
+| Layered Canyon | Grand Canyon | not reviewed |
+| Badlands | Badlands NP, Zabriskie Point | not reviewed |
+| Folded Slate Coast | Tintagel, Hartland Quay | not reviewed |
+| Fluted Volcanic Cliffs | Nā Pali | not reviewed |
+| Lava Coast | Hawaiʻi, Lanzarote | not reviewed |
+| Glacial Fjord | Geirangerfjord, Milford Sound | not reviewed |
+| Arctic Layered Mountains | Svalbard | not reviewed |
+| Coral Lagoon | Bora Bora | not reviewed |

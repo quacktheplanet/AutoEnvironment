@@ -4,6 +4,48 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.2.0 - 2026-12-25: the geology library is complete (24)
+
+Not yet scored by an art review.
+
+### Added
+- **Granite Domes** (Yosemite): bald domes peeling in curved shells, sheer walls with dark water streaks, conifers, clear lake.
+- **Sandstone Fins** (Arches NP): rows of parallel red walls, some pierced by freestanding arches, desert floor (no sea).
+- **Dolomite Spires** (Tre Cime di Lavaredo): pale level-bedded towers over white scree, spruce, alpine lake.
+- **Granite Spires** (Torres del Paine, Fitz Roy): tall granite needles with dark slate caps, snow, milky glacial lake.
+- **Hoodoos** (Bryce Canyon): clusters of banded orange and white pinnacles below a pine plateau (no sea).
+- **Tuff Chimneys** (Cappadocia): smooth cream cones, many under a dark balanced cap stone (no sea).
+- **Layered Canyon** (Grand Canyon): staircase of red and cream cliffs and rubble slopes, side canyons, muddy river.
+- **Badlands** (Badlands NP, Zabriskie Point): knife ridges and rills in banded clay, almost no plants (no sea).
+- **Folded Slate Coast** (Tintagel, Hartland Quay): dark beds bent into folds across the sea cliffs, green tops.
+- **Fluted Volcanic Cliffs** (Nā Pali): knife ridges and deep flutes in red-brown lava under green growth.
+- **Lava Coast** (Hawaiʻi, Lanzarote): low black lava flows to the sea, black sand, almost no plants.
+- **Glacial Fjord** (Geirangerfjord, Milford Sound): high dark walls out of deep water, broad hanging valleys, waterfalls, spruce.
+- **Arctic Layered Mountains** (Svalbard): level beds in cliff-and-slope steps, glaciers in the valleys, tundra, no trees.
+- **Coral Lagoon** (Bora Bora): green volcanic island in a turquoise lagoon with a ring reef and palm islets.
+- `ae_landform.py`: gullies that branch down the slope, layered cliff-and-slope steps, spires and cones, parallel
+  fins with arches cut through them, balanced cap stones, and a ring reef with a lagoon.
+- Four rock patterns (massive sheeted granite, level beds, folded beds, lava) and three rock shaders.
+- Waterfalls and glacier ice, painted on the terrain where valleys meet steep walls or hold ice.
+- `dev_render.py`: quick test renders that rebuild only the generator and terrain shaders.
+
+### Fixed
+- A pale sheet with a stepped edge on the sea around every shore: the haze was also applied to the fully
+  transparent part of the foam.
+- Granite Coast and Orange-Lichen Granite no longer have the crossing diagonal joints that quilted smooth
+  domes. They use the new sheeted pattern. Both look different from 1.1.0.
+- Granite Boulders and Orange-Lichen Granite: only shore boulders are enlarged, not those on slopes.
+- The demo island's reef has no abrupt edge.
+
+### Changed
+- The generator is split into node groups (constants, rock patterns). Packaging takes about 1 minute, was 4.
+- `audit_run.sh` covers every geology.
+
+### Known issues
+- Waterfalls are a surface colour, not moving water or separate geometry.
+- Glaciers are a surface too: they colour the valley floor but add no ice thickness.
+- Lava Coast is the plainest of the set: its flows read weakly from a distance.
+
 ## 1.1.0 - 2026-12-16: new geologies, agent guide
 
 Not yet scored by the art review.

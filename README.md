@@ -7,15 +7,15 @@ chosen real-world geology, and scatters matching plants and rocks. It renders in
 
 ![Five geologies from one blockout](docs/presets.jpg)
 
-The same blockout in all five geologies (left: wide view, right: sea cave). A one-minute demo film is in
+The same blockout in the first five geologies (left: wide view, right: sea cave). A one-minute demo film is in
 [docs/AutoEnvironment_Demo.mp4](docs/AutoEnvironment_Demo.mp4).
 
-**Status:** version 1.1.0, a free Blender add-on under GPL-3.0-or-later. Ten geology presets. Needs
+**Status:** version 1.2.0, a free Blender add-on under GPL-3.0-or-later. 24 geology presets. Needs
 Blender 5.1 or newer; tested on 5.1.2, 5.2.6 LTS and 5.3.0, on CPU. See [CHANGELOG.md](CHANGELOG.md) for
 what changed and when, and [ROADMAP.md](ROADMAP.md) for what is next.
 
 ## Install
-1. Download [dist/auto_environment-1.1.0.zip](dist/auto_environment-1.1.0.zip). Do not unzip it.
+1. Download [dist/auto_environment-1.2.0.zip](dist/auto_environment-1.2.0.zip). Do not unzip it.
 2. In Blender: Edit > Preferences > Get Extensions. Open the menu at the top right, choose
    **Install from Disk** and pick the zip.
 3. In the 3D Viewport press **N** and open the **AutoEnv** tab.
@@ -40,7 +40,7 @@ what changed and when, and [ROADMAP.md](ROADMAP.md) for what is next.
   *Sea Level*, or switch it off with *Show Sea*.
 - **Demo Island** builds the 256 m demo with a sun, sky and camera.
 
-The sidebar shows the 28 settings that matter most. All 67 are on the modifier in Properties > Modifiers.
+The sidebar shows the 28 settings that matter most. All 69 are on the modifier in Properties > Modifiers.
 
 **What you see in each viewport mode**
 - *Solid:* the landscape in flat colours, trees and big rocks only.
@@ -63,8 +63,8 @@ python ae_render.py --mesh island.glb --geology "Chalk Cliffs" --out chalk.png
 ## Build from source
 ```
 python package_addon.py                          # dist/auto_environment-<version>.zip
-python test_addon.py dist/auto_environment-1.1.0.zip
-python visual_test.py dist/auto_environment-1.1.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
+python test_addon.py dist/auto_environment-1.2.0.zip
+python visual_test.py dist/auto_environment-1.2.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
 python build.py --out AutoEnvironment.blend      # the demo file with four cameras
 ```
 These need a Python with the `bpy` wheel (`pip install bpy`), or run them with `blender -b -P <script>`.
@@ -82,7 +82,8 @@ without installing anything.
 | `AutoEnvironment.blend` | The generator plus the demo island and cameras, ready to open |
 | `build.py` | Rebuilds the `.blend` from the modules below |
 | `ae_geonodes.py` | The Geometry Nodes generator: landform, zones, rock, clean re-mesh, scatter, sea |
-| `ae_geology.py` | The five presets as data: one block of numbers, colours and plant families each |
+| `ae_landform.py` | Landform shapes: gullies, layered steps, spires, fins and arches, cap stones, reefs |
+| `ae_geology.py` | The 24 presets as data: one block of numbers, colours and plant families each |
 | `ae_rockstyles.py` | Rock patterns per geology (joints, columns, beds, flutes) |
 | `ae_materials.py` | Terrain, rock, water, foam and foliage shaders |
 | `ae_assets.py` | Procedural stand-in trees, shrubs, grass and rocks |
@@ -112,7 +113,7 @@ pairs and 0 folds.
 ## Geology presets (the dropdown at the top of the modifier)
 | Preset | Real references | What changes |
 |---|---|---|
-| Granite Coast | Lofoten, Land's End, Bohuslan | 2 steep joint sets + sheeting, black-lichen splash zone, spruce/fir, shingle |
+| Granite Coast | Lofoten, Land's End, Bohuslan | curved sheeting + one vertical joint set, black-lichen splash zone, spruce/fir, shingle |
 | Columnar Basalt | Giant's Causeway, Reynisfjara, Fingal's Cave | colonnade/entablature flow units, hex columns (micro-displaced), black sand, moss, no trees |
 | Chalk Cliffs | Etretat, Dover, Seven Sisters | sheer white walls, nodular flint bands, rain runnels, green algae base, flint shingle, milky water |
 | Navajo Sandstone | Zion, Lake Powell, Coyote Buttes | cross-bedded dune sets, alcoves, slot joints, desert varnish, white "bathtub ring", juniper/pinyon/sage |
@@ -122,8 +123,22 @@ pairs and 0 folds.
 | Limestone Stacks | Twelve Apostles, Durdle Door | golden layered limestone, stacks with undercut bases, grassy plateau, sandy coves |
 | Flagstone Cliffs | Cliffs of Moher | dark thin beds ribbed with ledges, grass to the edge, boulder beaches, Atlantic water |
 | Granite Boulders | Anse Source d'Argent | giant rounded pink-grey boulders on the sand and in the shallows, palms, clear turquoise water |
+| Granite Domes | Yosemite | bald domes peeling in curved shells, sheer walls with dark water streaks, conifers, clear lake |
+| Sandstone Fins | Arches NP | rows of parallel red walls, some pierced by freestanding arches, desert floor (no sea) |
+| Dolomite Spires | Tre Cime di Lavaredo | pale level-bedded towers over white scree, spruce, alpine lake |
+| Granite Spires | Torres del Paine, Fitz Roy | tall granite needles with dark slate caps, snow, milky glacial lake |
+| Hoodoos | Bryce Canyon | clusters of banded orange and white pinnacles below a pine plateau (no sea) |
+| Tuff Chimneys | Cappadocia | smooth cream cones, many under a dark balanced cap stone (no sea) |
+| Layered Canyon | Grand Canyon | staircase of red and cream cliffs and rubble slopes, side canyons, muddy river |
+| Badlands | Badlands NP, Zabriskie Point | knife ridges and rills in banded clay, almost no plants (no sea) |
+| Folded Slate Coast | Tintagel, Hartland Quay | dark beds bent into folds across the sea cliffs, green tops |
+| Fluted Volcanic Cliffs | Nā Pali | knife ridges and deep flutes in red-brown lava under green growth |
+| Lava Coast | Hawaiʻi, Lanzarote | low black lava flows to the sea, black sand, almost no plants |
+| Glacial Fjord | Geirangerfjord, Milford Sound | high dark walls out of deep water, broad hanging valleys, waterfalls, spruce |
+| Arctic Layered Mountains | Svalbard | level beds in cliff-and-slope steps, glaciers in the valleys, tundra, no trees |
+| Coral Lagoon | Bora Bora | green volcanic island in a turquoise lagoon with a ring reef and palm islets |
 
-The last five were added in 1.1.0 and have not had an art review yet. Pictures of each are in
+Only the first five have had an independent art review. Pictures of the others are in
 [docs/geologies/](docs/geologies/).
 
 Each preset lives in `ae_geology.py` as one block of data (rock style, scales, palette, water, ecology,
