@@ -104,9 +104,10 @@ def spire_cells(T, gx, gy, size):
     return de, vor('F1', "Distance"), r, g
 
 
-def spires(T, rel, de, rnd, base, gap, edge, power, vary):
+def spires(T, rel, de, rnd, base, gap, edge, power, vary, flat):
     """One tower per cell: `edge` = width over which it rises (cells), `power` < 1 bulges, > 1 makes needles."""
     prof = T.m('POWER', T.clamp01(T.m('DIVIDE', T.sub(de, gap), T.mx(edge, 0.01))), power)
+    prof = T.mn(T.mul(prof, T.add(1.0, flat)), 1.0)         # blunt tops: a seat for a cap stone
     top = T.mixf(rnd, T.sub(1.0, vary), T.add(1.0, T.mul(vary, 0.4)))
     return T.mul(rel, T.add(base, T.mul(T.mul(T.sub(1.0, base), prof), top)))
 

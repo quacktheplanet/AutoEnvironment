@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Headless check of the packaged extension: install the zip's contents as a module, run every operator
-in an empty file, evaluate all five geologies at viewport quality, and resolve every sidebar input.
+in an empty file, evaluate every geology at viewport quality, and resolve every sidebar input.
 usage: python test_addon.py dist/auto_environment-1.0.0.zip      (a Python with the bpy wheel)
 It cannot open Blender's window, so it does not prove the panel looks right; it proves nothing errors.
 """

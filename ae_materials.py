@@ -279,17 +279,6 @@ def terrain_material():
     rough = T.mixf(w_snow, rough, 0.8)
     h = T.mixf(w_snow, h, snow_h)
     # caves: dark, damp, a little moss near the mouth
-    if preset["gn"].get("glacier", 0.0) > 0:        # old blue ice shows through the snow, with crevasses across the flow
-        ice = T.mul(A("ae_glacier"), T.ss(T.noise(p, 0.1, 3.0, 0.6), 0.42, 0.6))
-        crev = T.inv(T.ss(T.voronoi(T.v('MULTIPLY', p, (0.35, 0.35, 0.9)), 1.0, feature='DISTANCE_TO_EDGE'), 0.0, 0.07))
-        c = T.mixc(T.mul(ice, 0.75), c, _rgb(T, (0.42, 0.62, 0.72)))
-        c = T.mixc(T.mul(T.mul(crev, A("ae_glacier")), 0.7), c, _rgb(T, (0.08, 0.22, 0.32)))
-        rough = T.mixf(ice, rough, 0.35)
-    if preset["gn"].get("falls", 0.0) > 0:          # waterfalls where hanging valleys meet the wall
-        fl = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.07)), 1.6, 3.0, 0.6)
-        w_fall = T.mul(A("ae_fall"), T.ss(fl, 0.36, 0.5))
-        c = T.mixc(w_fall, c, _rgb(T, (0.82, 0.86, 0.88)))
-        rough = T.mixf(w_fall, rough, 0.3)
     moss = T.mul(T.mul(cave, T.inv(cave)), 3.0)
     c = T.mixc(T.mul(cave, 0.65), c, T.mixc(0.5, c, _rgb(T, (0.012, 0.012, 0.011))))
     c = T.mixc(T.clamp01(T.mul(moss, T.ss(T.noise(p, 0.6, 3.0), 0.45, 0.6))), c, _rgb(T, (0.02, 0.04, 0.01)))
@@ -858,7 +847,7 @@ def terrain_material_preset(preset):
                         T.mixc(T.noise(p, 0.6, 3.0), _rgb(T, (0.03, 0.03, 0.032)), _rgb(T, (0.1, 0.095, 0.09))))
     if "cap_color" in preset["rock"]:        # hard cap stones on the chimneys (mask from the geometry)
         rock_c = T.mixc(T.mul(A("ae_capm"), 0.9), rock_c, T.mixc(T.noise(p, 1.2, 4.0, 0.6),
-                        _rgb(T, preset["rock"]["cap_color"]), _rgb(T, tuple(1.9 * v for v in preset["rock"]["cap_color"]))))
+                        _rgb(T, preset["rock"]["cap_color"]), _rgb(T, tuple(1.4 * v for v in preset["rock"]["cap_color"]))))
     if pal.get("wall_green", 0.0) > 0:       # wet tropics: ferns and grass hold on all but the sheerest rock
         wg = T.add(T.mul(T.ss(nz, -0.05, 0.45), 0.75), T.mul(T.sub(T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.35)), 0.16, 5.0, 0.65), 0.5), 1.5))
         wg = T.mul(T.ss(wg, 0.42 - 0.3 * pal["wall_green"], 0.62 - 0.3 * pal["wall_green"]), T.ss(hgt, 3.0, 7.0))
@@ -903,6 +892,19 @@ def terrain_material_preset(preset):
     c = T.mixc(w_snow, c, snow_c)
     rough = T.mixf(w_snow, rough, 0.8)
     h = T.mixf(w_snow, h, snow_h)
+    if preset["gn"].get("glacier", 0.0) > 0:        # old blue ice shows through the snow, with crevasses across the flow
+        ice = T.mul(A("ae_glacier"), T.ss(T.noise(p, 0.1, 3.0, 0.6), 0.42, 0.6))
+        # crevasses open across the flow, so they follow the contours: thin dark-blue lines in a few zones
+        cz = T.m('FRACT', T.add(T.mul(T.sep(p)[2], 0.55), T.mul(T.noise(p, 0.12, 3.0, 0.6), 3.0)))
+        crev = T.mul(T.inv(T.ss(T.mn(cz, T.sub(1.0, cz)), 0.02, 0.09)), T.ss(T.noise(p, 0.07, 2.0), 0.5, 0.62))
+        c = T.mixc(T.mul(ice, 0.5), c, _rgb(T, (0.5, 0.68, 0.77)))
+        c = T.mixc(T.mul(T.mul(crev, A("ae_glacier")), 0.55), c, _rgb(T, (0.14, 0.32, 0.43)))
+        rough = T.mixf(ice, rough, 0.35)
+    if preset["gn"].get("falls", 0.0) > 0:          # waterfalls where hanging valleys meet the wall
+        fl = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.03)), 1.1, 3.0, 0.55)
+        w_fall = T.mul(T.mul(A("ae_fall"), T.ss(fl, 0.36, 0.6)), 0.85)
+        c = T.mixc(w_fall, c, _rgb(T, (0.82, 0.86, 0.88)))
+        rough = T.mixf(w_fall, rough, 0.3)
     moss = T.mul(T.mul(cave, T.inv(cave)), 3.0)
     c = T.mixc(T.mul(cave, 0.65), c, T.mixc(0.5, c, _rgb(T, (0.012, 0.012, 0.011))))
     c = T.mixc(T.clamp01(T.mul(moss, T.ss(T.noise(p, 0.6, 3.0), 0.45, 0.6))), c, _rgb(T, (0.02, 0.04, 0.01)))

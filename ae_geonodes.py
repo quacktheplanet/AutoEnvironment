@@ -371,7 +371,7 @@ def build(pdata):
     s_de, s_f1, s_r, s_g = LF.spire_cells(T, gx, gy, sp_size)
     has_sp = T.m('GREATER_THAN', pval("spire"), 0.001)
     rel_sp = LF.spires(T, rel, s_de, s_r, pval("spire_base"), pval("spire_gap"), pval("spire_edge"),
-                       pval("spire_pow"), pval("spire_vary"))
+                       pval("spire_pow"), pval("spire_vary"), pval("spire_flat"))
     rel = switch(has_sp, rel, T.mixf(T.mul(zone, pval("spire")), rel, rel_sp))
     f_size = T.mul(pval("fin_size"), lscale)
     f_k, f_f, f_w = LF.fin_coords(T, gx, gy, jd0, f_size)
@@ -470,8 +470,8 @@ def build(pdata):
     cap_r = T.mul(T.mul(pval("cap"), sp_size), T.mixf(s_g, 0.75, 1.25))
     cap_sel = AND(T.m('LESS_THAN', T.mul(s_f1, sp_size), T.mul(mcell, 0.62)), T.m('GREATER_THAN', zone, 0.6),
                   T.m('LESS_THAN', s_r, pval("cap_share")), T.m('GREATER_THAN', s_de, 0.15), T.m('GREATER_THAN', rel2, 7.0))
-    s_cap, cap_geo = solids(cap_sel, T.xyz(gx, gy, T.add(Hn2, T.mul(cap_r, 0.22))),
-                   T.xyz(cap_r, T.mul(cap_r, 0.85), T.mul(cap_r, 0.42)), (0.0, 0.0, 0.0))
+    s_cap, cap_geo = solids(cap_sel, T.xyz(gx, gy, T.sub(Hn2, T.mul(cap_r, 0.05))),
+                   T.xyz(cap_r, T.mul(cap_r, 0.85), T.mul(cap_r, 0.36)), (0.0, 0.0, 0.0))
     uni = T.new("GeometryNodeSDFGridBoolean", operation='UNION')
     T.L.new(s_new, uni.inputs["Grid 2"])
     T.L.new(s_cap, uni.inputs["Grid 2"])
@@ -669,7 +669,7 @@ def build(pdata):
     glacier = T.mul(T.mul(T.ss(valley, 0.62, 0.72), T.ss(h, pval("ice_min"), T.add(pval("ice_min"), 3.0))), pval("glacier"))
     glacier = T.mul(glacier, T.inv(T.ss(slope, 48.0, 58.0)))
     snow = T.mx(snow, glacier)
-    fall = T.mul(T.mul(T.ss(vline, 0.74, 0.80), T.ss(slope, 40.0, 50.0)), T.mul(T.ss(h, 0.0, 1.0), pval("falls")))
+    fall = T.mul(T.mul(T.ss(vline, 0.83, 0.88), T.ss(slope, 40.0, 50.0)), T.mul(T.ss(h, 0.0, 1.0), pval("falls")))
     cap_prox = T.new("GeometryNodeProximity", {"Geometry": cap_geo}, target_element='FACES')
     capm = switch(has_cap, 0.0, T.mul(T.inv(T.ss(T.out(cap_prox, "Distance"), T.mul(voxel, 0.8), T.mul(voxel, 1.8))),
                                       T.m('GREATER_THAN', lf, 0.001)))
@@ -962,7 +962,7 @@ def build(pdata):
     boulder_f = T.add(boulder_f, T.mul(sb, T.add(Af("ae_beach"), T.mul(Af("ae_under"), T.ss(Af("ae_height"), -3.0, -1.0)))))
     scatter(T.clamp01(boulder_f), "Boulders", T.mul(I("Rock Density"), 0.09), 'POISSON', T.add(1.3, T.mul(sb, 4.0)),
             0.35, 2.8, 0.6, 0.3, 505, scale_pow=2.2, tilt=0.6, pkey="boulders",
-            scale_mul=T.add(1.0, T.mul(sb, 5.0)))
+            scale_mul=T.add(1.0, T.mul(T.mul(sb, 5.0), T.clamp01(T.add(Af("ae_beach"), T.add(Af("ae_under"), Af("ae_shingle")))))))
     scree_f = T.mul(T.add(Af("ae_scree"), T.mul(Af("ae_talus"), 0.8)), T.inv(Af("ae_cave")))
     scatter(T.clamp01(scree_f), "Scree", T.mul(I("Rock Density"), 1.6), 'RANDOM', 0.0,
             0.12, 0.55, 0.85, 0.05, 606, scale_pow=1.8, tilt=0.5, pkey="boulders", ground_cover=True)
