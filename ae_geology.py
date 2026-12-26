@@ -98,7 +98,7 @@ PRESETS = [
                 trees=0.45, trees_high=0.6, shrubs=1.3, grass=0.35, boulders=0.6, pebbles=0.5,
                 stalactites=0.0, cliffrocks=0.3, steep_veg=0.0, dryness=1.0, slab=1.8, micro=0.05, pavement=0.0, soft_tops=0.0, splash=1.2, shrub_scale=1.0, soft_coast=0.45, soft_inland=0.85, soft_radius=12.0, scree_off=-10, cliff_off=-16,
                 macro=0.9, macro_r=15.0, macro_land=2.5, macro_terrace=0.0, macro_towers=0.0, macro_tower_size=46.0, macro_gap=5.0, cave_keep=1000.0, cave_slot=0.0, cave_slot_gap=20.0, cave_round=4.0, tree_sea_gap=0.0, lichen_band=3.0, slope_rock=0.08, sea_show=1.0, talus_add=0, shore_boulders=0.0),
-        palette=dict(grass=((0.08, 0.09, 0.035), (0.14, 0.13, 0.06), (0.22, 0.18, 0.09)),
+        palette=dict(splash_strength=0.45, grass=((0.08, 0.09, 0.035), (0.14, 0.13, 0.06), (0.22, 0.18, 0.09)),
                      floor=((0.22, 0.10, 0.045), (0.14, 0.12, 0.06)),
                      alpine=((0.2, 0.16, 0.08), (0.16, 0.13, 0.07)),
                      sand=((0.40, 0.19, 0.085), (0.52, 0.28, 0.13)),
@@ -344,7 +344,7 @@ PRESETS += [
                      sand=((0.55, 0.28, 0.14), (0.64, 0.38, 0.22)), gravel=((0.44, 0.2, 0.095), (0.62, 0.35, 0.2)),
                      seabed=(0.52, 0.26, 0.13), splash=(0.3, 0.12, 0.05)),
         rock=dict(light=(0.56, 0.27, 0.12), mid=(0.47, 0.165, 0.062), dark=(0.33, 0.09, 0.036), accent=(0.62, 0.46, 0.33),
-                  streak=0.25, bands=1.0),
+                  streak=0.25, bands=1.0, blocks=0.2),
         water=_LAKE,
         assets=dict(trees="pinyon", trees_high="pinyon", shrubs="sage", grass="dry", rocks="hull", pebbles="round",
                     stalactites="none", cliffrocks="none"),
@@ -416,7 +416,7 @@ PRESETS += [
                      sand=((0.2, 0.18, 0.15), (0.3, 0.27, 0.22)), gravel=((0.075, 0.075, 0.075), (0.19, 0.185, 0.175)),
                      seabed=(0.14, 0.14, 0.12), splash=(0.03, 0.03, 0.03), lichen=(0.42, 0.33, 0.1), lichen_strength=0.45),
         rock=dict(light=(0.24, 0.225, 0.2), mid=(0.135, 0.135, 0.135), dark=(0.05, 0.052, 0.056), accent=(0.33, 0.24, 0.15),
-                  streak=0.4, bands=1.0),
+                  streak=0.4, bands=1.0, blocks=0.25),
         water=dict(absorb=(0.12, 0.55, 0.62), density=0.5, scatter=(0.2, 0.5, 0.5), sdensity=0.025),
         assets=dict(trees="none", trees_high="none", shrubs="gorse", grass="lush", rocks="hull", pebbles="round",
                     stalactites="none", cliffrocks="slab"),
@@ -445,7 +445,7 @@ PRESETS += [
         gn=_gn(STYLE_LAVA, feature=2.4, relief=0.9, big=1.4, notch=0.8, weather=-2, trees=0.05, shrubs=0.1, grass=0.12,
                boulders=0.9, pebbles=0.8, cliffrocks=0.0, dryness=0.7, slab=0.0, splash=1.2, macro=1.0, macro_r=18.0,
                macro_terrace=0.0, macro_land=1.5, cave_keep=7.0, cave_round=2.6, snow_off=200.0, tree_off=100.0,
-               cliff_off=-60, scree_off=-60, slope_rock=0.9, talus_add=-8, gain=0.62, flow=1.0, flow_gap=11.0, flow_width=3.0, flow_strand=0.42, flow_dt=0.42, flow_friction=0.86, flow_wander=2.5, spring_v=0.38, spring_lo=0.4, steam=0.1, use_slope=1.0, gully=0.3, gully_size=17.0, gully_fine=1.5, flow_n=24.0, flow_hold=0.25),
+               cliff_off=-60, scree_off=-60, slope_rock=0.9, talus_add=-8, gain=0.62, flow=1.0, flow_gap=11.0, flow_width=3.0, flow_strand=0.5, flow_dt=0.42, flow_friction=0.86, flow_wander=2.5, spring_v=0.38, spring_lo=0.4, steam=0.1, use_slope=1.0, gully=0.3, gully_size=17.0, gully_fine=1.5, flow_n=26.0, flow_hold=0.4),
         palette=dict(_DESERT, grass=((0.03, 0.03, 0.026), (0.045, 0.042, 0.035), (0.07, 0.06, 0.045)),
                      floor=((0.03, 0.028, 0.024), (0.04, 0.05, 0.02)), alpine=((0.06, 0.035, 0.025), (0.05, 0.04, 0.03)),
                      sand=((0.02, 0.02, 0.021), (0.036, 0.035, 0.035)), gravel=((0.018, 0.017, 0.017), (0.06, 0.05, 0.045)),
@@ -509,6 +509,37 @@ PRESETS += [
 
 for _p in PRESETS:
     _p["gn"] = {**GN_DEFAULTS, **_p["gn"]}
+
+# Close-up surfaces from texture-lab (textures/surfaces.json; brought in by texture_bridge.py).
+# rock = (surface, strength), lichen and moss = share of the rock they cover, floor = what lies under the trees.
+SURFACES = {
+    "granite": dict(rock=("rock_bare", 0.9), lichen=0.45, moss=0.15, floor="soil_needles"),
+    "basalt": dict(rock=("rock_bare", 0.8), lichen=0.2, moss=0.25, floor="soil"),
+    "chalk": dict(rock=("rock_cave", 0.45), floor="soil"),
+    "sandstone": dict(rock=("rock_desert", 0.75), floor="soil"),
+    "karst": dict(rock=("rock_cave", 0.9), lichen=0.15, moss=0.35, floor="litter"),
+    "lichen_granite": dict(rock=("rock_bare", 0.9), lichen=0.3, floor="soil"),
+    "mesa": dict(rock=("rock_desert", 0.7), floor="soil"),
+    "limestone": dict(rock=("rock_beds", 0.6), floor="soil"),
+    "flagstone": dict(rock=("rock_beds", 0.8), lichen=0.2, moss=0.3, floor="soil"),
+    "boulders": dict(rock=("rock_bare", 0.7), lichen=0.1, floor="litter"),
+    "domes": dict(rock=("rock_bare", 0.9), lichen=0.3, moss=0.1, floor="soil_needles", snow="snow_old"),
+    "fins": dict(rock=("rock_desert", 0.75), floor="soil"),
+    "dolomite": dict(rock=("rock_beds", 0.7), lichen=0.15, floor="soil_needles", snow="snow_old"),
+    "spires": dict(rock=("rock_bare", 0.9), lichen=0.3, moss=0.1, floor="litter", snow="snow_old"),
+    "hoodoos": dict(rock=("rock_cave", 0.45), floor="soil_needles"),
+    "tuff": dict(rock=("rock_cave", 0.4), lichen=0.1, floor="soil"),
+    "canyon": dict(rock=("rock_beds", 0.7), floor="soil"),
+    "badlands": dict(rock=("soil", 0.5), floor="soil"),
+    "slate": dict(rock=("rock_bare", 0.7), lichen=0.2, moss=0.2, floor="soil"),
+    "fluted": dict(rock=("rock_sea", 0.6), moss=0.4, floor="litter"),
+    "lava": dict(rock=("lava_ropes", 0.85), floor="soil"),
+    "fjord": dict(rock=("rock_sea", 0.7), lichen=0.25, moss=0.4, floor="soil_needles", snow="snow_old"),
+    "arctic": dict(rock=("rock_beds", 0.7), lichen=0.25, moss=0.1, floor="soil", snow="snow_old"),
+    "atoll": dict(rock=("rock_sea", 0.6), moss=0.4, floor="litter"),
+}
+for _p in PRESETS:
+    _p["surfaces"] = {"lichen": 0.0, "moss": 0.0, **SURFACES[_p["key"]]}
 
 SLOTS = ["Trees Lowland", "Trees Highland", "Shrubs", "Grass", "Boulders", "Scree", "Pebbles",
          "Stalactites", "Cliff Rocks"]

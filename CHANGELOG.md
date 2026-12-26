@@ -4,6 +4,30 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.4.0 - 2026-12-26: close-up surfaces from texture-lab
+
+### Added
+- Sixteen surfaces from texture-lab (our own, made by code) give rock, gravel, sand and forest floors real detail up
+  close. Each geology keeps its own colours and the detail fades with distance.
+- Lichen and moss grow in patches on the rock and on loose boulders, by share and by shade.
+- Beach shingle and broken scree are now two different surfaces.
+- Ropy lava, desert sandstone with tilted layers, and wind-carved old snow: the first three surfaces made to our order.
+- `texture_bridge.py` brings surfaces in; `textures/order_for_texture_lab.json` lists 20 we asked for, 17 still to be made.
+
+### Changed
+- Orange and grey lichen bands break up into crusts instead of flat patches.
+- Limestone, flagstone, dolomite, canyon and arctic cliffs show real beds with chipped blocks.
+- Lava streams are a little thicker, and the pale net on old lava is gone.
+- Slate and hoodoos lost their brick-like joints. The white band at the foot of the sandstone is softer.
+- No green moss in the caves of desert geologies.
+
+### Fixed
+- Sea foam seen close up was a net of cells. It is now torn lace with bubbles.
+
+### Known issues
+- Close-up renders take about 40% longer than in 1.3.0. The download grew from 12 to 23 MB.
+- Glacier ice, basalt columns, badlands clay, tuff, slate, chalk, karst and others use stand-in surfaces until their own are made.
+
 ## 1.3.0 - 2026-12-25: running water, live lava, thick ice, real leaves
 
 Not yet scored by an independent art review.

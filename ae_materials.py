@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Procedural materials for AutoEnvironment (Cycles/EEVEE, no image textures needed)."""
+"""Procedural materials for AutoEnvironment (Cycles/EEVEE), with close-up detail from textures/."""
+import json
+import os
+
 import bpy
 from ae_nodes import NT, lay_out
 
@@ -344,9 +347,14 @@ def foam_material():
     p = T.out(tc, "Object")
     k = T.out(T.new("ShaderNodeAttribute", attribute_name="ae_foam", attribute_type='GEOMETRY'), "Fac")
     n1 = T.noise(p, 0.9, 6.0, 0.7, distortion=0.6)
-    lace = T.voronoi(p, 1.6, feature='DISTANCE_TO_EDGE')
-    lace = T.inv(T.ss(lace, 0.0, 0.09))
-    a = T.add(T.mul(n1, 0.7), T.mul(lace, 0.35))
+    # torn lace: stretched, bent cells at two sizes whose strands thin out and break, with bubbles in between
+    pw = T.v('ADD', p, T.v('SCALE', T.v('SUBTRACT', T.noise(p, 1.1, 4.0, 0.65, out="Color"), (0.5, 0.5, 0.5)), scale=1.7))
+    thin = T.noise(p, 1.7, 3.0, 0.6)
+    lace = T.inv(T.ss(T.voronoi(pw, 1.3, feature='DISTANCE_TO_EDGE'), 0.0, T.mul(T.ss(thin, 0.35, 0.75), 0.22)))
+    lace2 = T.inv(T.ss(T.voronoi(pw, 4.3, feature='DISTANCE_TO_EDGE'), 0.0, T.mul(T.ss(thin, 0.42, 0.8), 0.24)))
+    bub = T.inv(T.ss(T.voronoi(p, 16.0, feature='F1'), 0.12, 0.4))
+    lace = T.mx(T.mul(lace, 0.9), T.mx(T.mul(lace2, 0.75), T.mul(bub, T.ss(n1, 0.5, 0.65))))
+    a = T.add(T.mul(n1, 0.85), T.mul(lace, 0.22))
     kc = T.out(T.new("ShaderNodeAttribute", attribute_name="ae_foam_cliff", attribute_type='GEOMETRY'), "Fac")
     patch = T.ss(T.noise(p, 0.03, 2.0, 0.5), 0.35, 0.6)
     a = T.ss(T.add(a, T.mul(T.m('POWER', k, 1.6), T.add(T.mul(patch, 0.4), T.mul(kc, 0.2)))), 0.88, 1.02)
@@ -780,7 +788,7 @@ def rock_group_lava():
     ves = T.voronoi(p, 7.0, feature='F1')
     c = T.mixc(T.mul(T.mul(T.inv(rp), smooth), 0.55), c, _rgb(T, (0.008, 0.008, 0.009)))
     hgt = T.add(T.add(T.mul(rp, 0.8), T.mul(T.noise(p, 2.4, 5.0, 0.7), T.mixf(clink, 0.25, 0.8))), T.mul(ves, 0.12))
-    hgt = T.sub(hgt, T.mul(seam, 0.7))
+    hgt = T.sub(hgt, T.mul(seam, 0.2))           # deeper, and pale ground fills the seams like a net
     _finish_rock(T, go, c, rough, hgt, T.mul(T.sub(hgt, 0.4), 0.6), T.out(gi, "Darken"))
     _layout(g)
     return g
@@ -789,6 +797,87 @@ def rock_group_lava():
 ROCK_GROUPS = {0: "AE_Rock_granite", 1: "AE_Rock_basalt", 2: "AE_Rock_chalk", 3: "AE_Rock_sandstone",
                4: "AE_Rock_karst", 5: "AE_Rock_sheet", 6: "AE_Rock_strata", 7: "AE_Rock_strata", 8: "AE_Rock_lava",
                9: "AE_Rock_sheet"}
+
+
+# ------------------------------------------------------------------------------------------
+# close-up surfaces from texture-lab
+# ------------------------------------------------------------------------------------------
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_LAB = json.load(open(os.path.join(_HERE, "textures", "surfaces.json")))["surfaces"]
+
+
+def _lab_group(name):
+    """One surface as a node group: Vector (metres) -> Color, Height, Wear. Projected from three sides, and mixed
+    from two sizes in soft patches so the repeat does not show."""
+    gname = "AE_Lab_" + name
+    if gname in bpy.data.node_groups:
+        return bpy.data.node_groups[gname]
+    g, T, gi, go = _new_group(gname, [("Vector", 'NodeSocketVector', None)],
+                              [("Color", 'NodeSocketColor'), ("Height", 'NodeSocketFloat'), ("Wear", 'NodeSocketFloat')])
+    p = T.out(gi, "Vector")
+    tile = _LAB[name]["tile"] * _LAB[name].get("size", 1.0)         # size: laid larger than life where it must read from afar
+    pick = T.ss(T.noise(p, 0.9 / tile, 3.0, 0.6), 0.44, 0.56)
+
+    def image(kind, scale, off):
+        path = os.path.join(_HERE, "textures", f"{name}_{kind}.jpg")
+        im = bpy.data.images.load(path, check_existing=True)
+        im.name = f"AE_{name}_{kind}"
+        im.colorspace_settings.name = 'sRGB' if kind == "c" else 'Non-Color'
+        if not im.packed_file:
+            im.pack()
+        v = T.v('ADD', T.v('SCALE', p, scale=1.0 / (tile * scale)), (off, off * 1.7, off * 0.6))
+        n = T.new("ShaderNodeTexImage", {"Vector": v}, projection='BOX', projection_blend=0.25)
+        n.image = im
+        return n.outputs["Color"]
+    T.L.new(T.mixc(pick, image("c", 1.0, 0.0), image("c", 1.7, 0.37)), go.inputs["Color"])
+    h, w, _ = T.sep(T.mixc(pick, image("d", 1.0, 0.0), image("d", 1.7, 0.37)))
+    T.L.new(h, go.inputs["Height"])
+    T.L.new(w, go.inputs["Wear"])
+    _layout(g)
+    return g
+
+
+def _near(T):
+    """1 close to the camera, falling to 0.2 far away: detail nobody could see at that distance is let go."""
+    d = T.mul(T.out(T.new("ShaderNodeCameraData"), "View Distance"), _inv_scale(T))
+    return T.mixf(T.ss(d, 50.0, 260.0), 1.0, 0.2)
+
+
+def _lab(T, p, name):
+    n = T.new("ShaderNodeGroup")
+    n.node_tree = _lab_group(name)
+    T.inp(n, "Vector", p)
+    return T.out(n, "Color"), T.out(n, "Height"), T.out(n, "Wear")
+
+
+def _lab_detail(T, p, name, c, amount):
+    """Palette colour `c` with the surface's own variation on it. Returns (colour, height)."""
+    tc, th, _ = _lab(T, p, name)
+    if _LAB[name]["use"] == "detail":
+        return T.mixc(amount, c, T.v('MULTIPLY', c, T.v('SCALE', tc, scale=4.0))), th
+    return T.mixc(amount, c, tc), th
+
+
+def _lab_growth(T, p, nz, c, h, preset, near, shade=0.0):
+    """Lichen and moss that grow in patches: lichen on open rock, moss on shaded faces and where it is not too steep."""
+    sf = preset["surfaces"]
+    for name, share, size in (("lichen", sf["lichen"], 0.13), ("moss", sf["moss"], 0.10)):
+        if share <= 0:
+            continue
+        tc, th, wear = _lab(T, p, name)
+        n = T.noise(T.v('ADD', p, (31.0, 7.0, 3.0) if name == "moss" else (0.0, 0.0, 0.0)), size, 4.0, 0.62)
+        if name == "moss":
+            n = T.add(n, T.add(T.mul(T.sub(T.ss(nz, -0.1, 0.7), 0.5), 0.16), T.mul(shade, 0.08)))
+        # some of the discs are left out, more in one spot than the next, or the eye finds the repeat
+        gaps = T.mul(T.sub(T.noise(p, 1.9, 2.0, 0.5), 0.56), 1.5)
+        # noise is centred on 0.5: this threshold covers about `share` of the surface
+        t = 0.5 + (0.5 - share) * 0.34
+        patch = T.ss(n, t - 0.03, t + 0.07)
+        grow = T.mul(patch, T.ss(T.add(wear, gaps), 0.62, 0.70) if name == "lichen" else T.ss(T.add(wear, gaps), 0.12, 0.3))
+        k = T.mul(grow, T.mixf(near, 0.45, 0.95))
+        c = T.mixc(k, c, tc)
+        h = T.mixf(T.mul(grow, 0.8), h, T.add(th, 0.12))
+    return c, h
 
 
 def _rock_preset_node(T, preset, vec, **ins):
@@ -804,7 +893,7 @@ def _rock_preset_node(T, preset, vec, **ins):
     n.inputs["Calcite"].default_value = rc.get("calcite", 0.45)
     n.inputs["Streak"].default_value = rc.get("streak", 0.5)
     n.inputs["Bands"].default_value = rc.get("bands", 1.0)
-    n.inputs["Blocks"].default_value = rc.get("blocks", 1.0)
+    n.inputs["Blocks"].default_value = rc.get("blocks", 1.0) * (0.25 if preset["surfaces"]["rock"][0] == "rock_beds" else 1.0)
     return T.out(n, "Color"), T.out(n, "Roughness"), T.out(n, "Height"), T.out(n, "Disp")
 
 
@@ -867,12 +956,29 @@ def terrain_material_preset(preset):
     if preset["gn"]["style"] == 8:           # rope folds bend with the flow: Height carries the position across it
         ln = next(n for n in T.N if n.bl_idname == "ShaderNodeGroup" and n.node_tree and n.node_tree.name == "AE_Rock_lava")
         T.L.new(A("ae_valley"), ln.inputs["Height"])
+    # close-up surfaces: stone grain, then what grows on it, then loose stones, sand and floor
+    near = _near(T)
+    rk, rk_s = preset["surfaces"]["rock"]
+    rock_c, rock_fine = _lab_detail(T, p, rk, rock_c, T.mul(near, rk_s))
+    rock_fine = T.mixf(rk_s, 0.5, rock_fine)
+    rock_c, rock_fine = _lab_growth(T, p, nz, rock_c, rock_fine, preset, near, shade)
+    sc_c, sc_h = _lab_detail(T, p, "scree", scr, near)
+    sh_c, sh_h = _lab_detail(T, p, "shingle", scr, near)
+    scr = T.mixc(T.ss(shingle, 0.2, 0.6), sc_c, sh_c)
+    scr_fine = T.mixf(T.ss(shingle, 0.2, 0.6), sc_h, sh_h)
+    fl = preset["surfaces"]["floor"]
+    ff, ff_fine = _lab_detail(T, p, fl, ff, T.mul(near, 0.9 if _LAB[fl]["use"] == "detail" else 0.7))
     # shaded rock gathers moss / algae; splash zone and lichen band from the palette
     rock_c = T.mixc(T.mul(T.mul(shade, T.ss(nz, -0.2, 0.6)), pal.get("moss", 0.35)), rock_c, _rgb(T, (0.05, 0.075, 0.02)))
     bl = T.mul(splash, T.ss(T.noise(p, 0.5, 3.0), 0.25, 0.4))
-    rock_c = T.mixc(T.mul(bl, 0.85), rock_c, _rgb(T, pal["splash"]))
+    rock_c = T.mixc(T.mul(bl, pal.get("splash_strength", 0.85)), rock_c, _rgb(T, pal["splash"]))
     lo_t = 0.56 + (0.5 - pal.get("lichen_cover", 0.5)) * 0.3        # more cover = lower noise threshold
-    orange = T.mul(lichen, T.ss(T.noise(p, 0.7, 4.0, 0.65), lo_t, lo_t + 0.08))
+    # discs and crumbs with bare gaps, not flat paint: a fine cell pattern breaks every patch up
+    lv = T.new("ShaderNodeTexVoronoi", {"Vector": T.v('ADD', p, T.v('SCALE', T.noise(p, 9.0, 2.0, 0.6, out="Color"), scale=0.09)),
+                                        "Scale": 7.0, "Randomness": 1.0}, voronoi_dimensions='3D', feature='F1')
+    disc = T.ss(T.sub(T.mul(T.sep(T.out(lv, "Color"))[0], 0.62), T.out(lv, "Distance")), -0.22, -0.12)
+    disc = T.mixf(near, 0.8, disc)
+    orange = T.mul(T.mul(lichen, T.ss(T.noise(p, 0.7, 4.0, 0.65), T.sub(lo_t, 0.03), lo_t + 0.10)), disc)
     rock_c = T.mixc(T.mul(orange, pal.get("lichen_strength", 0.7)), rock_c, _rgb(T, pal["lichen"]))
     s_n = T.noise(p, 0.15, 3.0, 0.5)
     sand = T.mixc(T.ss(s_n, 0.3, 0.7), _rgb(T, pal["sand"][0]), _rgb(T, pal["sand"][1]))
@@ -881,31 +987,40 @@ def terrain_material_preset(preset):
     sand_h = T.add(T.mul(T.out(ripple, "Fac"), 0.25), T.mul(T.noise(p, 6.0, 2.0), 0.3))
     sea_c = T.mixc(T.ss(T.noise(p, 0.08, 3.0), 0.4, 0.7), T.mixc(0.6, sand, _rgb(T, pal["seabed"])),
                    _rgb(T, pal["seabed"]))
+    sand, sand_fine = _lab_detail(T, p, "sand_ripple" if preset["gn"]["sea_show"] < 0.5 else "sand", sand, near)
     snow_c = T.mixc(T.noise(p, 0.3, 2.0), _rgb(T, (0.8, 0.81, 0.82)), _rgb(T, (0.87, 0.875, 0.88)))
     snow_h = T.noise(p, 0.5, 3.0, 0.5)
+    snow_fine = 0.5
+    if preset["surfaces"].get("snow"):
+        snow_c, snow_fine = _lab_detail(T, p, preset["surfaces"]["snow"], snow_c, T.mul(near, 0.8))
 
     c = T.mixc(T.mul(forest, 0.9), grass, ff)
     c = T.mixc(alpine, c, al)
     rough = T.mixf(alpine, 0.88, 0.85)
     h = grass_h
+    fine = T.mixf(T.mul(forest, 0.9), 0.5, ff_fine)
     w_scree = hb(T.clamp01(T.add(T.add(scree, T.mul(talus, 0.9)), shingle)), pebble_h)
     c = T.mixc(w_scree, c, scr)
     rough = T.mixf(w_scree, rough, 0.8)
-    h = T.mixf(w_scree, h, pebble_h)
+    h = T.mixf(w_scree, h, T.mul(pebble_h, 0.35))
+    fine = T.mixf(w_scree, fine, T.add(0.5, T.mul(T.sub(scr_fine, 0.5), 2.4)))
     w_rock = hb(T.mx(cliff, slab), rock_h, 0.6, 0.1)
     c = T.mixc(w_rock, c, rock_c)
     rough = T.mixf(w_rock, rough, rock_r)
     h = T.mixf(w_rock, h, rock_h)
+    fine = T.mixf(w_rock, fine, rock_fine)
     w_sand = hb(beach, sand_h, 0.4, 0.15)
     c = T.mixc(w_sand, c, sand)
     rough = T.mixf(w_sand, rough, 0.92)
     h = T.mixf(w_sand, h, sand_h)
+    fine = T.mixf(w_sand, fine, sand_fine)
     c = T.mixc(under, c, sea_c)
     ledge_snow = T.mul(T.mul(snow_alt, T.ss(nz, 0.62, 0.85)), cliff)
     w_snow = hb(T.clamp01(T.add(snow, ledge_snow)), snow_h, 0.5, 0.1)
     c = T.mixc(w_snow, c, snow_c)
     rough = T.mixf(w_snow, rough, 0.8)
     h = T.mixf(w_snow, h, snow_h)
+    fine = T.mixf(w_snow, fine, snow_fine)
     if preset["gn"].get("glacier", 0.0) > 0:        # snow on the flats, blue ice on steep faces and in crevasses, moraine stripes
         gl_m, cr = A("ae_glacier"), A("ae_crev")
         ice = T.mx(T.mul(T.inv(T.ss(nz, 0.62, 0.88)), 0.9), T.mul(T.ss(T.noise(p, 0.09, 4.0, 0.62), 0.5, 0.64), 0.55))
@@ -922,7 +1037,7 @@ def terrain_material_preset(preset):
         damp = T.mul(damp, w_rock)
         c = T.mixc(T.mul(damp, 0.55), c, T.v('SCALE', c, scale=0.35))
         rough = T.mixf(damp, rough, 0.3)
-    moss = T.mul(T.mul(cave, T.inv(cave)), 3.0)
+    moss = T.mul(T.mul(cave, T.inv(cave)), 3.0 * min(1.0, pal.get("moss", 0.35) / 0.2))      # none in deserts
     c = T.mixc(T.mul(cave, 0.65), c, T.mixc(0.5, c, _rgb(T, (0.012, 0.012, 0.011))))
     c = T.mixc(T.clamp01(T.mul(moss, T.ss(T.noise(p, 0.6, 3.0), 0.45, 0.6))), c, _rgb(T, (0.02, 0.04, 0.01)))
     rough = T.mixf(T.mul(cave, 0.6), rough, 0.35)
@@ -933,7 +1048,8 @@ def terrain_material_preset(preset):
     c = T.mixc(T.mul(T.m('ABSOLUTE', T.sub(macro, 0.5)), 0.5), c,
                T.mixc(T.ss(macro, 0.4, 0.6), T.mixc(0.5, c, _rgb(T, (0, 0, 0))), T.mixc(0.25, c, _rgb(T, (1, 1, 1)))))
 
-    bump = T.new("ShaderNodeBump", {"Strength": 0.5, "Distance": 0.08, "Height": h})
+    bump0 = T.new("ShaderNodeBump", {"Strength": 0.5, "Distance": 0.08, "Height": h})
+    bump = T.new("ShaderNodeBump", {"Strength": T.mul(near, 0.85), "Distance": 0.06, "Height": fine, "Normal": T.out(bump0)})
     bsdf = T.new("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": rough, "Normal": T.out(bump),
                                               "Subsurface Weight": T.mul(w_snow, 0.25),
                                               "Subsurface Radius": (0.3, 0.45, 0.6), "Subsurface Scale": 0.05})
@@ -973,6 +1089,7 @@ def ground_material_preset(preset):
     c = T.mixc(T.ss(T.noise(p, 0.02, 3.0, 0.55), 0.35, 0.7), _rgb(T, s1), _rgb(T, pal["seabed"]))
     c = T.mixc(T.mul(T.ss(T.noise(p, 0.006, 2.0, 0.5), 0.5, 0.75), 0.5), c, _rgb(T, s2))
     c = T.mixc(T.mul(T.ss(T.noise(p, 0.15, 3.0, 0.6), 0.6, 0.72), 0.35), c, _rgb(T, pal["floor"][0]))
+    c, fine = _lab_detail(T, p, "sand_ripple", c, _near(T))
     rip = T.new("ShaderNodeTexWave", {"Vector": p, "Scale": 0.9, "Distortion": 5.0, "Detail": 2.0},
                 wave_type='BANDS', bands_direction='X', wave_profile='SIN')
     bump = T.new("ShaderNodeBump", {"Strength": 0.25, "Distance": 0.05, "Height": T.out(rip, "Fac")})
@@ -994,6 +1111,10 @@ def rock_asset_material_preset(preset, wet=False):
     feat = preset["gn"]["feature"]
     c, r, h, _ = _rock_preset_node(T, preset, p2, Up=nz, Darken=0.4 if wet else 0.0, Feature=feat, Height=10.0,
                                    Block=rnd, **({"Extra": T.sep(p2)[2]} if preset["gn"]["style"] in (6, 7) else {}))
+    near = _near(T)
+    rk, rk_s = preset["surfaces"]["rock"]
+    c, fine = _lab_detail(T, p2, "rock_bare" if rk in ("rock_beds", "rock_sea") else rk, c, T.mul(near, rk_s))
+    c, fine = _lab_growth(T, p2, nz, c, fine, preset, near)
     pal = preset["palette"]
     bl = pal.get("boulder_lichen", 0.0)
     if bl > 0:
@@ -1007,7 +1128,8 @@ def rock_asset_material_preset(preset, wet=False):
     if wet:
         c = T.mixc(0.45, c, _rgb(T, (0, 0, 0)))
         r = 0.32
-    bump = T.new("ShaderNodeBump", {"Strength": 0.6, "Distance": 0.04, "Height": h})
+    bump0 = T.new("ShaderNodeBump", {"Strength": 0.6, "Distance": 0.04, "Height": h})
+    bump = T.new("ShaderNodeBump", {"Strength": T.mul(near, 0.85), "Distance": 0.05, "Height": fine, "Normal": T.out(bump0)})
     bsdf = T.new("ShaderNodeBsdfPrincipled", {"Base Color": c, "Roughness": r, "Normal": T.out(bump)})
     _hazed(T, bsdf.outputs[0])
     _layout(m.node_tree)

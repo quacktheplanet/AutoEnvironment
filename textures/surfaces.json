@@ -1,0 +1,171 @@
+{
+ "source": "github.com/quacktheplanet/texture-lab (our own, made by code)",
+ "surfaces": {
+  "rock_bare": {
+   "recipe": "stone",
+   "use": "detail",
+   "set": {
+    "soot": 0,
+    "damp": 0,
+    "worn": 0.45,
+    "seed": 3
+   },
+   "what": "Broken grain of bare hard rock",
+   "tile": 2.5
+  },
+  "rock_beds": {
+   "recipe": "limestone",
+   "use": "detail",
+   "set": {
+    "lichen": 0,
+    "moss": 0,
+    "stains": 0.35
+   },
+   "what": "Level beds, joints and chipped blocks",
+   "tile": 4
+  },
+  "rock_cave": {
+   "recipe": "cave_rock",
+   "use": "detail",
+   "set": {},
+   "what": "Water-worn rock with scoops and mineral runs",
+   "tile": 6
+  },
+  "rock_sea": {
+   "recipe": "sea_cliff",
+   "use": "detail",
+   "set": {
+    "salt_": 0.08
+   },
+   "what": "Black sea-worn lava rock with long grooves",
+   "tile": 8
+  },
+  "lichen": {
+   "recipe": "rock_lichen",
+   "use": "colour",
+   "set": {
+    "rosettes": 0.3,
+    "moss": 0.18
+   },
+   "what": "Lichen growing on rock (green channel of _d = where it grows)",
+   "tile": 1.5
+  },
+  "moss": {
+   "recipe": "rock_lichen",
+   "use": "colour",
+   "set": {
+    "lichen": 0.15,
+    "rosettes": 0.05,
+    "moss": 0.8
+   },
+   "what": "Moss cushions on rock (green channel of _d = where it grows)",
+   "tile": 1.5
+  },
+  "shingle": {
+   "recipe": "river_stones",
+   "use": "detail",
+   "set": {
+    "wetlook": 0,
+    "worn": 0.85,
+    "algae": 0,
+    "silt": 0.2,
+    "colors": 0.6
+   },
+   "what": "Rounded beach stones, dry",
+   "tile": 1
+  },
+  "scree": {
+   "recipe": "river_stones",
+   "use": "detail",
+   "set": {
+    "wetlook": 0,
+    "worn": 0.05,
+    "algae": 0,
+    "silt": 0.45,
+    "colors": 0.35,
+    "big": 0.7
+   },
+   "what": "Broken angular stones, dry",
+   "tile": 1
+  },
+  "sand": {
+   "recipe": "beach_sand",
+   "use": "detail",
+   "set": {
+    "shells": 0.35
+   },
+   "what": "Sand with shell bits",
+   "tile": 1
+  },
+  "sand_ripple": {
+   "recipe": "beach_sand",
+   "use": "detail",
+   "set": {
+    "ripples": 0.6,
+    "shells": 0,
+    "darks": 0.2
+   },
+   "what": "Wind-rippled sand",
+   "tile": 1
+  },
+  "soil": {
+   "recipe": "forest_soil",
+   "use": "detail",
+   "set": {
+    "needles": 0.25,
+    "bits": 0.5,
+    "stones": 0.0
+   },
+   "what": "Bare soil with crumbs and small stones",
+   "tile": 1.5
+  },
+  "soil_needles": {
+   "recipe": "forest_soil",
+   "use": "colour",
+   "set": {
+    "needles": 0.75
+   },
+   "what": "Floor under conifers",
+   "tile": 1.5
+  },
+  "litter": {
+   "recipe": "leaf_litter_beech",
+   "use": "colour",
+   "set": {},
+   "what": "Brown leaves under broadleaf trees",
+   "tile": 1.5
+  },
+  "lava_ropes": {
+   "recipe": "lava_pahoehoe",
+   "use": "detail",
+   "set": {
+    "age": 0.3
+   },
+   "what": "Ropy lava skin with torn plates",
+   "tile": 3,
+   "size": 2.2
+  },
+  "rock_desert": {
+   "recipe": "sandstone_desert",
+   "use": "detail",
+   "set": {
+    "varnish": 0.15,
+    "pits": 0.15
+   },
+   "what": "Desert sandstone: thin tilted layers, peeling scales, a little varnish",
+   "tile": 4,
+   "size": 2.8,
+   "highlights": 0.35
+  },
+  "snow_old": {
+   "recipe": "snow_old",
+   "use": "detail",
+   "set": {
+    "dust": 0.12
+   },
+   "what": "Old snow carved by wind, with sun cups",
+   "tile": 3
+  }
+ },
+ "texture_lab_commit": "3f73095"
+}

@@ -22,11 +22,22 @@ for n in ("AE_Rock_granite", "AE_Rock_basalt", "AE_Rock_chalk", "AE_Rock_sandsto
           "AE_Rock_strata", "AE_Rock_lava", "AE_RockSurface"):
     if n in D.node_groups:
         D.node_groups[n].name = n + "_old"
+for g in [g for g in D.node_groups if g.name.startswith("AE_Lab_")]:
+    g.name += "_old"
 for f in ("granite", "basalt", "chalk", "sandstone", "karst", "sheet", "strata", "lava"):
     getattr(AM, "rock_group_" + f)()
 terr = [AM.terrain_material_preset(p) if p["key"] in keys else D.materials["AE_Terrain_" + p["key"]] for p in GEO.PRESETS]
 water = [AM.water_material_preset(p) if p["key"] in keys else D.materials["AE_Water_" + p["key"]] for p in GEO.PRESETS]
 ground = [AM.ground_material_preset(p) if p["key"] in keys else D.materials["AE_Ground_" + p["key"]] for p in GEO.PRESETS]
+if kw.get("rebuild") == "rocks":          # rebuild=rocks: also remake the loose rocks' materials
+    for p in GEO.PRESETS:
+        if p["key"] in keys:
+            for wet in (False, True):
+                n = "AE_Rock_" + p["key"] + ("_wet" if wet else "")
+                old = D.materials.get(n)
+                if old:
+                    old.name = n + "_old"
+                    old.user_remap(AM.rock_asset_material_preset(p, wet))
 colls = {s: [D.collections[f"AE_{p['key']}_{s.replace(' ', '')}"] for p in GEO.PRESETS] for s in GEO.SLOTS}
 D.materials["AE_Foam"].name = "AE_Foam_old"
 foam = AM.foam_material()
@@ -58,6 +69,7 @@ AE.set_input(mod, "Viewport Voxel Size", 12.0)
 for kv in filter(None, kw.get("set", "").split(";")):
     k, v = kv.split("=")
     AE.set_input(mod, k, {"True": True, "False": False}.get(v, v) if not v.replace(".", "").replace("-", "").isdigit() else (float(v) if "." in v else int(v)))
+AE.set_input(mod, "Show Water", kw.get("water", "1") == "1")
 sc.cycles.samples = int(kw.get("samples", 16))
 sc.render.resolution_x, sc.render.resolution_y = (int(x) for x in kw.get("res", "960x540").split("x"))
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92
@@ -66,5 +78,6 @@ for k in keys:
     t = time.time()
     AE.set_input(mod, "Geology", GEO.get(k)["name"])
     sc.render.filepath = os.path.join(os.path.abspath(out), kw.get("tag", "") + k + ".jpg")
+    dg = bpy.context.evaluated_depsgraph_get()
     bpy.ops.render.render(write_still=True)
     print("DONE", k, round(time.time() - t), "s", flush=True)
