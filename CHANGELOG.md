@@ -4,6 +4,32 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.3.0 - 2026-12-25: running water, live lava, thick ice, real leaves
+
+Not yet scored by an independent art review.
+
+### Added
+- **Flows** (`ae_flows.py`, new *Flows* input): water and lava are traced down the finished terrain under gravity.
+  Threads slide along the rock, leave it at a lip, fall free, and raise spray, surf and steam. Glacial Fjord and
+  Fluted Volcanic Cliffs get waterfalls; Lava Coast gets glowing streams that run into the sea.
+- **Glaciers are real ice**: they fill the valleys to about two thirds of their depth, end in a snout, and have
+  crevasses cut into the surface, blue ice on steep faces and bands of carried rock.
+- A blocky granite pattern: flat-faced blocks along one joint set, each slab broken at its own heights.
+
+### Changed
+- Lava Coast rebuilt: long smooth flows with ropy skin instead of round lumps.
+- Broadleaf trees, jungle, junipers and shrubs have leaves instead of smooth blobs.
+- Chalk Cliffs: flint seams have uneven spacing and break into separate nodules.
+- Limestone Stacks and Flagstone Cliffs use the layered-bed pattern (uneven beds, ledges, blocks) instead of evenly
+  spaced lines.
+- Columnar Basalt: benches of uneven height, lighter rock.
+- Navajo Sandstone: the white waterline ring is a thin band; no hard colour stripes across the summit.
+- Granite Coast and Orange-Lichen Granite: blocky cliffs.
+- Geologies share their plant meshes, so the download stays about the same size.
+
+### Known issues
+- Flows are still, not animated.
+
 ## 1.2.0 - 2026-12-25: the geology library is complete (24)
 
 Not yet scored by an art review.

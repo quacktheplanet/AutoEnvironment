@@ -48,7 +48,7 @@ Headless, straight from the zip (this is what `ae_render.py` does):
 ```python
 import bpy, sys, zipfile, tempfile, os
 tmp = tempfile.mkdtemp()
-zipfile.ZipFile("dist/auto_environment-1.2.0.zip").extractall(os.path.join(tmp, "auto_environment"))
+zipfile.ZipFile("dist/auto_environment-1.3.0.zip").extractall(os.path.join(tmp, "auto_environment"))
 sys.path.insert(0, tmp)
 import auto_environment as AE
 AE.register()
@@ -146,8 +146,8 @@ command.
 ## Checking your work
 
 ```
-python test_addon.py dist/auto_environment-1.2.0.zip                     # every operator, all geologies
-python visual_test.py dist/auto_environment-1.2.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
+python test_addon.py dist/auto_environment-1.3.0.zip                     # every operator, all geologies
+python visual_test.py dist/auto_environment-1.3.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
 PY=python ./audit_run.sh mytag                                           # geometry faults per geology
 ```
 
@@ -171,6 +171,8 @@ Regenerate that reference with `python list_inputs.py` after `python build.py --
 
 ## Known limits
 
+- Waterfalls and lava (`Flows` input) are still geometry, not animated. They add a few seconds to a rebuild; set
+  `Flows` to 0 to switch them off.
 - The art-review scores per geology are in [ROADMAP.md](ROADMAP.md); none has reached the 4/5 target yet.
 - Trees, shrubs and rocks are procedural stand-ins.
 - The sea is a finite box (`Ocean Extent`); at low angles its far edge can show, so raise it.

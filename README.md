@@ -10,12 +10,12 @@ chosen real-world geology, and scatters matching plants and rocks. It renders in
 The same blockout in the first five geologies (left: wide view, right: sea cave). A one-minute demo film is in
 [docs/AutoEnvironment_Demo.mp4](docs/AutoEnvironment_Demo.mp4).
 
-**Status:** version 1.2.0, a free Blender add-on under GPL-3.0-or-later. 24 geology presets. Needs
+**Status:** version 1.3.0, a free Blender add-on under GPL-3.0-or-later. 24 geology presets. Needs
 Blender 5.1 or newer; tested on 5.1.2, 5.2.6 LTS and 5.3.0, on CPU. See [CHANGELOG.md](CHANGELOG.md) for
 what changed and when, and [ROADMAP.md](ROADMAP.md) for what is next.
 
 ## Install
-1. Download [dist/auto_environment-1.2.0.zip](dist/auto_environment-1.2.0.zip). Do not unzip it.
+1. Download [dist/auto_environment-1.3.0.zip](dist/auto_environment-1.3.0.zip). Do not unzip it.
 2. In Blender: Edit > Preferences > Get Extensions. Open the menu at the top right, choose
    **Install from Disk** and pick the zip.
 3. In the 3D Viewport press **N** and open the **AutoEnv** tab.
@@ -40,7 +40,7 @@ what changed and when, and [ROADMAP.md](ROADMAP.md) for what is next.
   *Sea Level*, or switch it off with *Show Sea*.
 - **Demo Island** builds the 256 m demo with a sun, sky and camera.
 
-The sidebar shows the 28 settings that matter most. All 69 are on the modifier in Properties > Modifiers.
+The sidebar shows the 28 settings that matter most. All 70 are on the modifier in Properties > Modifiers.
 
 **What you see in each viewport mode**
 - *Solid:* the landscape in flat colours, trees and big rocks only.
@@ -63,8 +63,8 @@ python ae_render.py --mesh island.glb --geology "Chalk Cliffs" --out chalk.png
 ## Build from source
 ```
 python package_addon.py                          # dist/auto_environment-<version>.zip
-python test_addon.py dist/auto_environment-1.2.0.zip
-python visual_test.py dist/auto_environment-1.2.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
+python test_addon.py dist/auto_environment-1.3.0.zip
+python visual_test.py dist/auto_environment-1.3.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
 python build.py --out AutoEnvironment.blend      # the demo file with four cameras
 ```
 These need a Python with the `bpy` wheel (`pip install bpy`), or run them with `blender -b -P <script>`.
@@ -82,6 +82,7 @@ without installing anything.
 | `AutoEnvironment.blend` | The generator plus the demo island and cameras, ready to open |
 | `build.py` | Rebuilds the `.blend` from the modules below |
 | `ae_geonodes.py` | The Geometry Nodes generator: landform, zones, rock, clean re-mesh, scatter, sea |
+| `ae_flows.py` | Waterfalls and lava that run down the finished terrain |
 | `ae_landform.py` | Landform shapes: gullies, layered steps, spires, fins and arches, cap stones, reefs |
 | `ae_geology.py` | The 24 presets as data: one block of numbers, colours and plant families each |
 | `ae_rockstyles.py` | Rock patterns per geology (joints, columns, beds, flutes) |

@@ -28,7 +28,9 @@ def trace(T, pval, switch, terrain, spring_field, sea, voxel, seed, amount, step
     pts = T.out(T.new("GeometryNodeSetPosition", {"Geometry": T.out(dup, "Geometry"),
                                                    "Offset": T.xyz(T.mul(ja, w), T.mul(jb, w), 0.4)}))
     pts = store(pts, "fid", T.out(T.new("GeometryNodeInputIndex")))
+    pts = store(pts, "fgrp", T.m('FLOOR', T.m('DIVIDE', T.add(T.out(T.new("GeometryNodeInputIndex")), 0.5), T.m('FLOOR', pval("flow_n")))))
     pts = store(pts, "fv", (0.0, 0.0, 0.0), 'FLOAT_VECTOR')
+    pts = store(pts, "fgnd", 0.0)
 
     ri, ro = T.new("GeometryNodeRepeatInput"), T.new("GeometryNodeRepeatOutput")
     ri.pair_with_output(ro)
@@ -41,6 +43,12 @@ def trace(T, pval, switch, terrain, spring_field, sea, voxel, seed, amount, step
                               (0.5, 0.5, 0.5)), scale=T.mul(T.mul(pval("flow_wander"), dt), T.add(0.5, T.mul(T.mn(T.v('LENGTH', A("fv", 'FLOAT_VECTOR')), 14.0), 0.16))))
     vel = T.v('ADD', T.v('SCALE', A("fv", 'FLOAT_VECTOR'), scale=1.0 - drag), T.xyz(0.0, 0.0, T.mul(dt, -9.8)))
     vel = T.v('ADD', vel, wander)
+    # a stream holds together: on the ground its threads are drawn to their common centre, in free fall they spread
+    acc = T.new("GeometryNodeAccumulateField", {"Value": P, "Group ID": A("fgrp")}, data_type='FLOAT_VECTOR', domain='POINT')
+    mean = T.v('SCALE', T.out(acc, "Total"), scale=T.m('DIVIDE', 1.0, T.m('FLOOR', pval("flow_n"))))
+    pull = T.v('SUBTRACT', mean, P)
+    pull = T.v('SCALE', pull, scale=T.mul(T.mul(pval("flow_hold"), dt), T.inv(T.ss(T.v('LENGTH', pull), 6.0, 12.0))))
+    vel = T.v('ADD', vel, T.v('SCALE', pull, scale=A("fgnd")))
     alive = T.m('GREATER_THAN', T.sep(P)[2], T.sub(sea, 0.4))
     vel = T.v('SCALE', vel, scale=alive)
     new = T.v('ADD', P, T.v('SCALE', vel, scale=dt))
@@ -58,6 +66,7 @@ def trace(T, pval, switch, terrain, spring_field, sea, voxel, seed, amount, step
     # impact: how hard a falling thread lands (drives the mist)
     g = store(g, "fimp", T.mul(hit, T.mx(T.sub(T.mul(T.v('DOT_PRODUCT', vel, nrm), -1.0), 3.0), 0.0)))
     g = store(g, "fv", mixv(vel, slide), 'FLOAT_VECTOR')
+    g = store(g, "fgnd", hit)
     g = store(g, "fs", T.out(ri, "Iteration"))
     g = T.out(T.new("GeometryNodeSetPosition", {"Geometry": g, "Position": A("fp", 'FLOAT_VECTOR')}))
     j = T.new("GeometryNodeJoinGeometry")

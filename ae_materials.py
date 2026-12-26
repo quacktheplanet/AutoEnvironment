@@ -584,12 +584,17 @@ def rock_group_chalk():
     _, _, pz = T.sep(p)
     wz = T.add(pz, T.mul(T.snoise(p, 0.05, 2.0, 0.5), T.mul(band, 0.6)))
     wz = T.add(wz, T.mul(T.snoise(p, 0.012, 2.0, 0.5), T.mul(band, 2.0)))
-    fz = T.m('FRACT', T.m('DIVIDE', wz, band))
+    # flint seams: uneven spacing, some beds without any, and each seam a row of separate nodules
+    bq = T.m('DIVIDE', wz, band)
+    bq = T.add(bq, T.mul(T.snoise(T.xyz(0.0, 0.0, T.mul(bq, 0.6)), 1.0, 2.0, 0.6), 0.9))
+    bk = T.m('FLOOR', bq)
+    fz = T.sub(bq, bk)
+    has = T.out(T.new("ShaderNodeTexWhiteNoise", {"Vector": T.xyz(bk, 4.0, 2.0)}, noise_dimensions='3D'), "Value")
     dist = T.mul(T.mn(fz, T.sub(1.0, fz)), band)
-    nod = T.ss(T.noise(p, 1.4, 3.0, 0.6), 0.22, 0.38)
-    flint = T.mul(T.inv(T.ss(dist, 0.0, 0.07)), nod)
-    fine_b = T.m('FRACT', T.m('DIVIDE', wz, T.mul(band, 0.25)))
-    bed = T.inv(T.ss(T.mn(fine_b, T.sub(1.0, fine_b)), 0.0, 0.03))
+    nod = T.mul(T.ss(T.noise(p, 1.9, 4.0, 0.65), 0.46, 0.54), T.ss(T.noise(p, 0.12, 3.0, 0.6), 0.36, 0.52))
+    flint = T.mul(T.mul(T.inv(T.ss(dist, 0.02, 0.13)), nod), T.ss(has, 0.35, 0.45))
+    fine_b = T.m('FRACT', T.mul(bq, 3.0))
+    bed = T.mul(T.inv(T.ss(T.mn(fine_b, T.sub(1.0, fine_b)), 0.0, 0.05)), T.ss(T.noise(p, 0.2, 3.0), 0.45, 0.6))
     n = T.noise(p, 0.2, 3.0, 0.5)
     streak = T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 0.05)), 0.8, 3.0, 0.6)
     c = T.mixc(T.ss(n, 0.35, 0.7), T.out(gi, "Mid"), T.out(gi, "Light"))
@@ -630,7 +635,7 @@ def rock_group_sandstone():
     lam = T.m('FRACT', T.add(T.m('DIVIDE', T.v('DOT_PRODUCT', p, nl), 0.9), T.mul(T.noise(p, 0.08, 3.0, 0.6), 1.6)))
     stripe = T.ss(lam, 0.35, 0.65)
     bound = T.inv(T.ss(T.mul(T.mn(fz, T.sub(1.0, fz)), setH), 0.0, 0.12))
-    c = T.mixc(T.add(T.mul(stripe, 0.2), T.mul(hard, 0.4)), T.out(gi, "Mid"), T.out(gi, "Light"))
+    c = T.mixc(T.add(T.mul(stripe, 0.22), T.mul(hard, 0.16)), T.out(gi, "Mid"), T.out(gi, "Light"))
     c = T.mixc(T.mul(T.ss(T.noise(p, 0.05, 2.0), 0.55, 0.75), 0.45), c, T.out(gi, "Dark"))
     c = T.mixc(T.mul(T.ss(T.out(gi, "Height"), 0.68, 0.85), T.out(gi, "Bleach")), c, _rgb(T, (0.74, 0.62, 0.48)))   # bleached top
     c = T.mixc(T.mul(bound, 0.22), c, T.out(gi, "Dark"))
@@ -699,7 +704,7 @@ def rock_group_sheet():
     fe = T.voronoi(T.v('MULTIPLY', wv, (0.75, 0.75, 0.3)), 1.0, feature='DISTANCE_TO_EDGE')
     crk2 = T.mul(T.inv(T.ss(fe, 0.0, 0.03)), T.ss(T.noise(p, 0.16, 2.0), 0.5, 0.62))
     c = T.mixc(T.mul(plate, 0.3), c, T.v('SCALE', c, scale=0.55))
-    c = T.mixc(T.mul(T.mx(crk, T.mul(crk2, 0.45)), 0.6), c, T.v('SCALE', T.out(gi, "Dark"), scale=0.4))
+    c = T.mixc(T.mul(T.mx(crk, T.mul(crk2, 0.45)), 0.32), c, T.v('SCALE', T.out(gi, "Dark"), scale=0.4))
     grain = T.noise(p, 9.0, 2.0, 0.6)
     c = T.mixc(T.mul(T.ss(grain, 0.5, 0.75), 0.25), c, T.v('SCALE', c, scale=1.6))
     hgt = T.add(T.mul(T.noise(p, 0.5, 5.0, 0.6), 0.7), T.mul(grain, 0.15))
@@ -782,7 +787,8 @@ def rock_group_lava():
 
 
 ROCK_GROUPS = {0: "AE_Rock_granite", 1: "AE_Rock_basalt", 2: "AE_Rock_chalk", 3: "AE_Rock_sandstone",
-               4: "AE_Rock_karst", 5: "AE_Rock_sheet", 6: "AE_Rock_strata", 7: "AE_Rock_strata", 8: "AE_Rock_lava"}
+               4: "AE_Rock_karst", 5: "AE_Rock_sheet", 6: "AE_Rock_strata", 7: "AE_Rock_strata", 8: "AE_Rock_lava",
+               9: "AE_Rock_sheet"}
 
 
 def _rock_preset_node(T, preset, vec, **ins):

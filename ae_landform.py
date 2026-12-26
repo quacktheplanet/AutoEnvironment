@@ -79,6 +79,7 @@ def gullies(T, gx, gy, nx, ny, size, ushape, fine):
 def strata(T, rel, gx, gy, unit, cliff):
     """Cliff-and-slope staircase. `cliff` = share of each layer's height that stands as a cliff."""
     q = T.add(T.m('DIVIDE', rel, unit), T.mul(T.snoise(T.xyz(gx, gy, 1.9), 1.0 / 60.0, 2.0, 0.5), 0.12))
+    q = T.add(q, T.mul(T.snoise(T.xyz(0.0, 0.0, T.mul(q, 0.55)), 1.0, 1.0, 0.5), 0.55))       # uneven thickness
     k = T.m('FLOOR', q)
     f = T.sub(q, k)
     r, g, _ = _hash2(T, k, 5.5, 1.1)

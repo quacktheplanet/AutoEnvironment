@@ -142,11 +142,11 @@ def make_shrub(name, coll, mats, w, h, lobes, seed):
     for i in range(lobes):
         r = rng.uniform(0.28, 0.5) * w
         c = Vector((rng.uniform(-0.5, 0.5) * w, rng.uniform(-0.5, 0.5) * w, rng.uniform(0.25, 0.75) * h))
-        res = bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
-        for v in res['verts']:
-            d = v.co.normalized()
-            n = noise.fractal(v.co * 3.0 + Vector((seed, i, 0)), 0.6, 2.2, 3)
-            v.co = c + d * r * (1.0 + 0.35 * n)
+        n0 = len(bm.verts)
+        _lobe(bm, Vector((0.0, 0.0, 0.0)), r, seed, i, rough=0.35, flat=0.8, leaf=max(0.05, 0.17 * r))
+        bm.verts.ensure_lookup_table()
+        for v in bm.verts[n0:]:
+            v.co = c + v.co
             v.co.z = max(v.co.z * (h / w) * 1.2, 0.02)
     return _finish(bm, name, coll, mats)
 
@@ -316,14 +316,31 @@ def build_all(mats):
 # ==========================================================================================
 # Geology presets: extra proxy families + per-preset collections
 # ==========================================================================================
-def _lobe(bm, center, r, seed, i, rough=0.45, flat=0.75):
-    res = bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
+def _lobe(bm, center, r, seed, i, rough=0.45, flat=0.75, leaf=None):
+    """One clump of foliage: a dark core and a loose shell of leaf sprays standing off it at many angles."""
+    rng = random.Random(seed * 131 + i)
+    def shell(d):
+        return 1.0 + rough * noise.fractal(d * 2.6 + Vector((seed, i, 0)), 0.6, 2.2, 3)
+    res = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
     for v in res['verts']:
         d = v.co.normalized()
-        n = noise.fractal(v.co * 2.6 / max(r, 0.1) + Vector((seed, i, 0)), 0.6, 2.2, 4)
-        p = d * r * (1.0 + rough * n)
+        p = d * r * 0.74 * shell(d)
         p.z *= flat if p.z < 0 else 1.0
         v.co = center + p
+    leaf = leaf or max(0.07, 0.2 * r ** 0.6)
+    n = int(min(420, 2.3 * 12.57 * r * r / (leaf * leaf)))
+    for _ in range(n):
+        d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0.15, 1))).normalized()
+        p = d * r * shell(d) * rng.uniform(0.72, 1.08)
+        p.z *= flat if p.z < 0 else 1.0
+        up = (d + Vector((rng.gauss(0, 0.55), rng.gauss(0, 0.55), rng.gauss(0.35, 0.5)))).normalized()
+        t = up.cross(Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))).normalized()
+        b = up.cross(t)
+        L, W = leaf * rng.uniform(0.7, 1.35), leaf * rng.uniform(0.3, 0.55)
+        o = center + p
+        vs = [bm.verts.new(o - t * L * 0.5), bm.verts.new(o + b * W * 0.5 - up * W * 0.15),
+              bm.verts.new(o + t * L * 0.5 - up * L * 0.18), bm.verts.new(o - b * W * 0.5 - up * W * 0.15)]
+        bm.faces.new(vs)
     return res['verts']
 
 
@@ -553,6 +570,9 @@ def _family(fam, coll, M, key):
                            aniso=(1.0, 0.7, 0.32), sink=0.6, jitter=0.03)
 
 
+ROCK_FAMILIES = {"hull", "hull_small", "column", "column_small", "round", "flint", "stalactite", "slab", "none"}  # own rock colours
+
+
 def build_presets(M):
     """Collections AE_Assets/<preset>/<slot>; returns {slot: [collection per preset]}."""
     from ae_geology import PRESETS, SLOTS
@@ -561,6 +581,7 @@ def build_presets(M):
     if root.name not in scene_root.children:
         scene_root.children.link(root)
     out = {s: [] for s in SLOTS}
+    done = {}
     for pr in PRESETS:
         key, a = pr["key"], pr["assets"]
         pc = bpy.data.collections.get("AE_" + key) or bpy.data.collections.new("AE_" + key)
@@ -573,7 +594,13 @@ def build_presets(M):
                 "Pebbles": a["pebbles"], "Stalactites": a["stalactites"], "Cliff Rocks": a["cliffrocks"]}
         for slot, fam in fams.items():
             c = _collection(f"AE_{key}_{slot.replace(' ', '')}", pc)
-            _family(fam, c, M, key)
+            if fam in done:                       # plants look the same everywhere: share the meshes
+                for src in done[fam]:
+                    c.objects.link(bpy.data.objects.new(f"{c.name}_{src.name.rsplit('_', 1)[-1]}", src.data))
+            else:
+                _family(fam, c, M, key)
+                if fam not in ROCK_FAMILIES:
+                    done[fam] = list(c.objects)
             out[slot].append(c)
     lc = bpy.context.view_layer.layer_collection.children.get(ROOT)
     if lc:

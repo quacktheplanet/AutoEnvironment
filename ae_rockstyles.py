@@ -111,8 +111,8 @@ def chalk(T, P, feat, jdir, voxel):
     fz = T.m('FRACT', T.m('DIVIDE', wz, band))
     flint = T.inv(T.ss(_band_dist(T, fz, band), 0.0, T.mx(voxel, 0.12)))
     blk = T.noise(P, 0.08, 2.0, 0.5)
-    rock = T.add(T.mul(runnel, 0.35), T.mul(flint, 0.12))
-    rock = T.add(rock, T.mul(T.snoise(P, 0.3, 4.0, 0.55), 0.12))
+    rock = T.add(T.mul(runnel, 0.35), T.mul(flint, 0.02))
+    rock = T.add(rock, T.mul(T.snoise(P, 0.3, 4.0, 0.55), 0.25))
     big = T.sub(T.mul(bays, 0.8), T.mul(fissure, 0.25))
     return dict(rock=rock, big=big, joint=T.mul(fissure, 0.6), block=blk, carve=T.ss(runnel, -0.2, 0.6),
                 extra=flint)
@@ -251,4 +251,31 @@ def lava(T, P, feat, jdir, voxel):
     return dict(rock=rock, big=big, joint=T.mul(crack, 0.8), block=l_r, carve=T.mul(T.inv(l_r), 0.3), extra=clink)
 
 
-STYLES = [granite, basalt, chalk, sandstone, karst, sheet, bedded, folded, lava]
+def blocky(T, P, feat, jdir, voxel):
+    """Sea-cliff granite: the sheeted pattern, broken into tall flat-faced blocks along one joint set. Each slab
+    breaks at its own heights, so the breaks never line up into a lattice."""
+    r = sheet(T, P, feat, jdir, voxel)
+    sp = T.mul(feat, 1.15)
+    n1 = r["n1"]
+    tx, ty, _ = T.sep(n1)
+    _, _, pz = T.sep(P)
+    wob = lambda s, a: T.mul(T.snoise(T.v('ADD', P, (s, s * 1.7, 0.0)), 0.05, 2.0, 0.5), a)
+    u = T.add(T.m('DIVIDE', T.v('DOT_PRODUCT', P, n1), sp), wob(3.0, 0.5))
+    ku = T.m('FLOOR', u)
+    v = T.add(T.m('DIVIDE', T.v('DOT_PRODUCT', P, T.xyz(T.mul(ty, -1.0), tx, 0.0)), T.mul(sp, 1.4)), T.mul(ku, 0.37))
+    v = T.add(v, wob(11.0, 0.5))
+    kv = T.m('FLOOR', v)
+    h_r, h_p, _, _ = _wn(T, T.xyz(ku, kv, 8.0))
+    w = T.add(T.m('DIVIDE', pz, T.mul(sp, 2.3)), T.mul(h_p, 5.0))
+    kw = T.m('FLOOR', w)
+    b_r, _, bg, bb = _wn(T, T.xyz(ku, kv, kw))
+    # flat but slightly tilted faces
+    tilt = T.add(T.mul(T.sub(T.sub(u, ku), 0.5), T.madd(bg, 2.0, -1.0)), T.mul(T.sub(T.sub(w, kw), 0.5), T.madd(bb, 2.0, -1.0)))
+    d = T.mn(T.mn(_band_dist(T, T.sub(u, ku), sp), _band_dist(T, T.sub(v, kv), T.mul(sp, 1.4))),
+             _band_dist(T, T.sub(w, kw), T.mul(sp, 2.3)))
+    jt = T.inv(T.ss(d, 0.0, T.mx(T.mul(voxel, 1.3), 0.3)))
+    big = T.sub(T.add(T.mul(T.sub(b_r, 0.65), 0.95), T.mul(tilt, 0.35)), T.mul(jt, 0.3))
+    return dict(r, rock=T.mul(r["rock"], 0.45), big=big, joint=T.mul(jt, 0.7), block=b_r, carve=T.mul(T.inv(b_r), 0.5))
+
+
+STYLES = [granite, basalt, chalk, sandstone, karst, sheet, bedded, folded, lava, blocky]

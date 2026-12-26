@@ -88,7 +88,7 @@ SPEC = [
      "Width of surf foam along the shore, doubled against cliffs (m)"),
 
     ("Sea & Shore", "Flows", 'NodeSocketFloat', 1.0, 0.0, 5.0,
-     "Waterfalls and streams (Glacial Fjord, Fluted Volcanic Cliffs, Coral Lagoon) or glowing lava (Lava Coast) that run down the "
+     "Waterfalls and streams (Glacial Fjord, Fluted Volcanic Cliffs) or glowing lava (Lava Coast) that run down the "
      "finished terrain: multiplier on the number of springs, 0 = none"),
 
     ("Slopes", "Scree Angle", 'NodeSocketFloat', 33.0, 0.0, 90.0,
@@ -863,7 +863,7 @@ def build(pdata):
     crev = T.inv(T.ss(T.mn(cf, T.sub(1.0, cf)), 0.05, 0.22))
     crev = T.mul(crev, T.mx(T.ss(T.noise(P, 0.05, 2.0, 0.5), 0.46, 0.58), T.ss(A("ae_slope"), 26.0, 40.0)))
     crev = T.mul(crev, T.ss(A("ae_glacier"), 0.6, 0.95))
-    ground = T.sub(T.mul(ground, T.inv(T.mul(A("ae_glacier"), 0.7))), T.mul(crev, 2.4))
+    ground = T.sub(T.mul(ground, T.inv(T.mul(A("ae_glacier"), 0.7))), T.mul(crev, 3.2))
     d_rock = T.mul(d_rock, T.inv(A("ae_glacier")))
     disp = T.add(d_rock, ground)
     jfloor = T.mx(0.15, floor_w)

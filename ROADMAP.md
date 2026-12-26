@@ -1,6 +1,6 @@
 # Roadmap
 
-A snapshot of the project tracker as of 2026-12-25 (version 1.2.0).
+A snapshot of the project tracker as of 2026-12-25 (version 1.3.0).
 
 ## Phases
 | # | Phase | Item | Status |
@@ -39,7 +39,8 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 All presets: keep more of the summit's height through the landform reshape.
 
 ## Where we are (2026-12-25)
-- The geology library is complete: 24 of 24 are built.
+- The geology library is complete: 24 of 24 are built. 1.3.0 reworked the weakest: lava, waterfalls, glaciers,
+  chalk, limestone, flagstone, basalt, granite, sandstone and all broadleaf plants.
 - Next: an art review of the 19 geologies added since 1.1.0 (and of the re-patterned granite), then biome
   blending (phase 9).
 - Still open: a hands-on test of the add-on in Blender's window, and the fixes per preset listed above.
