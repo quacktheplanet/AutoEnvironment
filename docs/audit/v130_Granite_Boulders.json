@@ -1,0 +1,42 @@
+{
+ "preset": "Granite Boulders",
+ "verts": 251107,
+ "tris": 500268,
+ "eval_s": 107.1,
+ "area_m2": 70650.2,
+ "degenerate_tris": 0,
+ "sliver_tris": 59,
+ "stretched_tris": 0,
+ "median_edge_m": 0.6,
+ "max_edge_m": 1.08,
+ "non_manifold_edges": 0,
+ "boundary_edges": 1944,
+ "hole_verts": 0,
+ "folds_over_120deg": 0,
+ "creases_over_80deg": 4,
+ "shells": 2,
+ "loose_shells": 1,
+ "loose_shell_verts": 36,
+ "loose_examples": [
+  {
+   "verts": 36,
+   "center": [
+    -122.4,
+    122.7,
+    -9.6
+   ],
+   "size": [
+    3.3,
+    3.2,
+    0.8
+   ]
+  }
+ ],
+ "normals_off_over_75deg": 2,
+ "normals_flipped": 0,
+ "self_intersecting_pairs": 0,
+ "bvh_s": 1.0,
+ "hole_clusters": [],
+ "isect_clusters": [],
+ "fold_clusters": []
+}
