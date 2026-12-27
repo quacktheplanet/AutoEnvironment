@@ -1213,17 +1213,21 @@ def flow_materials():
     m, T = _new_mat("AE_Flow_fall")
     born = T.sub(clock(T), at(T, "ft"))                      # when this water left its spring: patterns belong to that moment
     fid, wh, veil = at(T, "fid"), at(T, "fwht"), at(T, "fveil")
+    # the wide veils would tear in straight cuts: fray them, and let them fade in and out softly
+    wp = T.v('SCALE', T.out(T.new("ShaderNodeNewGeometry"), "Position"), scale=_inv_scale(T))
+    fray = T.sub(T.noise(T.v('MULTIPLY', wp, (3.0, 3.0, 0.7)), 1.0, 1.0, 0.6), 0.5)
+    born = T.add(born, T.mul(fray, T.mixf(veil, 0.06, 0.75)))
     piece = T.noise(T.xyz(T.mul(fid, 3.7), T.mul(born, 5.5), 0.0), 1.0, 1.0, 0.6)         # torn ropes
     bead = T.noise(T.xyz(T.mul(fid, 9.1), T.mul(born, 17.0), 5.0), 1.0, 0.0, 0.5)         # beads inside them
     surge = T.noise(T.xyz(T.mul(at(T, "fgrp"), 5.3), T.mul(born, 2.2), T.mul(at(T, "fside"), 1.6)), 1.0, 1.0, 0.6)   # shared by neighbours: clumps
     body = T.add(T.add(T.mul(piece, 0.55), T.mul(bead, 0.2)), T.mul(T.ss(surge, 0.33, 0.67), 0.42))     # about .58 in the middle
     body = T.add(body, T.mul(T.sub(at(T, "fw"), 0.4), 0.16))                              # fine spray tears first
     lo = T.mixf(wh, 0.22, 0.56)                              # whole at the lip, torn further down
-    a = T.ss(body, lo, T.add(lo, T.mixf(wh, 0.2, 0.17)))
+    a = T.ss(body, lo, T.add(lo, T.mixf(veil, T.mixf(wh, 0.2, 0.17), 0.42)))
     g = T.new("ShaderNodeNewGeometry")
     edge = T.m('ABSOLUTE', T.v('DOT_PRODUCT', T.out(g, "Normal"), T.out(g, "Incoming")))
     a = T.mul(T.mul(a, T.ss(edge, 0.05, 0.8)), T.ss(at(T, "fs"), 1.0, 9.0))
-    a = T.mul(a, T.mixf(veil, 0.95, T.mixf(wh, 0.2, 0.2)))
+    a = T.mul(a, T.mixf(veil, 0.95, T.mixf(wh, 0.22, 0.28)))
     # white water is a cloud of drops: light passes through and comes back from all sides
     d = T.new("ShaderNodeBsdfDiffuse", {"Color": (0.93, 0.95, 0.96, 1.0)})
     t2 = T.new("ShaderNodeBsdfTranslucent", {"Color": (0.93, 0.95, 0.96, 1.0)})
