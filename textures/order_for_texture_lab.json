@@ -22,7 +22,7 @@
   {
    "name": "limestone",
    "ask": "A slider for beds from 5 to 30 cm (flagstone), today's smallest is 15 cm",
-   "status": "ready"
+   "status": "in use"
   }
  ],
  "materials": [
@@ -33,7 +33,7 @@
    "used_by": [
     "Lava Coast"
    ],
-   "stand_in_now": "rock_bare",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Smooth glassy skin folded into ropes 1 to 8 cm thick, sagging downhill in curved bundles",
     "Skin breaks into plates; cracks show rough, bubbly insides",
@@ -63,7 +63,7 @@
    },
    "look_up": "pahoehoe lava close up, Hawaii Volcanoes National Park (US government photos are public domain)",
    "wear_means": "broken places: high is torn and rough",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "sandstone_desert",
@@ -75,7 +75,7 @@
     "Sandstone Fins",
     "Hoodoos"
    ],
-   "stand_in_now": "rock_bare",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Fine sandy grain, thin tilted layers (cross-beds) 0.5 to 3 cm apart, in sets that cut each other off",
     "Face peels in curved scales a few cm thick",
@@ -106,7 +106,7 @@
    },
    "look_up": "Navajo Sandstone cross-bedding; desert varnish Zion and Canyonlands",
    "wear_means": "varnish: high is dark coating",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "snow_old",
@@ -119,7 +119,7 @@
     "Dolomite Spires",
     "Granite Domes"
    ],
-   "stand_in_now": "none, our own flat colour",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Wind ridges and shallow dishes 10 to 40 cm wide, crisp on one side",
     "Single glittering grains, icy crust patches",
@@ -149,7 +149,7 @@
    },
    "look_up": "sastrugi; sun cups snow close up",
    "wear_means": "dust and grit",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "glacier_ice",
@@ -158,7 +158,7 @@
    "used_by": [
     "Arctic Layered Mountains"
    ],
-   "stand_in_now": "none, our own colour",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Blue, clear and bubbly ice in bands",
     "Crumbly white weathered crust on top",
@@ -189,7 +189,7 @@
    },
    "look_up": "glacier surface cryoconite holes; blue ice bands Svalbard",
    "wear_means": "dirt lying on top",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "basalt_columns",
@@ -198,7 +198,7 @@
    "used_by": [
     "Columnar Basalt"
    ],
-   "stand_in_now": "rock_bare",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Side of a column: chisel-like bands across it every 5 to 15 cm, faint lengthwise feathering",
     "Fine dark grain with tiny bubbles",
@@ -229,7 +229,7 @@
    },
    "look_up": "Giant's Causeway and Reynisfjara column faces close up",
    "wear_means": "weathered rim: high is rust and lichen",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "clay_badlands",
@@ -238,7 +238,7 @@
    "used_by": [
     "Badlands"
    ],
-   "stand_in_now": "soil",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Dry crust like popcorn: crumbly lumps 1 to 4 cm",
     "Net of thin drying cracks between them",
@@ -268,7 +268,7 @@
    },
    "look_up": "popcorn weathering bentonite clay badlands",
    "wear_means": "rill floors: high is smooth washed clay",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "slate_edges",
@@ -277,7 +277,7 @@
    "used_by": [
     "Folded Slate Coast"
    ],
-   "stand_in_now": "rock_bare",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Thousands of thin sheets seen edge on, 2 to 20 mm, snapped at different heights",
     "White quartz veins that zigzag across",
@@ -313,7 +313,7 @@
    },
    "look_up": "slate cliffs Tintagel; folded slate Hartland Quay close up",
    "wear_means": "rust film",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "chalk_flint",
@@ -322,7 +322,7 @@
    "used_by": [
     "Chalk Cliffs"
    ],
-   "stand_in_now": "rock_cave",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Soft white rock, blocky fractures 5 to 30 cm, powdery fresh scars",
     "Black flint lumps with white rinds, in loose rows, each lump a different shape",
@@ -352,7 +352,7 @@
    },
    "look_up": "chalk cliff with flint nodules Seven Sisters, Etretat",
    "wear_means": "flint: high is a flint lump",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "karst_limestone",
@@ -361,7 +361,7 @@
    "used_by": [
     "Tower Karst"
    ],
-   "stand_in_now": "rock_cave",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Grey rock cut by sharp solution grooves with knife edges between them",
     "Black algae streaks, orange and cream mineral drips",
@@ -392,7 +392,7 @@
    },
    "look_up": "karren rillenkarren limestone; Halong Bay cliff close up",
    "wear_means": "mineral drips",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "tuff",
@@ -401,7 +401,7 @@
    "used_by": [
     "Tuff Chimneys"
    ],
-   "stand_in_now": "rock_cave",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Soft, smooth, sandy ash with darker pebbles of lava set in it",
     "Rain-smoothed shallow runnels",
@@ -431,7 +431,7 @@
    },
    "look_up": "ignimbrite tuff surface Cappadocia close up",
    "wear_means": "embedded pebbles",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "lichen_orange",
@@ -443,7 +443,7 @@
     "Flagstone Cliffs",
     "Arctic Layered Mountains"
    ],
-   "stand_in_now": "none, our own flat patches",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Bright orange crusts (Caloplaca, Xanthoria): round, lobed at the rim, paler or bare in the middle",
     "Discs join into patches with thin rock lines between",
@@ -473,7 +473,7 @@
    },
    "look_up": "Bay of Fires orange lichen; Xanthoria on sea cliff",
    "wear_means": "how much grows there, as in rock_lichen",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "rock_tidal",
@@ -493,7 +493,7 @@
     "Lava Coast",
     "Glacial Fjord"
    ],
-   "stand_in_now": "none, our own dark band",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "From the bottom up: brown weed and mussels, white barnacles, then a black tar-like lichen band",
     "Barnacles are 3 to 10 mm cones, packed or scattered",
@@ -529,7 +529,7 @@
    },
    "look_up": "rocky shore zonation barnacles Verrucaria close up",
    "wear_means": "life: high is barnacle, shell or weed",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "turf_short",
@@ -543,7 +543,7 @@
     "Glacial Fjord",
     "Dolomite Spires"
    ],
-   "stand_in_now": "none, our own flat colour",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Grazed grass 2 to 4 cm, blades lying every way",
     "Clover, tiny flowers, old brown stems, bare crumbs of soil",
@@ -574,7 +574,7 @@
    },
    "look_up": "grazed clifftop turf close up; chalk downland turf",
    "wear_means": "bare soil showing",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "tundra_mat",
@@ -584,7 +584,7 @@
     "Arctic Layered Mountains",
     "Granite Spires"
    ],
-   "stand_in_now": "none, our own flat colour",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Cushions of moss, grey reindeer lichen, dwarf willow leaves",
     "Gravel showing between, frost-sorted",
@@ -615,7 +615,7 @@
    },
    "look_up": "Svalbard tundra vegetation close up",
    "wear_means": "gravel showing",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "sand_black",
@@ -625,7 +625,7 @@
     "Columnar Basalt",
     "Lava Coast"
    ],
-   "stand_in_now": "sand",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Glittering black grains with green (olivine) and glassy ones",
     "Smooth wet sheen with pale salt lines",
@@ -655,7 +655,7 @@
    },
    "look_up": "Reynisfjara, Punaluu black sand macro",
    "wear_means": "pebbles",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "coral_rubble",
@@ -665,7 +665,7 @@
     "Coral Lagoon",
     "Granite Boulders"
    ],
-   "stand_in_now": "sand",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Broken finger coral, shell pieces, white sand between",
     "Old pieces grey and pitted, fresh ones cream and pink"
@@ -694,7 +694,7 @@
    },
    "look_up": "coral rubble beach close up",
    "wear_means": "coral pieces",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "reef_floor",
@@ -704,7 +704,7 @@
     "Coral Lagoon",
     "Tower Karst"
    ],
-   "stand_in_now": "none, our own seabed colour",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Coral heads, plates and branching thickets with sand pockets",
     "Brown, tan, olive with a few violet and yellow ones",
@@ -734,7 +734,7 @@
    },
    "look_up": "shallow coral reef from above, NOAA photo library (public domain)",
    "wear_means": "height above the sand",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "desert_pavement",
@@ -746,7 +746,7 @@
     "Layered Canyon",
     "Badlands"
    ],
-   "stand_in_now": "sand_ripple",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Close-fitted small stones with dark varnish on red sand",
     "Fine crust between them, cracked",
@@ -776,7 +776,7 @@
    },
    "look_up": "desert pavement; cryptobiotic soil Moab",
    "wear_means": "stone cover",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "soil_red_tropic",
@@ -787,7 +787,7 @@
     "Coral Lagoon",
     "Tower Karst"
    ],
-   "stand_in_now": "litter",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Red-brown crumbly laterite with rain-washed smooth patches",
     "Fine roots, dead broad leaves, fern bits"
@@ -811,7 +811,7 @@
    },
    "look_up": "Kauai red dirt Waimea close up",
    "wear_means": "leaves on top",
-   "status": "ready"
+   "status": "in use"
   },
   {
    "name": "granite_pink",
@@ -821,7 +821,7 @@
     "Granite Boulders",
     "Orange-Lichen Granite"
    ],
-   "stand_in_now": "rock_bare",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.5.0)",
    "real_thing": [
     "Coarse crystals 5 to 25 mm: pink feldspar, grey glassy quartz, black mica",
     "Surface worn round, crystals stand out a little",
@@ -851,7 +851,255 @@
    },
    "look_up": "La Digue granite boulder macro; coarse pink granite",
    "wear_means": "stains",
-   "status": "ready"
+   "status": "in use"
+  },
+  {
+   "name": "basalt_weathered",
+   "tile_metres": 4.0,
+   "up": "up the cliff",
+   "used_by": [
+    "Fluted Volcanic Cliffs",
+    "Coral Lagoon"
+   ],
+   "stand_in_now": "sea_cliff",
+   "real_thing": [
+    "Old lava turned red-brown, soft and crumbly, with harder grey cores left in it",
+    "Thin flow layers 0.5 to 2 m with rubbly, bubbly tops",
+    "Rain runnels straight down, algae film in them"
+   ],
+   "sliders": [
+    "layers",
+    "rubble",
+    "runnels",
+    "algae"
+   ],
+   "colours_linear": {
+    "brown": [
+     0.17,
+     0.085,
+     0.05
+    ],
+    "grey": [
+     0.09,
+     0.085,
+     0.08
+    ],
+    "red": [
+     0.26,
+     0.1,
+     0.055
+    ]
+   },
+   "look_up": "Na Pali cliff close up; weathered basalt flow layers Kauai",
+   "wear_means": "how rotten: high is soft red rock",
+   "status": "wanted",
+   "order": 2
+  },
+  {
+   "name": "hoodoo_mudstone",
+   "tile_metres": 3.0,
+   "up": "up the pillar",
+   "used_by": [
+    "Hoodoos"
+   ],
+   "stand_in_now": "cave_rock",
+   "real_thing": [
+    "Knobbly limestone and mudstone in level layers 5 to 60 cm, soft ones cut back, hard ones bulging",
+    "Smooth mud skin that ran down and dried over it",
+    "Small gravel weathering out of some layers"
+   ],
+   "sliders": [
+    "layers",
+    "knobs",
+    "mudskin",
+    "gravel"
+   ],
+   "colours_linear": {
+    "orange": [
+     0.55,
+     0.23,
+     0.1
+    ],
+    "pink": [
+     0.6,
+     0.34,
+     0.23
+    ],
+    "white": [
+     0.7,
+     0.6,
+     0.48
+    ]
+   },
+   "look_up": "Bryce Canyon hoodoo close up, Claron Formation",
+   "wear_means": "mud skin: high is smooth run mud",
+   "status": "wanted",
+   "order": 2
+  },
+  {
+   "name": "gneiss_banded",
+   "tile_metres": 4.0,
+   "up": "up the cliff",
+   "used_by": [
+    "Glacial Fjord"
+   ],
+   "stand_in_now": "sea_cliff",
+   "real_thing": [
+    "Grey rock with wavy light and dark bands 1 to 20 cm, folded in places",
+    "Polished and scratched by ice, with curved scars where flakes broke out",
+    "Black and brown water streaks down the wall"
+   ],
+   "sliders": [
+    "bands",
+    "folds",
+    "polish",
+    "streaks"
+   ],
+   "colours_linear": {
+    "light": [
+     0.33,
+     0.31,
+     0.29
+    ],
+    "dark": [
+     0.09,
+     0.09,
+     0.09
+    ],
+    "pink": [
+     0.36,
+     0.26,
+     0.22
+    ]
+   },
+   "look_up": "gneiss Geirangerfjord cliff; glacial striations gneiss Norway",
+   "wear_means": "water streaks: high is dark film",
+   "status": "wanted",
+   "order": 2
+  },
+  {
+   "name": "dolomite_rock",
+   "tile_metres": 4.0,
+   "up": "up the wall",
+   "used_by": [
+    "Dolomite Spires"
+   ],
+   "stand_in_now": "limestone",
+   "real_thing": [
+    "Pale grey rock broken into small sharp cubes, edges crisp, not rounded",
+    "Fresh scars yellow to orange, old faces grey",
+    "Black lines of water down the wall"
+   ],
+   "sliders": [
+    "cubes",
+    "scars",
+    "streaks"
+   ],
+   "colours_linear": {
+    "grey": [
+     0.42,
+     0.41,
+     0.39
+    ],
+    "yellow": [
+     0.56,
+     0.4,
+     0.22
+    ],
+    "black": [
+     0.05,
+     0.05,
+     0.05
+    ]
+   },
+   "look_up": "Tre Cime di Lavaredo rock face close up",
+   "wear_means": "fresh scars: high is yellow new rock",
+   "status": "wanted",
+   "order": 2
+  },
+  {
+   "name": "limestone_soft",
+   "tile_metres": 3.0,
+   "up": "up the cliff",
+   "used_by": [
+    "Limestone Stacks"
+   ],
+   "stand_in_now": "limestone",
+   "real_thing": [
+    "Golden, sandy, crumbly limestone, layers 10 to 50 cm with soft edges",
+    "Honeycomb holes 1 to 8 cm where salt and wind work",
+    "Shell bits, vertical rain stains"
+   ],
+   "sliders": [
+    "layers",
+    "honeycomb",
+    "shells",
+    "stains"
+   ],
+   "colours_linear": {
+    "gold": [
+     0.6,
+     0.41,
+     0.2
+    ],
+    "pale": [
+     0.7,
+     0.56,
+     0.36
+    ],
+    "brown": [
+     0.3,
+     0.18,
+     0.09
+    ]
+   },
+   "look_up": "Twelve Apostles Port Campbell Limestone close up; honeycomb weathering",
+   "wear_means": "honeycomb: high is inside a hole",
+   "status": "wanted",
+   "order": 2
+  },
+  {
+   "name": "shale_ledges",
+   "tile_metres": 3.0,
+   "up": "up the cliff",
+   "used_by": [
+    "Layered Canyon",
+    "Arctic Layered Mountains",
+    "Sandstone Mesas"
+   ],
+   "stand_in_now": "limestone",
+   "real_thing": [
+    "Thin crumbling plates 0.5 to 4 cm between harder ledges 10 to 40 cm",
+    "Small flat chips lying on every ledge",
+    "Ledges throw a line of shadow and drip dark stains on the shale below"
+   ],
+   "sliders": [
+    "ledges",
+    "crumble",
+    "chips",
+    "stains"
+   ],
+   "colours_linear": {
+    "red": [
+     0.34,
+     0.13,
+     0.07
+    ],
+    "grey": [
+     0.28,
+     0.26,
+     0.23
+    ],
+    "tan": [
+     0.48,
+     0.33,
+     0.2
+    ]
+   },
+   "look_up": "Grand Canyon shale and sandstone ledges close up; Svalbard layered cliffs",
+   "wear_means": "loose chips: high is chips lying there",
+   "status": "wanted",
+   "order": 2
   }
  ]
 }

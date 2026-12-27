@@ -615,7 +615,7 @@ def rock_group_chalk():
     # golden limestone stays golden): Mid x 0.7 and Light x 1.12 match the old fixed chalk values
     c = T.mixc(T.mul(grey, 0.35), c, T.v('SCALE', T.out(gi, "Mid"), scale=0.7))
     c = T.mixc(T.mul(T.ss(T.out(gi, "Carve"), 0.3, 0.8), 0.5), c, T.v('SCALE', T.out(gi, "Light"), scale=1.12))
-    c = T.mixc(T.mul(flint, 0.95), c, T.out(gi, "Accent"))
+    c = T.mixc(T.mul(flint, 0.45), c, T.out(gi, "Accent"))         # the close-up surface brings the real nodules
     rough = T.sub(0.88, T.mul(flint, 0.35))
     pits = T.inv(T.ss(T.voronoi(p, 5.0, feature='F1'), 0.0, 0.25))
     hgt = T.add(T.add(T.mul(flint, 0.6), T.mul(streak, 0.25)), T.mul(T.noise(p, 2.0, 3.0), 0.15))
@@ -818,21 +818,22 @@ def _lab_group(name):
     tile = _LAB[name]["tile"] * _LAB[name].get("size", 1.0)         # size: laid larger than life where it must read from afar
     pick = T.ss(T.noise(p, 0.9 / tile, 3.0, 0.6), 0.44, 0.56)
 
-    def image(kind, scale, off):
-        path = os.path.join(_HERE, "textures", f"{name}_{kind}.jpg")
-        im = bpy.data.images.load(path, check_existing=True)
-        im.name = f"AE_{name}_{kind}"
-        im.colorspace_settings.name = 'sRGB' if kind == "c" else 'Non-Color'
+    def image(fname, scale, off):
+        im = bpy.data.images.load(os.path.join(_HERE, "textures", fname), check_existing=True)
+        im.name = "AE_" + fname.rsplit(".", 1)[0]
+        im.colorspace_settings.name = 'Non-Color' if "_w." in fname else 'sRGB'
+        im.alpha_mode = 'CHANNEL_PACKED'                  # alpha is height, not see-through
         if not im.packed_file:
             im.pack()
         v = T.v('ADD', T.v('SCALE', p, scale=1.0 / (tile * scale)), (off, off * 1.7, off * 0.6))
         n = T.new("ShaderNodeTexImage", {"Vector": v}, projection='BOX', projection_blend=0.25)
         n.image = im
-        return n.outputs["Color"]
-    T.L.new(T.mixc(pick, image("c", 1.0, 0.0), image("c", 1.7, 0.37)), go.inputs["Color"])
-    h, w, _ = T.sep(T.mixc(pick, image("d", 1.0, 0.0), image("d", 1.7, 0.37)))
-    T.L.new(h, go.inputs["Height"])
-    T.L.new(w, go.inputs["Wear"])
+        return n.outputs["Color"], n.outputs["Alpha"]
+    (c1, h1), (c2, h2) = image(name + ".webp", 1.0, 0.0), image(name + ".webp", 1.7, 0.37)
+    T.L.new(T.mixc(pick, c1, c2), go.inputs["Color"])
+    T.L.new(T.mixf(pick, h1, h2), go.inputs["Height"])
+    if _LAB[name].get("wear_map"):
+        T.L.new(T.sep(T.mixc(pick, image(name + "_w.jpg", 1.0, 0.0)[0], image(name + "_w.jpg", 1.7, 0.37)[0]))[0], go.inputs["Wear"])
     _layout(g)
     return g
 
@@ -893,7 +894,7 @@ def _rock_preset_node(T, preset, vec, **ins):
     n.inputs["Calcite"].default_value = rc.get("calcite", 0.45)
     n.inputs["Streak"].default_value = rc.get("streak", 0.5)
     n.inputs["Bands"].default_value = rc.get("bands", 1.0)
-    n.inputs["Blocks"].default_value = rc.get("blocks", 1.0) * (0.25 if preset["surfaces"]["rock"][0] == "rock_beds" else 1.0)
+    n.inputs["Blocks"].default_value = rc.get("blocks", 1.0) * (0.25 if preset["surfaces"]["rock"][0] in ("rock_beds", "rock_flag") else 1.0)
     return T.out(n, "Color"), T.out(n, "Roughness"), T.out(n, "Height"), T.out(n, "Disp")
 
 
@@ -959,11 +960,16 @@ def terrain_material_preset(preset):
     # close-up surfaces: stone grain, then what grows on it, then loose stones, sand and floor
     near = _near(T)
     rk, rk_s = preset["surfaces"]["rock"]
-    rock_c, rock_fine = _lab_detail(T, p, rk, rock_c, T.mul(near, rk_s))
+    sf = preset["surfaces"]
+    rp = p
+    if sf.get("follow"):                     # lay the picture along the folded beds instead of level
+        px, py, _ = T.sep(p)
+        rp = T.xyz(px, py, A("ae_extra"))
+    rock_c, rock_fine = _lab_detail(T, rp, rk, rock_c, T.mul(near, rk_s))
     rock_fine = T.mixf(rk_s, 0.5, rock_fine)
     rock_c, rock_fine = _lab_growth(T, p, nz, rock_c, rock_fine, preset, near, shade)
-    sc_c, sc_h = _lab_detail(T, p, "scree", scr, near)
-    sh_c, sh_h = _lab_detail(T, p, "shingle", scr, near)
+    sc_c, sc_h = _lab_detail(T, p, sf.get("scree", "scree"), scr, near)
+    sh_c, sh_h = _lab_detail(T, p, sf.get("shingle", "shingle"), scr, near)
     scr = T.mixc(T.ss(shingle, 0.2, 0.6), sc_c, sh_c)
     scr_fine = T.mixf(T.ss(shingle, 0.2, 0.6), sc_h, sh_h)
     fl = preset["surfaces"]["floor"]
@@ -977,9 +983,23 @@ def terrain_material_preset(preset):
     lv = T.new("ShaderNodeTexVoronoi", {"Vector": T.v('ADD', p, T.v('SCALE', T.noise(p, 9.0, 2.0, 0.6, out="Color"), scale=0.09)),
                                         "Scale": 7.0, "Randomness": 1.0}, voronoi_dimensions='3D', feature='F1')
     disc = T.ss(T.sub(T.mul(T.sep(T.out(lv, "Color"))[0], 0.62), T.out(lv, "Distance")), -0.22, -0.12)
+    lich = _rgb(T, pal["lichen"])
+    if sf.get("orange"):
+        lo_c, _, lo_w = _lab(T, p, "lichen_orange")
+        disc, lich = T.ss(lo_w, 0.3, 0.5), T.mixc(0.3, lo_c, lich)
     disc = T.mixf(near, 0.8, disc)
     orange = T.mul(T.mul(lichen, T.ss(T.noise(p, 0.7, 4.0, 0.65), T.sub(lo_t, 0.03), lo_t + 0.10)), disc)
-    rock_c = T.mixc(T.mul(orange, pal.get("lichen_strength", 0.7)), rock_c, _rgb(T, pal["lichen"]))
+    rock_c = T.mixc(T.mul(orange, pal.get("lichen_strength", 0.7)), rock_c, lich)
+    if sf.get("tidal"):                      # barnacles, mussels and weed on rock the tide covers
+        lvl = T.add(hgt, T.mul(T.snoise(p, 0.35, 3.0, 0.6), 0.9))      # weed and mussels, then barnacles, then black lichen
+        td_c, td_h, _ = _lab(T, p, "tidal_low")
+        for nm, lo in (("tidal", 0.6), ("tidal_high", 1.7)):
+            c2_, h2_, _ = _lab(T, p, nm)
+            up_ = T.ss(lvl, lo, lo + 0.45)
+            td_c, td_h = T.mixc(up_, td_c, c2_), T.mixf(up_, td_h, h2_)
+        td = T.inv(T.ss(lvl, 2.8, 3.8))
+        td = T.mul(T.mul(td, T.ss(T.noise(p, 0.7, 3.0, 0.6), 0.3, 0.42)), T.mixf(near, 0.6, 0.95))
+        rock_c, rock_fine = T.mixc(td, rock_c, td_c), T.mixf(td, rock_fine, td_h)
     s_n = T.noise(p, 0.15, 3.0, 0.5)
     sand = T.mixc(T.ss(s_n, 0.3, 0.7), _rgb(T, pal["sand"][0]), _rgb(T, pal["sand"][1]))
     ripple = T.new("ShaderNodeTexWave", {"Vector": p, "Scale": 1.1, "Distortion": 4.0, "Detail": 2.0},
@@ -987,18 +1007,26 @@ def terrain_material_preset(preset):
     sand_h = T.add(T.mul(T.out(ripple, "Fac"), 0.25), T.mul(T.noise(p, 6.0, 2.0), 0.3))
     sea_c = T.mixc(T.ss(T.noise(p, 0.08, 3.0), 0.4, 0.7), T.mixc(0.6, sand, _rgb(T, pal["seabed"])),
                    _rgb(T, pal["seabed"]))
-    sand, sand_fine = _lab_detail(T, p, "sand_ripple" if preset["gn"]["sea_show"] < 0.5 else "sand", sand, near)
+    sand, sand_fine = _lab_detail(T, p, sf.get("sand", "sand_ripple" if preset["gn"]["sea_show"] < 0.5 else "sand"), sand, near)
+    if sf.get("reef"):                       # coral heads in patches on the sea floor
+        rf_c, _, _ = _lab(T, p, "reef")
+        sea_c = T.mixc(T.mul(T.ss(T.noise(p, 0.05, 4.0, 0.62), 0.5, 0.58), 0.8), sea_c, rf_c)
     snow_c = T.mixc(T.noise(p, 0.3, 2.0), _rgb(T, (0.8, 0.81, 0.82)), _rgb(T, (0.87, 0.875, 0.88)))
     snow_h = T.noise(p, 0.5, 3.0, 0.5)
     snow_fine = 0.5
     if preset["surfaces"].get("snow"):
         snow_c, snow_fine = _lab_detail(T, p, preset["surfaces"]["snow"], snow_c, T.mul(near, 0.8))
 
+    gr_fine = 0.5
+    if sf.get("grass"):
+        grass, gr_fine = _lab_detail(T, p, sf["grass"], grass, T.mul(near, 0.9))
+    if sf.get("alpine"):
+        al, _ = _lab_detail(T, p, sf["alpine"], al, near)
     c = T.mixc(T.mul(forest, 0.9), grass, ff)
     c = T.mixc(alpine, c, al)
     rough = T.mixf(alpine, 0.88, 0.85)
     h = grass_h
-    fine = T.mixf(T.mul(forest, 0.9), 0.5, ff_fine)
+    fine = T.mixf(T.mul(forest, 0.9), gr_fine, ff_fine)
     w_scree = hb(T.clamp01(T.add(T.add(scree, T.mul(talus, 0.9)), shingle)), pebble_h)
     c = T.mixc(w_scree, c, scr)
     rough = T.mixf(w_scree, rough, 0.8)
@@ -1025,7 +1053,9 @@ def terrain_material_preset(preset):
         gl_m, cr = A("ae_glacier"), A("ae_crev")
         ice = T.mx(T.mul(T.inv(T.ss(nz, 0.62, 0.88)), 0.9), T.mul(T.ss(T.noise(p, 0.09, 4.0, 0.62), 0.5, 0.64), 0.55))
         ice_c = T.mixc(T.noise(T.v('MULTIPLY', p, (1.0, 1.0, 3.0)), 0.5, 4.0, 0.6), _rgb(T, (0.2, 0.44, 0.56)), _rgb(T, (0.55, 0.74, 0.82)))
+        ice_c, ice_fine = _lab_detail(T, p, "ice", ice_c, near)
         gc_ = T.mixc(ice, _rgb(T, (0.8, 0.83, 0.86)), ice_c)
+        fine = T.mixf(T.mul(ice, gl_m), fine, ice_fine)
         gc_ = T.mixc(T.ss(cr, 0.15, 0.8), gc_, _rgb(T, (0.045, 0.2, 0.33)))
         mor = T.ss(T.add(A("ae_vline"), T.mul(T.snoise(p, 0.15, 3.0, 0.6), 0.025)), 0.80, 0.86)                    # rock carried down the middle
         mor = T.mx(mor, T.mul(T.ss(gl_m, 0.25, 0.5), T.inv(T.ss(gl_m, 0.75, 0.98))))                            # and along the edges
@@ -1113,14 +1143,15 @@ def rock_asset_material_preset(preset, wet=False):
                                    Block=rnd, **({"Extra": T.sep(p2)[2]} if preset["gn"]["style"] in (6, 7) else {}))
     near = _near(T)
     rk, rk_s = preset["surfaces"]["rock"]
-    c, fine = _lab_detail(T, p2, "rock_bare" if rk in ("rock_beds", "rock_sea") else rk, c, T.mul(near, rk_s))
+    c, fine = _lab_detail(T, p2, "rock_bare" if rk in ("rock_beds", "rock_sea", "rock_flag", "rock_basalt", "rock_slate", "clay") else rk, c, T.mul(near, rk_s))
     c, fine = _lab_growth(T, p2, nz, c, fine, preset, near)
     pal = preset["palette"]
     bl = pal.get("boulder_lichen", 0.0)
     if bl > 0:
         # lichen-crusted boulders (Bay of Fires): patches on every face that is not underneath
         lp = T.mul(T.ss(nz, -0.35, 0.2), T.ss(T.noise(p2, 0.9, 4.0, 0.62), 0.5, 0.58))
-        c = T.mixc(T.mul(lp, bl), c, _rgb(T, pal["lichen"]))
+        lo_c, _, lo_w = _lab(T, p2, "lichen_orange")
+        c = T.mixc(T.mul(T.mul(lp, T.ss(lo_w, 0.3, 0.5)), bl), c, T.mixc(0.3, lo_c, _rgb(T, pal["lichen"])))
     else:
         top = T.mul(T.ss(nz, 0.55, 0.9), T.ss(T.noise(p2, 1.5, 3.0), 0.5, 0.62))
         c = T.mixc(T.mul(top, 0.6), c, _rgb(T, pal["grass"][0]))

@@ -4,6 +4,24 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.5.0 - 2026-12-26: every surface made to order
+
+### Added
+- All 20 surfaces ordered from texture-lab are in, 36 in total. New: slate that follows its folds, karst with rain
+  grooves, chalk with flints, basalt columns, tuff with pebbles, badlands clay, thin-bedded flagstone, pink granite,
+  glacier ice, black sand, coral shingle, coral reef, desert pavement, red soil, short turf and tundra.
+- A tide line on sea rock: weed and mussels, then barnacles, then black lichen, by height above the sea.
+- Orange sea lichen is now real round crusts, on cliffs and on loose boulders.
+
+### Changed
+- Colour and height of a surface share one picture, which halves the texture reads.
+
+### Known issues
+- The download grew from 23 MB to 37 MB.
+- Six geologies borrow a rock that is not quite theirs until the second order is made (fluted cliffs, hoodoos, fjord,
+  dolomite, limestone stacks, canyon).
+- Plants are still our own stand-ins until plant-lab is ready.
+
 ## 1.4.0 - 2026-12-26: close-up surfaces from texture-lab
 
 ### Added

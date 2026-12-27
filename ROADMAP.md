@@ -1,6 +1,6 @@
 # Roadmap
 
-A snapshot of the project tracker as of 2026-12-26 (version 1.4.0).
+A snapshot of the project tracker as of 2026-12-26 (version 1.5.0).
 
 ## Phases
 | # | Phase | Item | Status |
@@ -17,7 +17,7 @@ A snapshot of the project tracker as of 2026-12-26 (version 1.4.0).
 | 10 | Biome blending | Blend modes: painted mask, gradient, noise mosaic, by height, by distance from sea, by influence object | Next |
 | 11 | Biome blending | Natural transitions: contacts follow strata, joints and valleys; plants interfinger; debris spills downhill | Next |
 | 12 | Biome blending | Blended rock and materials per point | Next |
-| 12b | Surfaces | Close-up textures from texture-lab, through `texture_bridge.py` | 16 in use in 1.4.0; 17 more on order |
+| 12b | Surfaces | Close-up textures from texture-lab, through `texture_bridge.py` | 36 in use in 1.5.0; six more rocks on order |
 | 12c | Plants | Real trees, shrubs and grass from plant-lab, replacing today's stand-ins | Waiting for plant-lab |
 | 13 | Large scale | Climate gradients over hundreds to thousands of km (temperature, rainfall, rain shadow) | Backlog |
 | 14 | Large scale | Geologic provinces map | Backlog |
@@ -41,8 +41,8 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 All presets: keep more of the summit's height through the landform reshape.
 
 ## Where we are (2026-12-26)
-- 1.4.0 gives every geology close-up surfaces from texture-lab. What is still missing is ordered there
-  (`orders/autoenvironment.json` in that repo). Plants wait for plant-lab.
+- 1.4.0 and 1.5.0 give every geology its own close-up surfaces from texture-lab. All 20 of the first order are in; six more rocks are on order.
+  New wishes go in `orders/autoenvironment.json` in that repo. Plants wait for plant-lab.
 - The geology library is complete: 24 of 24 are built. 1.3.0 reworked the weakest: lava, waterfalls, glaciers,
   chalk, limestone, flagstone, basalt, granite, sandstone and all broadleaf plants.
 - Next: an art review of the 19 geologies added since 1.1.0 (and of the re-patterned granite), then biome
