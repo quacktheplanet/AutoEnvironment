@@ -136,12 +136,13 @@ def mist(T, pval, trail, sea, seed):
     sel = T.m('LESS_THAN', rnd(0.0, 1.0, 1301), chance)
     pts = T.out(T.new("GeometryNodeSeparateGeometry", {"Geometry": trail, "Selection": sel}, domain='POINT'), "Selection")
     st = T.m('GREATER_THAN', pval("steam"), 0.001)
-    up = T.mul(st, T.mul(rnd(0.0, 1.0, 1302), 26.0))                      # steam rises and drifts
-    far = T.mixf(wet, 1.2, T.mul(T.m('POWER', rnd(0.0, 1.0, 1306), 1.5), 5.0))         # spray runs outward along the ground first
+    pts = T.out(T.new("GeometryNodeDuplicateElements", {"Geometry": pts, "Amount": T.add(1.0, T.mul(st, 29.0))}, domain='POINT'), "Geometry")
+    up = T.mul(st, T.mul(T.m('POWER', rnd(0.0, 1.0, 1302), 1.3), 24.0))                      # steam rises and drifts
+    far = T.mixf(wet, T.add(1.5, T.mul(up, 0.22)), T.mul(T.m('POWER', rnd(0.0, 1.0, 1306), 1.5), 5.0))         # spray runs outward along the ground first
     off = T.xyz(T.add(T.mul(rnd(-1.0, 1.0, 1303), far), T.mul(up, 0.55)), T.add(T.mul(rnd(-1.0, 1.0, 1304), far), T.mul(up, 0.25)),
                 T.add(up, T.mixf(wet, 0.6, T.mul(rnd(0.0, 1.0, 1307), 2.2))))
     pts = T.out(T.new("GeometryNodeSetPosition", {"Geometry": pts, "Offset": off}))
-    size = T.mul(T.mul(rnd(0.7, 1.9, 1305), T.mixf(wet, 1.0, 1.25)), T.add(1.0, T.mul(st, T.mul(T.sub(T.sep(P)[2], sea), 0.13))))
+    size = T.mul(T.mul(rnd(0.7, 1.9, 1305), T.mixf(wet, 1.0, 1.25)), T.add(1.0, T.mul(st, T.mul(T.mx(T.sub(T.sep(P)[2], sea), 0.0), 0.11))))
     vol = T.new("GeometryNodePointsToVolume", {"Points": pts, "Radius": size, "Density": 1.0, "Voxel Size": 0.8})
     rm = next((x for x in vol.inputs if x.name == "Resolution Mode"), None)
     if rm is not None:

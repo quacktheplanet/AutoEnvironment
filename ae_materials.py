@@ -1260,7 +1260,7 @@ def flow_materials():
     _hazed(T, b.outputs[0])
     out["lava"] = m
 
-    for k, col, dens in (("mist", (0.97, 0.98, 1.0, 1.0), 0.38), ("steam", (0.95, 0.93, 0.92, 1.0), 0.3)):
+    for k, col, dens in (("mist", (0.97, 0.98, 1.0, 1.0), 0.38), ("steam", (0.95, 0.93, 0.92, 1.0), 0.10)):
         m, T = _new_mat("AE_Flow_" + k)
         inv = _inv_scale(T)
         drift = T.xyz(T.mul(clock(T), -0.5), 0.0, T.mul(clock(T), -0.7))
