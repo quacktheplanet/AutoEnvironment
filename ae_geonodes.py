@@ -145,6 +145,10 @@ SPEC = [
     ("Scatter", "Stalactite Density", 'NodeSocketFloat', 1.0, 0.0, 10.0, ""),
     ("Scatter", "Cliff Rock Density", 'NodeSocketFloat', 1.0, 0.0, 10.0, ""),
     ("Scatter", "Cliff Rock Size", 'NodeSocketFloat', 1.0, 0.1, 10.0, "Scale multiplier for cliff rock meshes"),
+    ("Scatter", "Real Plants", 'NodeSocketBool', True, None, None,
+     "Render with the detailed plants from plant-lab. Off: simple stand-ins, quicker"),
+    ("Scatter", "Real Plants in Viewport", 'NodeSocketBool', False, None, None,
+     "Show the detailed plants while editing too. Slow on a laptop: leave it off and trust the render"),
 
     ("Assets", "Trees Lowland", 'NodeSocketCollection', None, None, None, "Leave empty to use the preset; fill to override"),
     ("Assets", "Trees Highland", 'NodeSocketCollection', None, None, None, "Stunted trees near the tree line"),
@@ -190,7 +194,7 @@ def _prod(T, conds):
 def build(pdata):
     """Create (or rebuild) the AutoEnvironment group.
     pdata: {"terrain": [mat per preset], "water": [...], "foam": mat, "debug": mat,
-            "colls": {slot: [collection per preset]}}"""
+            "colls": {slot: [collection per preset]}, "plants": the same for the detailed plants (may be missing)}"""
     old = bpy.data.node_groups.get(GROUP_NAME)
     if old:
         bpy.data.node_groups.remove(old)
@@ -287,7 +291,7 @@ def build(pdata):
     bmin, bmax = T.out(bb, "Min"), T.out(bb, "Max")
     minx, miny, minz = T.sep(bmin)
     maxx, maxy, maxz = T.sep(bmax)
-    floor_z = T.sub(minz, 12.0)
+    floor_z = T.sub(T.mn(minz, sea), 12.0)
 
     face_count = T.out(T.new("GeometryNodeInputMeshEdgeNeighbors"), "Face Count")
     boundary = T.out(T.new("FunctionNodeCompare", {"A": face_count, "B": 1},
@@ -539,8 +543,13 @@ def build(pdata):
             T.out(T.new("FunctionNodeCompare", {"A": px, "B": T.sub(maxx, inset_v)}, data_type='FLOAT', operation='GREATER_THAN')),
             T.out(T.new("FunctionNodeCompare", {"A": py, "B": T.add(miny, inset_v)}, data_type='FLOAT', operation='LESS_THAN')),
             T.out(T.new("FunctionNodeCompare", {"A": py, "B": T.sub(maxy, inset_v)}, data_type='FLOAT', operation='GREATER_THAN')),
-            T.out(T.new("FunctionNodeCompare", {"A": pz, "B": T.sub(minz, 4.0)}, data_type='FLOAT', operation='LESS_THAN')),
+            T.out(T.new("FunctionNodeCompare", {"A": pz, "B": T.sub(T.mn(minz, sea), 4.0)}, data_type='FLOAT', operation='LESS_THAN')),
         ]
+        # Where the sheet's edge stands above the sea its closing wall stays, down to 3 m under water: the land ends
+        # in a cliff. Without it the rim would hang in the air with a ragged edge.
+        deep = switch(has_open, 1.0, T.m('LESS_THAN', pz, T.sub(sea, 3.0)))
+        deep = T.out(T.new("FunctionNodeCompare", {"A": deep, "B": 0.5}, data_type='FLOAT', operation='GREATER_THAN'))
+        conds[:4] = [T.out(T.new("FunctionNodeBooleanMath", {0: c, 1: deep}, operation='AND')) for c in conds[:4]]
         acc = conds[0]
         for c in conds[1:]:
             acc = T.out(T.new("FunctionNodeBooleanMath", {0: acc, 1: c}, operation='OR'))
@@ -916,6 +925,7 @@ def build(pdata):
     vp_scale = switch(is_vp, 1.0, I("Viewport Scatter"))
     seed = I("Seed")
     layers = []
+    real = switch(is_vp, I("Real Plants"), I("Real Plants in Viewport"), 'BOOLEAN') if pdata.get("plants") else None
 
     def scatter(field, coll, density, method, dist_min, scale_lo, scale_hi, align, sink, salt,
                 scale_pow=1.0, tilt=0.0, upright_axis=None, sel_thr=0.02, scale_mul=None, x_axis=None,
@@ -964,6 +974,10 @@ def build(pdata):
                      "Separate Children": True, "Reset Children": True}, transform_space='ORIGINAL'))
         ci_o = T.out(T.new("GeometryNodeCollectionInfo", {"Collection": I(coll), "Separate Children": True,
                                                           "Reset Children": True}, transform_space='ORIGINAL'))
+        if real is not None and coll in pdata["plants"]:
+            ci_r = T.out(T.new("GeometryNodeCollectionInfo", {"Collection": pick(pdata["plants"][coll], 'COLLECTION'),
+                         "Separate Children": True, "Reset Children": True}, transform_space='ORIGINAL'))
+            ci_p = switch(real, ci_p, ci_r, 'GEOMETRY')
         cnt = T.out(T.new("GeometryNodeAttributeDomainSize", {"Geometry": ci_o}, component='INSTANCES'),
                     "Instance Count")
         use_o = T.out(T.new("FunctionNodeCompare", {"A": cnt, "B": 0}, data_type='INT', operation='GREATER_THAN'))
@@ -971,6 +985,11 @@ def build(pdata):
         inst = T.new("GeometryNodeInstanceOnPoints", {"Points": pts, "Instance": ci, "Pick Instance": True,
                                                        "Instance Index": idx, "Rotation": rot, "Scale": sc})
         out = T.out(inst)
+        if real is not None and coll in pdata["plants"]:       # no two plants quite the same colour (their shaders read "tone")
+            tn = T.out(T.new("FunctionNodeRandomValue", {"Min": 0.72, "Max": 1.12, "Seed": salt + 16}, data_type='FLOAT'))
+            ty_ = T.out(T.new("FunctionNodeRandomValue", {"Min": 0.92, "Max": 1.12, "Seed": salt + 17}, data_type='FLOAT'))
+            out = T.out(T.new("GeometryNodeStoreNamedAttribute", {"Geometry": out, "Name": "tone",
+                              "Value": T.xyz(T.mul(tn, ty_), tn, T.mul(tn, 0.92))}, data_type='FLOAT_VECTOR', domain='INSTANCE'))
         if sink:
             out = T.out(T.new("GeometryNodeTranslateInstances", {"Instances": out, "Translation": (0.0, 0.0, -sink),
                                                                  "Local Space": True}))
@@ -987,7 +1006,8 @@ def build(pdata):
                     T.add(T.mul(Af("ae_ledge"), 0.5), T.mul(Af("ae_forest"), 0.12)))
     shrub_f = T.add(shrub_f, T.add(T.mul(Af("ae_cliff_edge"), 0.6), T.mul(Af("ae_drain"), 0.6)))
     scatter(T.clamp01(shrub_f), "Shrubs", T.mul(I("Shrub Density"), 0.12), 'POISSON', 1.4,
-            0.5, 1.25, 0.35, 0.15, 303, pkey="shrubs", lean=0.2, scale_mul=pval("shrub_scale"))
+            0.5, 1.25, 0.35, 0.15, 303, pkey="shrubs", lean=0.2,
+            scale_mul=pval("shrub_scale") if real is None else switch(real, pval("shrub_scale"), 1.0, 'FLOAT'))
     grass_f = T.add(T.mul(Af("ae_grass"), T.inv(T.mul(Af("ae_alpine"), 0.45))), T.mul(Af("ae_ledge"), 0.7))
     grass_f = T.mul(grass_f, T.inv(T.ss(Af("ae_slope"), 50.0, 60.0)))   # tufts on walls read as specks of dirt
     scatter(T.clamp01(grass_f), "Grass", T.mul(I("Grass Density"), 8.0), 'RANDOM', 0.0,

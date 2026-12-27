@@ -67,7 +67,7 @@ def render_settings(samples=96, res=(1920, 1080), pct=100):
     cy.diffuse_bounces = 3
     cy.glossy_bounces = 3
     cy.transmission_bounces = 8
-    cy.transparent_max_bounces = 16
+    cy.transparent_max_bounces = 64
     cy.volume_bounces = 1
     cy.caustics_reflective = False
     cy.caustics_refractive = False

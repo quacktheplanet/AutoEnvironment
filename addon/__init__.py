@@ -141,6 +141,9 @@ def make_landscape(ob, size, underwater):
     if top > 90.0:                                    # tall shapes: move the tree and snow lines up with them
         set_input(mod, "Tree Line", 0.6 * top)
         set_input(mod, "Snow Line", 0.85 * top)
+    cy = getattr(bpy.context.scene, "cycles", None)
+    if cy and cy.transparent_max_bounces < 64:         # leaves are cut-out pictures: too few steps leave black specks
+        cy.transparent_max_bounces = 64
     sync_scale(ob)
     return mod
 
@@ -166,7 +169,7 @@ def setup_lighting(scene):
     scene.view_settings.exposure = -0.25
     scene.cycles.use_denoising = True
     scene.cycles.volume_bounces = 1
-    scene.cycles.transparent_max_bounces = 16
+    scene.cycles.transparent_max_bounces = 64
 
 
 # ------------------------------------------------------------------ operators
@@ -391,7 +394,8 @@ class AUTOENV_PT_sea(_Sub, bpy.types.Panel):
 class AUTOENV_PT_plants(_Sub, bpy.types.Panel):
     bl_label = "Plants and Rocks"
     inputs = (("Show Scatter", "Show Plants and Rocks"), ("Tree Density", "Trees"), ("Shrub Density", "Shrubs"),
-              ("Grass Density", "Grass"), ("Rock Density", "Rocks"), ("Seed", None))
+              ("Grass Density", "Grass"), ("Rock Density", "Rocks"), ("Seed", None),
+              ("Real Plants", "Detailed Plants in Renders"), ("Real Plants in Viewport", "Detailed Plants in Viewport (slow)"))
 
 
 class AUTOENV_PT_quality(_Sub, bpy.types.Panel):

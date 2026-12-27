@@ -54,7 +54,7 @@ def build(fresh=True):
     M = ae_materials.build_presets()
     colls = ae_assets.build_presets(M)
     ng = ae_geonodes.build({"terrain": M["terrain"], "water": M["water"], "ground": M["ground"], "foam": M["foam"],
-                            "debug": M["debug"], "colls": colls})
+                            "debug": M["debug"], "colls": colls, "plants": ae_assets.plant_collections()})
 
     # demo terrain: a grid edited with proportional grab + extrude
     me = bpy.data.meshes.new("AE_Terrain")

@@ -38,11 +38,13 @@ if kw.get("rebuild") == "rocks":          # rebuild=rocks: also remake the loose
                 if old:
                     old.name = n + "_old"
                     old.user_remap(AM.rock_asset_material_preset(p, wet))
+import ae_assets
+plants = {s: [D.collections["AEP_" + n] for n in names] for s, names in ae_assets.plant_names().items()}
 colls = {s: [D.collections[f"AE_{p['key']}_{s.replace(' ', '')}"] for p in GEO.PRESETS] for s in GEO.SLOTS}
 D.materials["AE_Foam"].name = "AE_Foam_old"
 foam = AM.foam_material()
 debug = next(m for m in D.materials if m.name.startswith("AE_Debug"))
-ng = ae_geonodes.build({"terrain": terr, "water": water, "ground": ground, "foam": foam, "debug": debug, "colls": colls})
+ng = ae_geonodes.build({"terrain": terr, "water": water, "ground": ground, "foam": foam, "debug": debug, "colls": colls, "plants": plants})
 import bmesh
 bm = ae_demo_mesh.build_demo_bmesh()
 me = D.meshes.new("demo"); bm.to_mesh(me); bm.free()

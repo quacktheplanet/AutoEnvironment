@@ -48,7 +48,7 @@ Headless, straight from the zip (this is what `ae_render.py` does):
 ```python
 import bpy, sys, zipfile, tempfile, os
 tmp = tempfile.mkdtemp()
-zipfile.ZipFile("dist/auto_environment-1.5.0.zip").extractall(os.path.join(tmp, "auto_environment"))
+zipfile.ZipFile("dist/auto_environment-1.6.0.zip").extractall(os.path.join(tmp, "auto_environment"))
 sys.path.insert(0, tmp)
 import auto_environment as AE
 AE.register()
@@ -146,8 +146,8 @@ command.
 ## Checking your work
 
 ```
-python test_addon.py dist/auto_environment-1.5.0.zip                     # every operator, all geologies
-python visual_test.py dist/auto_environment-1.5.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
+python test_addon.py dist/auto_environment-1.6.0.zip                     # every operator, all geologies
+python visual_test.py dist/auto_environment-1.6.0.zip out cube,plane,modelled BLENDER_WORKBENCH,CYCLES
 PY=python ./audit_run.sh mytag                                           # geometry faults per geology
 ```
 
@@ -187,3 +187,11 @@ Regenerate that reference with `python list_inputs.py` after `python build.py --
 - Missing surfaces go in `textures/order_for_texture_lab.json`. A copy goes to `orders/autoenvironment.json` in
   texture-lab, whose session makes them and sets `status` to `ready`.
 - Plants, leaves and bark come from plant-lab, not from here or texture-lab.
+
+## Plants: the bridge to plant-lab
+
+- `assets` in `ae_geology.py` names the plant family per slot. `plants/plants.json` says which plants make a family.
+- To refresh: `python plant_bridge.py PATH_TO_PLANT_LAB` (needs bpy 5.1, Pillow, node), then `python package_addon.py`.
+- Renders use the real plants (`Real Plants`), the viewport uses light stand-ins (`Real Plants in Viewport` is off).
+- Your own plants: fill *Trees Lowland*, *Trees Highland*, *Shrubs* or *Grass* with a collection. That overrides both.
+- Wishes go in `orders/autoenvironment.json` in plant-lab.

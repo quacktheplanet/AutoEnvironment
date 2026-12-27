@@ -1,0 +1,621 @@
+{
+ "source": "github.com/quacktheplanet/plant-lab",
+ "detail": 0.35,
+ "detail_for": {
+  "spruce": 0.12,
+  "fir": 0.12,
+  "larch": 0.12
+ },
+ "picture_size": 1024,
+ "families": {
+  "spruce": [
+   [
+    "spruce/tall",
+    1,
+    1
+   ],
+   [
+    "spruce/tall",
+    2,
+    0.88
+   ],
+   [
+    "spruce/tall",
+    3,
+    0.75
+   ],
+   [
+    "spruce/tree",
+    4,
+    1.05
+   ]
+  ],
+  "fir": [
+   [
+    "fir/tree",
+    1,
+    1
+   ],
+   [
+    "fir/tree",
+    2,
+    0.8
+   ],
+   [
+    "fir/young",
+    3,
+    1.3
+   ]
+  ],
+  "juniper": [
+   [
+    "desert/juniper",
+    1,
+    0.78
+   ],
+   [
+    "desert/juniper",
+    2,
+    0.66
+   ],
+   [
+    "desert/juniper",
+    3,
+    0.86
+   ]
+  ],
+  "pinyon": [
+   [
+    "pinyon/tree",
+    1,
+    0.78
+   ],
+   [
+    "pinyon/tree",
+    2,
+    0.62
+   ],
+   [
+    "pinyon/young",
+    3,
+    0.94
+   ]
+  ],
+  "tropical": [
+   [
+    "tropical/almond",
+    1,
+    1.15
+   ],
+   [
+    "tropical/almond",
+    2,
+    0.85
+   ],
+   [
+    "ferns/treefern",
+    1,
+    1.2
+   ],
+   [
+    "jungle/banana",
+    1,
+    1.1
+   ],
+   [
+    "flowers/plumeria",
+    4,
+    1.4
+   ],
+   [
+    "tropical/almond",
+    3,
+    1
+   ]
+  ],
+  "palm": [
+   [
+    "tropical/palm",
+    1,
+    1.1
+   ],
+   [
+    "tropical/palm",
+    2,
+    0.9
+   ],
+   [
+    "tropical/palm",
+    3,
+    1
+   ],
+   [
+    "tropical/palm_young",
+    4,
+    1.2
+   ]
+  ],
+  "gum": [
+   [
+    "tropical/gum",
+    1,
+    1
+   ],
+   [
+    "tropical/gum",
+    2,
+    0.8
+   ],
+   [
+    "tropical/gum",
+    3,
+    1.15
+   ]
+  ],
+  "heath": [
+   [
+    "heath/heather",
+    1,
+    1
+   ],
+   [
+    "heath/heather",
+    2,
+    1.2
+   ],
+   [
+    "heath/heather",
+    3,
+    0.85
+   ]
+  ],
+  "gorse": [
+   [
+    "heath/gorse",
+    1,
+    0.9
+   ],
+   [
+    "heath/gorse",
+    2,
+    0.7
+   ],
+   [
+    "heath/gorse",
+    3,
+    1.05
+   ]
+  ],
+  "sage": [
+   [
+    "desert/sage",
+    1,
+    1
+   ],
+   [
+    "desert/sage",
+    2,
+    0.85
+   ],
+   [
+    "desert/sage",
+    3,
+    1.15
+   ],
+   [
+    "cactus/prickly_pear",
+    4,
+    0.75
+   ]
+  ],
+  "tropical_shrub": [
+   [
+    "tropical/hibiscus",
+    1,
+    1
+   ],
+   [
+    "tropical/hibiscus_pink",
+    2,
+    0.9
+   ],
+   [
+    "flowers/strelitzia",
+    3,
+    1
+   ],
+   [
+    "ferns/treefern_young",
+    2,
+    0.7
+   ],
+   [
+    "jungle/banana_one",
+    3,
+    0.45
+   ]
+  ],
+  "moss": [
+   [
+    "heath/moss",
+    1,
+    1
+   ],
+   [
+    "heath/moss",
+    2,
+    1.3
+   ],
+   [
+    "heath/moss",
+    3,
+    0.8
+   ]
+  ],
+  "temperate": [
+   [
+    "grass/meadow",
+    1,
+    1
+   ],
+   [
+    "grass/meadow",
+    2,
+    1.1
+   ],
+   [
+    "grass/flowering",
+    3,
+    0.8
+   ],
+   [
+    "grass/meadow",
+    4,
+    0.9
+   ]
+  ],
+  "lush": [
+   [
+    "grass/lush",
+    1,
+    1
+   ],
+   [
+    "grass/lush",
+    2,
+    1
+   ],
+   [
+    "grass/lush",
+    3,
+    1
+   ],
+   [
+    "grass/lush",
+    4,
+    1
+   ]
+  ],
+  "dry": [
+   [
+    "grass/dry",
+    1,
+    1
+   ],
+   [
+    "grass/dry",
+    2,
+    1
+   ],
+   [
+    "grass/dry",
+    3,
+    1
+   ],
+   [
+    "grass/dry",
+    4,
+    1
+   ]
+  ],
+  "iceland": [
+   [
+    "grass/iceland",
+    1,
+    1
+   ],
+   [
+    "grass/iceland",
+    2,
+    1
+   ],
+   [
+    "grass/iceland",
+    3,
+    1
+   ],
+   [
+    "grass/iceland",
+    4,
+    1
+   ]
+  ],
+  "tropical_grass": [
+   [
+    "grass/tropical",
+    1,
+    0.6
+   ],
+   [
+    "grass/tropical",
+    2,
+    0.6
+   ],
+   [
+    "grass/tropical",
+    3,
+    0.6
+   ],
+   [
+    "ferns/woodfern",
+    4,
+    0.9
+   ]
+  ],
+  "coast_woods": [
+   [
+    "spruce/tall",
+    1,
+    1
+   ],
+   [
+    "spruce/tall",
+    2,
+    0.88
+   ],
+   [
+    "spruce/tall",
+    3,
+    0.75
+   ],
+   [
+    "woods/birch",
+    1,
+    0.9
+   ],
+   [
+    "woods/birch",
+    2,
+    0.7
+   ]
+  ],
+  "dome_woods": [
+   [
+    "spruce/tall",
+    1,
+    1
+   ],
+   [
+    "spruce/tall",
+    2,
+    0.88
+   ],
+   [
+    "woods/aspen",
+    1,
+    0.85
+   ],
+   [
+    "woods/aspen_gold",
+    2,
+    0.8
+   ],
+   [
+    "woods/aspen",
+    3,
+    0.65
+   ]
+  ],
+  "alpine_woods": [
+   [
+    "spruce/tall",
+    1,
+    1
+   ],
+   [
+    "spruce/tall",
+    2,
+    0.88
+   ],
+   [
+    "larch/tree",
+    1,
+    1
+   ],
+   [
+    "larch/gold",
+    2,
+    0.9
+   ],
+   [
+    "larch/young",
+    3,
+    1.2
+   ]
+  ],
+  "alpine_high": [
+   [
+    "fir/tree",
+    1,
+    1
+   ],
+   [
+    "fir/tree",
+    2,
+    0.8
+   ],
+   [
+    "larch/tree",
+    3,
+    0.6
+   ],
+   [
+    "larch/young",
+    2,
+    1
+   ]
+  ]
+ },
+ "landscapes": {
+  "Granite Coast": {
+   "shrubSize": 0.45,
+   "Trees Lowland": "coast_woods",
+   "Trees Highland": "fir",
+   "Shrubs": "heath",
+   "Grass": "temperate"
+  },
+  "Columnar Basalt": {
+   "shrubSize": 1.0,
+   "Shrubs": "moss",
+   "Grass": "iceland"
+  },
+  "Chalk Cliffs": {
+   "shrubSize": 0.8,
+   "Shrubs": "gorse",
+   "Grass": "lush"
+  },
+  "Navajo Sandstone": {
+   "shrubSize": 1.0,
+   "Trees Lowland": "juniper",
+   "Trees Highland": "pinyon",
+   "Shrubs": "sage",
+   "Grass": "dry"
+  },
+  "Tower Karst": {
+   "shrubSize": 1.2,
+   "Trees Lowland": "tropical",
+   "Shrubs": "tropical_shrub",
+   "Grass": "tropical_grass"
+  },
+  "Orange-Lichen Granite": {
+   "shrubSize": 0.55,
+   "Trees Lowland": "gum",
+   "Shrubs": "heath",
+   "Grass": "dry"
+  },
+  "Sandstone Mesas": {
+   "shrubSize": 0.9,
+   "Trees Lowland": "juniper",
+   "Trees Highland": "pinyon",
+   "Shrubs": "sage",
+   "Grass": "dry"
+  },
+  "Limestone Stacks": {
+   "shrubSize": 0.6,
+   "Shrubs": "heath",
+   "Grass": "lush"
+  },
+  "Flagstone Cliffs": {
+   "shrubSize": 0.6,
+   "Shrubs": "gorse",
+   "Grass": "lush"
+  },
+  "Granite Boulders": {
+   "shrubSize": 1.0,
+   "Trees Lowland": "palm",
+   "Trees Highland": "tropical",
+   "Shrubs": "tropical_shrub",
+   "Grass": "tropical_grass"
+  },
+  "Granite Domes": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "dome_woods",
+   "Trees Highland": "fir",
+   "Shrubs": "heath",
+   "Grass": "temperate"
+  },
+  "Sandstone Fins": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "juniper",
+   "Trees Highland": "pinyon",
+   "Shrubs": "sage",
+   "Grass": "dry"
+  },
+  "Dolomite Spires": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "alpine_woods",
+   "Trees Highland": "alpine_high",
+   "Shrubs": "heath",
+   "Grass": "lush"
+  },
+  "Granite Spires": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "pinyon",
+   "Trees Highland": "pinyon",
+   "Shrubs": "heath",
+   "Grass": "temperate"
+  },
+  "Hoodoos": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "pinyon",
+   "Trees Highland": "pinyon",
+   "Shrubs": "sage",
+   "Grass": "dry"
+  },
+  "Tuff Chimneys": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "pinyon",
+   "Shrubs": "sage",
+   "Grass": "dry"
+  },
+  "Layered Canyon": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "juniper",
+   "Trees Highland": "pinyon",
+   "Shrubs": "sage",
+   "Grass": "dry"
+  },
+  "Badlands": {
+   "shrubSize": 0.8,
+   "Shrubs": "sage",
+   "Grass": "dry"
+  },
+  "Folded Slate Coast": {
+   "shrubSize": 0.6,
+   "Shrubs": "gorse",
+   "Grass": "lush"
+  },
+  "Fluted Volcanic Cliffs": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "tropical",
+   "Trees Highland": "tropical",
+   "Shrubs": "tropical_shrub",
+   "Grass": "tropical_grass"
+  },
+  "Lava Coast": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "palm",
+   "Shrubs": "heath",
+   "Grass": "tropical_grass"
+  },
+  "Glacial Fjord": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "coast_woods",
+   "Trees Highland": "fir",
+   "Shrubs": "heath",
+   "Grass": "lush"
+  },
+  "Arctic Layered Mountains": {
+   "shrubSize": 0.4,
+   "Shrubs": "moss",
+   "Grass": "iceland"
+  },
+  "Coral Lagoon": {
+   "shrubSize": 0.8,
+   "Trees Lowland": "palm",
+   "Trees Highland": "tropical",
+   "Shrubs": "tropical_shrub",
+   "Grass": "tropical_grass"
+  }
+ }
+}

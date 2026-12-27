@@ -3,6 +3,8 @@
 and the scatter picks them up: one object per variant, origin at the base, +Z up, metres."""
 import math
 import random
+import json
+import os
 import bpy
 import bmesh
 from mathutils import Vector, noise
@@ -571,6 +573,44 @@ def _family(fam, coll, M, key):
 
 
 ROCK_FAMILIES = {"hull", "hull_small", "column", "column_small", "round", "flint", "stalactite", "slab", "none"}  # own rock colours
+
+
+PLANT_SLOTS = ("Trees Lowland", "Trees Highland", "Shrubs", "Grass")
+
+
+def load_plants():
+    """The real plants (plants/plants.blend, made by plant_bridge.py): {family: collection}. Gives them the landscape's
+    distance haze, or far trees would stand out dark and sharp."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plants", "plants.blend")
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.collections = [n for n in src.collections if n.startswith("AEP_")]
+    out = {c.name[4:].split(".")[0]: c for c in dst.collections}
+    for m in {m for c in out.values() for o in c.objects for m in o.data.materials}:
+        nt = m.node_tree
+        o = next(n for n in nt.nodes if n.bl_idname == "ShaderNodeOutputMaterial")
+        into = o.inputs["Surface"]
+        n = into.links[0].from_node
+        if n.bl_idname == "ShaderNodeMixShader":       # cut-out leaves: haze on the leaf, not on the holes around it
+            into = n.inputs[2]
+        src = into.links[0].from_socket
+        hz = nt.nodes.new("ShaderNodeGroup")
+        hz.node_tree = bpy.data.node_groups["AE_Haze"]
+        nt.links.new(src, hz.inputs[0])
+        nt.links.new(hz.outputs[0], into)
+    return out
+
+
+def plant_names():
+    """{slot: [family per preset]} for the four plant slots, as plant-lab assigns them; "none" where there is none."""
+    from ae_geology import PRESETS
+    land = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plants", "plants.json")))["landscapes"]
+    return {slot: [land[p["name"]].get(slot, "none") for p in PRESETS] for slot in PLANT_SLOTS}
+
+
+def plant_collections():
+    fam = load_plants()
+    fam["none"] = bpy.data.collections.new("AEP_none")
+    return {slot: [fam[n] for n in names] for slot, names in plant_names().items()}
 
 
 def build_presets(M):

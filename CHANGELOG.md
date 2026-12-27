@@ -4,6 +4,25 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.6.0 - 2026-12-27: real plants
+
+### Added
+- **Real plants from plant-lab** in all 24 geologies, in place of the round stand-ins: spruce, fir, larch, birch,
+  aspen, pinyon, juniper, sea almond, banana, tree fern, coconut palm, eucalyptus, heather, gorse, sagebrush, prickly pear, hibiscus, moss, fern and six grasses.
+  No two have quite the same colour.
+- Two switches under *Plants and Rocks*. Renders use the real plants. The viewport keeps the light stand-ins unless you
+  turn on *Detailed Plants in Viewport*, which is slow.
+- `plant_bridge.py` brings plants in; `plants/plants.json` lists them.
+
+### Fixed
+- A flat sheet whose edge stood above the sea ended in a ragged, hanging rim. It now ends in a cliff.
+- Black specks in dense trees: making a landscape now lets Cycles look through 64 layers of leaves.
+- Fresh lava no longer grows a lawn.
+
+### Known issues
+- The download grew from 37 MB to 75 MB.
+- Gorse looks rust brown from afar, and some geologies still have one kind of tree. Both are on order in plant-lab.
+
 ## 1.5.0 - 2026-12-26: every surface made to order
 
 ### Added
@@ -20,7 +39,7 @@ in [docs/history/](docs/history/).
 - The download grew from 23 MB to 37 MB.
 - Six geologies borrow a rock that is not quite theirs until the second order is made (fluted cliffs, hoodoos, fjord,
   dolomite, limestone stacks, canyon).
-- Plants are still our own stand-ins until plant-lab is ready.
+- Plants are still our own stand-ins (fixed in 1.6.0).
 
 ## 1.4.0 - 2026-12-26: close-up surfaces from texture-lab
 

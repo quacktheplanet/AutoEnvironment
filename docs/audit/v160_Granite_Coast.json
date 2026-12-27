@@ -1,0 +1,42 @@
+{
+ "preset": "Granite Coast",
+ "verts": 250814,
+ "tris": 499912,
+ "eval_s": 85.4,
+ "area_m2": 72664.5,
+ "degenerate_tris": 0,
+ "sliver_tris": 90,
+ "stretched_tris": 0,
+ "median_edge_m": 0.6,
+ "max_edge_m": 1.07,
+ "non_manifold_edges": 0,
+ "boundary_edges": 1712,
+ "hole_verts": 0,
+ "folds_over_120deg": 0,
+ "creases_over_80deg": 4,
+ "shells": 2,
+ "loose_shells": 1,
+ "loose_shell_verts": 33,
+ "loose_examples": [
+  {
+   "verts": 33,
+   "center": [
+    111.8,
+    -123.1,
+    -8.9
+   ],
+   "size": [
+    2.0,
+    1.0,
+    2.3
+   ]
+  }
+ ],
+ "normals_off_over_75deg": 0,
+ "normals_flipped": 0,
+ "self_intersecting_pairs": 0,
+ "bvh_s": 1.0,
+ "hole_clusters": [],
+ "isect_clusters": [],
+ "fold_clusters": []
+}
