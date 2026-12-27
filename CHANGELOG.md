@@ -4,6 +4,21 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.8.0 - 2026-12-27: real falling water
+
+### Changed
+- **Waterfalls rebuilt** from what CodeWorld learned about falling water. Water leaves the rock clear, turns white as it
+  falls, and tears into clumps and threads that stretch as they speed up. Heavy water outruns fine spray.
+- Mist at the foot, and steam where lava meets the sea, are real clouds that light passes through (before: soft balls).
+- Drops are thrown up where water lands hard.
+- **The water moves.** Play the timeline: it falls at real speed (24 frames a second), and the landscape is not worked
+  out again.
+- Gorse is yellow again, and dry grass runs together instead of standing in dots (both from plant-lab).
+
+### Known issues
+- A fall seen from near makes the picture slower to render.
+- Splash drops blink in place instead of flying. Rivers between falls are still thin, and lava does not move yet.
+
 ## 1.7.0 - 2026-12-27: six more rocks
 
 ### Added
@@ -31,7 +46,7 @@ in [docs/history/](docs/history/).
 
 ### Known issues
 - The download grew from 37 MB to 75 MB.
-- Gorse looks rust brown from afar, and some geologies still have one kind of tree. Both are on order in plant-lab.
+- Gorse looks rust brown from afar (fixed in 1.8.0), and some geologies still have one kind of tree. Both are on order in plant-lab.
 
 ## 1.5.0 - 2026-12-26: every surface made to order
 

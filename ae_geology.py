@@ -29,7 +29,7 @@ GN_DEFAULTS = dict(
     beach_off=0.0,                                  # added to Beach Max Slope
     snow_off=0.0, tree_off=0.0, glacier=0.0, ice_min=10.0, ice_level=0.66, falls=0.0,
     # flows (ae_flows.py): springs, distance between them (m), stream width, strand thickness, time step, friction
-    flow=0.0, flow_gap=26.0, flow_n=70.0, flow_width=2.6, flow_strand=0.085, flow_dt=0.13, flow_friction=0.93, flow_wander=9.0, flow_hold=0.8,
+    flow=0.0, flow_gap=26.0, flow_n=130.0, flow_width=2.6, flow_strand=0.06, flow_dt=0.13, flow_friction=0.93, flow_wander=9.0, flow_hold=0.8, flow_air=1.0,
     spring_v=0.66, spring_lo=0.42, steam=0.0,
 )
 
@@ -445,7 +445,7 @@ PRESETS += [
         gn=_gn(STYLE_LAVA, feature=2.4, relief=0.9, big=1.4, notch=0.8, weather=-2, trees=0.05, shrubs=0.1, grass=0.03,
                boulders=0.9, pebbles=0.8, cliffrocks=0.0, dryness=0.7, slab=0.0, splash=1.2, macro=1.0, macro_r=18.0,
                macro_terrace=0.0, macro_land=1.5, cave_keep=7.0, cave_round=2.6, snow_off=200.0, tree_off=100.0,
-               cliff_off=-60, scree_off=-60, slope_rock=0.9, talus_add=-8, gain=0.62, flow=1.0, flow_gap=11.0, flow_width=3.0, flow_strand=0.5, flow_dt=0.42, flow_friction=0.86, flow_wander=2.5, spring_v=0.38, spring_lo=0.4, steam=0.1, use_slope=1.0, gully=0.3, gully_size=17.0, gully_fine=1.5, flow_n=26.0, flow_hold=0.4),
+               cliff_off=-60, scree_off=-60, slope_rock=0.9, talus_add=-8, gain=0.62, flow=1.0, flow_gap=11.0, flow_width=3.0, flow_strand=0.5, flow_dt=0.42, flow_friction=0.86, flow_wander=2.5, spring_v=0.38, spring_lo=0.4, steam=0.1, use_slope=1.0, gully=0.3, gully_size=17.0, gully_fine=1.5, flow_n=26.0, flow_hold=0.4, flow_air=0.0),
         palette=dict(_DESERT, grass=((0.03, 0.03, 0.026), (0.045, 0.042, 0.035), (0.07, 0.06, 0.045)),
                      floor=((0.03, 0.028, 0.024), (0.04, 0.05, 0.02)), alpine=((0.06, 0.035, 0.025), (0.05, 0.04, 0.03)),
                      sand=((0.02, 0.02, 0.021), (0.036, 0.035, 0.035)), gravel=((0.018, 0.017, 0.017), (0.06, 0.05, 0.045)),

@@ -168,7 +168,7 @@ def setup_lighting(scene):
             continue
     scene.view_settings.exposure = -0.25
     scene.cycles.use_denoising = True
-    scene.cycles.volume_bounces = 1
+    scene.cycles.volume_bounces = 4
     scene.cycles.transparent_max_bounces = 64
 
 

@@ -1049,8 +1049,11 @@ def build(pdata):
                   switch(is_lava, matnode(fm["fall"]), matnode(fm["lava"]), 'MATERIAL')}))
     puffs = T.out(T.new("GeometryNodeSetMaterial", {"Geometry": FL.mist(T, pval, trail, sea, seed), "Material":
                   switch(is_lava, matnode(fm["mist"]), matnode(fm["steam"]), 'MATERIAL')}))
+    drops = T.out(T.new("GeometryNodeSetMaterial", {"Geometry": FL.splash(T, pval, trail, sea), "Material": matnode(fm["drops"])}))
     puffs = switch(is_vp, puffs, None, 'GEOMETRY')
+    drops = switch(is_vp, drops, None, 'GEOMETRY')
     fj = T.new("GeometryNodeJoinGeometry")
+    T.L.new(drops, fj.inputs[0])
     T.L.new(tubes, fj.inputs[0])
     T.L.new(puffs, fj.inputs[0])
     layers.append(switch(has_flow, None, T.out(fj), 'GEOMETRY'))

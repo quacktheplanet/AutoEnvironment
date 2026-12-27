@@ -300,22 +300,27 @@
    [
     "grass/dry",
     1,
+    0.9
+   ],
+   [
+    "grass/dry_flat",
+    1,
     1
    ],
    [
-    "grass/dry",
+    "grass/dry_flat",
     2,
-    1
+    1.25
    ],
    [
     "grass/dry",
     3,
-    1
+    0.7
    ],
    [
-    "grass/dry",
+    "grass/dry_flat",
     4,
-    1
+    0.85
    ]
   ],
   "iceland": [

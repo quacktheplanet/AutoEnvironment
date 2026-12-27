@@ -1197,22 +1197,57 @@ def grass_material_preset(name, lush, mid, dry, root=(0.015, 0.025, 0.008)):
 def flow_materials():
     """Threads of falling water, lava, and the mist and steam they raise. Attributes fs (step) and fid (strand)."""
     out = {}
-    for k in ("fall", "lava", "mist", "steam"):
+    for k in ("fall", "drops", "lava", "mist", "steam"):
         old = bpy.data.materials.get("AE_Flow_" + k)
         if old:
             bpy.data.materials.remove(old)
     at = lambda T, n: T.out(T.new("ShaderNodeAttribute", attribute_name=n, attribute_type='GEOMETRY'), "Fac")
 
+    def clock(T):
+        """Seconds on the timeline. Water moves by its shader alone, so the landscape is not worked out again."""
+        n = T.new("ShaderNodeValue", label="Water Time")
+        d = n.outputs[0].driver_add("default_value").driver
+        d.type, d.expression = 'SCRIPTED', "frame / 24"
+        return n.outputs[0]
+
     m, T = _new_mat("AE_Flow_fall")
-    st = T.noise(T.xyz(T.mul(at(T, "fid"), 2.3), T.mul(at(T, "fs"), 0.7), 0.0), 1.0, 4.0, 0.7)
-    b = T.new("ShaderNodeBsdfPrincipled", {"Base Color": (0.80, 0.86, 0.89, 1.0), "Roughness": 0.35,
-                                           "Transmission Weight": 0.25, "IOR": 1.2})
+    born = T.sub(clock(T), at(T, "ft"))                      # when this water left its spring: patterns belong to that moment
+    fid, wh, veil = at(T, "fid"), at(T, "fwht"), at(T, "fveil")
+    piece = T.noise(T.xyz(T.mul(fid, 3.7), T.mul(born, 5.5), 0.0), 1.0, 1.0, 0.6)         # torn ropes
+    bead = T.noise(T.xyz(T.mul(fid, 9.1), T.mul(born, 17.0), 5.0), 1.0, 0.0, 0.5)         # beads inside them
+    surge = T.noise(T.xyz(T.mul(at(T, "fgrp"), 5.3), T.mul(born, 2.2), T.mul(at(T, "fside"), 1.6)), 1.0, 1.0, 0.6)   # shared by neighbours: clumps
+    body = T.add(T.add(T.mul(piece, 0.55), T.mul(bead, 0.2)), T.mul(T.ss(surge, 0.33, 0.67), 0.42))     # about .58 in the middle
+    body = T.add(body, T.mul(T.sub(at(T, "fw"), 0.4), 0.16))                              # fine spray tears first
+    lo = T.mixf(wh, 0.22, 0.56)                              # whole at the lip, torn further down
+    a = T.ss(body, lo, T.add(lo, T.mixf(wh, 0.2, 0.17)))
+    g = T.new("ShaderNodeNewGeometry")
+    edge = T.m('ABSOLUTE', T.v('DOT_PRODUCT', T.out(g, "Normal"), T.out(g, "Incoming")))
+    a = T.mul(T.mul(a, T.ss(edge, 0.05, 0.8)), T.ss(at(T, "fs"), 1.0, 9.0))
+    a = T.mul(a, T.mixf(veil, 0.95, T.mixf(wh, 0.2, 0.2)))
+    # white water is a cloud of drops: light passes through and comes back from all sides
+    d = T.new("ShaderNodeBsdfDiffuse", {"Color": (0.93, 0.95, 0.96, 1.0)})
+    t2 = T.new("ShaderNodeBsdfTranslucent", {"Color": (0.93, 0.95, 0.96, 1.0)})
+    cloud = T.new("ShaderNodeMixShader", {0: 0.5, 1: d.outputs[0], 2: t2.outputs[0]})
+    glass = T.new("ShaderNodeBsdfPrincipled", {"Base Color": (0.42, 0.50, 0.50, 1.0), "Roughness": 0.12, "IOR": 1.33,
+                                               "Transmission Weight": 0.6})
+    body_sh = T.new("ShaderNodeMixShader", {0: T.ss(wh, 0.02, 0.45), 1: glass.outputs[0], 2: cloud.outputs[0]})
     tr = T.new("ShaderNodeBsdfTransparent")
-    mx = T.new("ShaderNodeMixShader", {0: T.ss(st, 0.27, 0.5), 1: tr.outputs[0]})
-    o = _hazed(T, b.outputs[0])
+    mx = T.new("ShaderNodeMixShader", {0: a, 1: tr.outputs[0]})
+    o = _hazed(T, body_sh.outputs[0])
     T.L.new(o.inputs["Surface"].links[0].from_socket, mx.inputs[2])
     T.L.new(mx.outputs[0], o.inputs["Surface"])
     out["fall"] = m
+
+    m, T = _new_mat("AE_Flow_drops")
+    d = T.new("ShaderNodeBsdfDiffuse", {"Color": (0.93, 0.95, 0.96, 1.0)})
+    t2 = T.new("ShaderNodeBsdfTranslucent", {"Color": (0.93, 0.95, 0.96, 1.0)})
+    drop = T.new("ShaderNodeMixShader", {0: 0.5, 1: d.outputs[0], 2: t2.outputs[0]})
+    beat = T.m('FRACT', T.add(T.mul(clock(T), 1.6), T.out(T.new("ShaderNodeObjectInfo"), "Random")))   # each drop comes and goes
+    mx = T.new("ShaderNodeMixShader", {0: T.m('LESS_THAN', beat, 0.45), 1: T.new("ShaderNodeBsdfTransparent").outputs[0]})
+    o = _hazed(T, drop.outputs[0])
+    T.L.new(o.inputs["Surface"].links[0].from_socket, mx.inputs[2])
+    T.L.new(mx.outputs[0], o.inputs["Surface"])
+    out["drops"] = m
 
     m, T = _new_mat("AE_Flow_lava")
     p = T.out(T.new("ShaderNodeTexCoord"), "Object")
@@ -1225,22 +1260,19 @@ def flow_materials():
     _hazed(T, b.outputs[0])
     out["lava"] = m
 
-    for k, col, dens in (("mist", (0.86, 0.9, 0.93, 1.0), 0.20), ("steam", (0.85, 0.83, 0.82, 1.0), 0.26)):
+    for k, col, dens in (("mist", (0.97, 0.98, 1.0, 1.0), 0.38), ("steam", (0.95, 0.93, 0.92, 1.0), 0.3)):
         m, T = _new_mat("AE_Flow_" + k)
-        # soft puff: opaque only where the ball is seen face-on, broken by noise, so no outline shows
+        inv = _inv_scale(T)
+        drift = T.xyz(T.mul(clock(T), -0.5), 0.0, T.mul(clock(T), -0.7))
         g = T.new("ShaderNodeNewGeometry")
-        f = T.m('ABSOLUTE', T.v('DOT_PRODUCT', T.out(g, "Normal"), T.out(g, "Incoming")))
-        n = T.noise(T.out(g, "Position"), T.mul(_inv_scale(T), 0.45), 4.0, 0.65)
-        a = T.mul(T.mul(T.m('POWER', f, 2.6), T.ss(n, 0.3, 0.7)), dens)
-        d = T.new("ShaderNodeBsdfDiffuse", {"Color": col})
-        t2 = T.new("ShaderNodeBsdfTranslucent", {"Color": col})
-        ad = T.new("ShaderNodeMixShader", {0: 0.5, 1: d.outputs[0], 2: t2.outputs[0]})
-        tr = T.new("ShaderNodeBsdfTransparent")
-        mx = T.new("ShaderNodeMixShader", {0: a, 1: tr.outputs[0], 2: ad.outputs[0]})
+        n = T.noise(T.v('ADD', T.v('SCALE', T.out(g, "Position"), scale=inv), drift), 0.4, 2.0, 0.62)
+        grid = T.out(T.new("ShaderNodeAttribute", attribute_name="density", attribute_type='GEOMETRY'), "Fac")
+        d = T.mul(T.mul(T.ss(grid, 0.0, 1.0), T.ss(n, 0.36, 0.66)), T.mul(inv, dens))
+        v = T.new("ShaderNodeVolumeScatter", {"Color": col, "Density": d, "Anisotropy": 0.35})
         o = T.new("ShaderNodeOutputMaterial")
-        T.L.new(mx.outputs[0], o.inputs["Surface"])
+        T.L.new(v.outputs[0], o.inputs["Volume"])
         out[k] = m
-    for k, col, al in (("fall", (0.85, 0.9, 0.93), 1.0), ("lava", (1.0, 0.25, 0.03), 1.0), ("mist", (0.9, 0.9, 0.9), 0.1),
+    for k, col, al in (("fall", (0.85, 0.9, 0.93), 1.0), ("drops", (0.9, 0.93, 0.95), 1.0), ("lava", (1.0, 0.25, 0.03), 1.0), ("mist", (0.9, 0.9, 0.9), 0.1),
                        ("steam", (0.9, 0.9, 0.9), 0.1)):
         _layout(out[k].node_tree)
         _preview(out[k], col, 0.6, alpha=al)

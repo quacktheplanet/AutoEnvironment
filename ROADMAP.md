@@ -1,6 +1,6 @@
 # Roadmap
 
-A snapshot of the project tracker as of 2026-12-27 (version 1.7.0).
+A snapshot of the project tracker as of 2026-12-27 (version 1.8.0).
 
 ## Phases
 | # | Phase | Item | Status |
@@ -19,6 +19,7 @@ A snapshot of the project tracker as of 2026-12-27 (version 1.7.0).
 | 12 | Biome blending | Blended rock and materials per point | Next |
 | 12b | Surfaces | Close-up textures from texture-lab, through `texture_bridge.py` | Done: 42 in use in 1.7.0, both orders are in |
 | 12c | Plants | Real trees, shrubs and grass from plant-lab, replacing the stand-ins, through `plant_bridge.py` | Done in 1.6.0; more kinds are on order |
+| 12d | Falling water | Waterfalls that tear, stretch and move; mist and steam as real clouds | Done in 1.8.0. Next: streams on the ground, moving lava |
 | 13 | Large scale | Climate gradients over hundreds to thousands of km (temperature, rainfall, rain shadow) | Backlog |
 | 14 | Large scale | Geologic provinces map | Backlog |
 | 15 | Large scale | Scale-aware detail and tiling | Backlog |
