@@ -12,17 +12,17 @@
   {
    "name": "rock_lichen",
    "ask": "A bare-stone share that is really empty (large gaps), so lichen can be laid on other rocks",
-   "status": "nice to have"
+   "status": "ready"
   },
   {
    "name": "forest_soil",
    "ask": "stones above 0 come out nearly white next to dark soil. Closer to the soil's own colour would help",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "limestone",
    "ask": "A slider for beds from 5 to 30 cm (flagstone), today's smallest is 15 cm",
-   "status": "nice to have"
+   "status": "ready"
   }
  ],
  "materials": [
@@ -33,7 +33,7 @@
    "used_by": [
     "Lava Coast"
    ],
-   "stand_in_now": "none, yours is in use",
+   "stand_in_now": "rock_bare",
    "real_thing": [
     "Smooth glassy skin folded into ropes 1 to 8 cm thick, sagging downhill in curved bundles",
     "Skin breaks into plates; cracks show rough, bubbly insides",
@@ -63,7 +63,7 @@
    },
    "look_up": "pahoehoe lava close up, Hawaii Volcanoes National Park (US government photos are public domain)",
    "wear_means": "broken places: high is torn and rough",
-   "status": "in use"
+   "status": "ready"
   },
   {
    "name": "sandstone_desert",
@@ -72,9 +72,10 @@
    "used_by": [
     "Navajo Sandstone",
     "Sandstone Mesas",
-    "Sandstone Fins"
+    "Sandstone Fins",
+    "Hoodoos"
    ],
-   "stand_in_now": "none, yours is in use",
+   "stand_in_now": "rock_bare",
    "real_thing": [
     "Fine sandy grain, thin tilted layers (cross-beds) 0.5 to 3 cm apart, in sets that cut each other off",
     "Face peels in curved scales a few cm thick",
@@ -105,7 +106,7 @@
    },
    "look_up": "Navajo Sandstone cross-bedding; desert varnish Zion and Canyonlands",
    "wear_means": "varnish: high is dark coating",
-   "status": "in use"
+   "status": "ready"
   },
   {
    "name": "snow_old",
@@ -118,7 +119,7 @@
     "Dolomite Spires",
     "Granite Domes"
    ],
-   "stand_in_now": "none, yours is in use",
+   "stand_in_now": "none, our own flat colour",
    "real_thing": [
     "Wind ridges and shallow dishes 10 to 40 cm wide, crisp on one side",
     "Single glittering grains, icy crust patches",
@@ -148,7 +149,7 @@
    },
    "look_up": "sastrugi; sun cups snow close up",
    "wear_means": "dust and grit",
-   "status": "in use"
+   "status": "ready"
   },
   {
    "name": "glacier_ice",
@@ -188,7 +189,7 @@
    },
    "look_up": "glacier surface cryoconite holes; blue ice bands Svalbard",
    "wear_means": "dirt lying on top",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "basalt_columns",
@@ -228,7 +229,7 @@
    },
    "look_up": "Giant's Causeway and Reynisfjara column faces close up",
    "wear_means": "weathered rim: high is rust and lichen",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "clay_badlands",
@@ -267,7 +268,7 @@
    },
    "look_up": "popcorn weathering bentonite clay badlands",
    "wear_means": "rill floors: high is smooth washed clay",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "slate_edges",
@@ -312,7 +313,7 @@
    },
    "look_up": "slate cliffs Tintagel; folded slate Hartland Quay close up",
    "wear_means": "rust film",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "chalk_flint",
@@ -351,7 +352,7 @@
    },
    "look_up": "chalk cliff with flint nodules Seven Sisters, Etretat",
    "wear_means": "flint: high is a flint lump",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "karst_limestone",
@@ -391,7 +392,7 @@
    },
    "look_up": "karren rillenkarren limestone; Halong Bay cliff close up",
    "wear_means": "mineral drips",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "tuff",
@@ -430,7 +431,7 @@
    },
    "look_up": "ignimbrite tuff surface Cappadocia close up",
    "wear_means": "embedded pebbles",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "lichen_orange",
@@ -472,7 +473,7 @@
    },
    "look_up": "Bay of Fires orange lichen; Xanthoria on sea cliff",
    "wear_means": "how much grows there, as in rock_lichen",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "rock_tidal",
@@ -528,7 +529,7 @@
    },
    "look_up": "rocky shore zonation barnacles Verrucaria close up",
    "wear_means": "life: high is barnacle, shell or weed",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "turf_short",
@@ -573,7 +574,7 @@
    },
    "look_up": "grazed clifftop turf close up; chalk downland turf",
    "wear_means": "bare soil showing",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "tundra_mat",
@@ -614,7 +615,7 @@
    },
    "look_up": "Svalbard tundra vegetation close up",
    "wear_means": "gravel showing",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "sand_black",
@@ -654,7 +655,7 @@
    },
    "look_up": "Reynisfjara, Punaluu black sand macro",
    "wear_means": "pebbles",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "coral_rubble",
@@ -693,7 +694,7 @@
    },
    "look_up": "coral rubble beach close up",
    "wear_means": "coral pieces",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "reef_floor",
@@ -733,7 +734,7 @@
    },
    "look_up": "shallow coral reef from above, NOAA photo library (public domain)",
    "wear_means": "height above the sand",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "desert_pavement",
@@ -775,7 +776,7 @@
    },
    "look_up": "desert pavement; cryptobiotic soil Moab",
    "wear_means": "stone cover",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "soil_red_tropic",
@@ -810,7 +811,7 @@
    },
    "look_up": "Kauai red dirt Waimea close up",
    "wear_means": "leaves on top",
-   "status": "wanted"
+   "status": "ready"
   },
   {
    "name": "granite_pink",
@@ -850,7 +851,7 @@
    },
    "look_up": "La Digue granite boulder macro; coarse pink granite",
    "wear_means": "stains",
-   "status": "wanted"
+   "status": "ready"
   }
  ]
 }

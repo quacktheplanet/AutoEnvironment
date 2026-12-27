@@ -47,8 +47,9 @@
     "rosettes": 0.3,
     "moss": 0.18
    },
-   "what": "Lichen growing on rock (green channel of _d = where it grows)",
-   "tile": 1.5
+   "what": "Lichen growing on rock (_w = where it grows)",
+   "tile": 1.5,
+   "wear_map": true
   },
   "moss": {
    "recipe": "rock_lichen",
@@ -58,8 +59,9 @@
     "rosettes": 0.05,
     "moss": 0.8
    },
-   "what": "Moss cushions on rock (green channel of _d = where it grows)",
-   "tile": 1.5
+   "what": "Moss cushions on rock (_w = where it grows)",
+   "tile": 1.5,
+   "wear_map": true
   },
   "shingle": {
    "recipe": "river_stones",
@@ -165,7 +167,190 @@
    },
    "what": "Old snow carved by wind, with sun cups",
    "tile": 3
+  },
+  "ice": {
+   "recipe": "glacier_ice",
+   "use": "detail",
+   "set": {
+    "holes": 0.08,
+    "dirt": 0.25
+   },
+   "what": "Glacier ice: crumbly crust, blue bands, melt holes",
+   "size": 2.0,
+   "tile": 4
+  },
+  "rock_basalt": {
+   "recipe": "basalt_columns",
+   "use": "detail",
+   "set": {
+    "lichen": 0.05
+   },
+   "what": "Side of a basalt column",
+   "highlights": 0.6,
+   "tile": 2
+  },
+  "clay": {
+   "recipe": "clay_badlands",
+   "use": "detail",
+   "set": {},
+   "what": "Popcorn clay with rills",
+   "tile": 1.5
+  },
+  "rock_slate": {
+   "recipe": "slate_edges",
+   "use": "detail",
+   "set": {},
+   "what": "Thin slate sheets seen edge on, quartz veins",
+   "size": 1.5,
+   "highlights": 0.5,
+   "turn": true,
+   "tile": 2
+  },
+  "rock_chalk": {
+   "recipe": "chalk_flint",
+   "use": "detail",
+   "set": {
+    "flints": 0.3,
+    "algae": 0
+   },
+   "what": "Chalk with blocky breaks and a few flints",
+   "size": 1.6,
+   "tile": 3
+  },
+  "rock_karst": {
+   "recipe": "karst_limestone",
+   "use": "detail",
+   "set": {},
+   "what": "Grey limestone with sharp rain grooves",
+   "size": 2.0,
+   "tile": 3
+  },
+  "rock_tuff": {
+   "recipe": "tuff",
+   "use": "detail",
+   "set": {
+    "lichen": 0.1,
+    "pebbles": 0.3
+   },
+   "what": "Ash rock with pebbles, runnels and peeling crust",
+   "size": 1.6,
+   "tile": 3
+  },
+  "rock_pink": {
+   "recipe": "granite_pink",
+   "use": "detail",
+   "set": {
+    "stains": 0.08
+   },
+   "what": "Coarse pink granite",
+   "size": 1.3,
+   "tile": 2
+  },
+  "rock_flag": {
+   "recipe": "limestone",
+   "use": "detail",
+   "set": {
+    "beds": 0.15,
+    "blocks": 0.5,
+    "lichen": 0,
+    "moss": 0,
+    "stains": 0.35
+   },
+   "what": "Flagstone: thin level beds",
+   "tile": 4
+  },
+  "lichen_orange": {
+   "recipe": "lichen_orange",
+   "use": "colour",
+   "set": {
+    "cover": 0.6
+   },
+   "what": "Orange sea lichen (_w = where it grows)",
+   "wear_map": true,
+   "tile": 1
+  },
+  "tidal": {
+   "recipe": "rock_tidal",
+   "use": "colour",
+   "set": {},
+   "what": "Between the tides, middle: barnacles",
+   "size": 1.3,
+   "tile": 2
+  },
+  "turf": {
+   "recipe": "turf_short",
+   "use": "detail",
+   "set": {
+    "bare": 0.05
+   },
+   "what": "Short grass",
+   "size": 1.5,
+   "tile": 1,
+   "highlights": 0.6
+  },
+  "tundra": {
+   "recipe": "tundra_mat",
+   "use": "detail",
+   "set": {},
+   "what": "Moss, reindeer lichen and gravel",
+   "size": 1.5,
+   "tile": 1.5,
+   "highlights": 0.35
+  },
+  "sand_black": {
+   "recipe": "sand_black",
+   "use": "detail",
+   "set": {},
+   "what": "Black lava sand",
+   "tile": 1,
+   "highlights": 0.3
+  },
+  "coral": {
+   "recipe": "coral_rubble",
+   "use": "detail",
+   "set": {},
+   "what": "Broken coral and shell on a beach",
+   "tile": 1
+  },
+  "reef": {
+   "recipe": "reef_floor",
+   "use": "colour",
+   "set": {},
+   "what": "Coral heads and sand under water",
+   "size": 2.0,
+   "tile": 3
+  },
+  "pavement": {
+   "recipe": "desert_pavement",
+   "use": "detail",
+   "set": {},
+   "what": "Tight layer of varnished desert stones",
+   "tile": 1.5,
+   "highlights": 0.45
+  },
+  "soil_red": {
+   "recipe": "soil_red_tropic",
+   "use": "detail",
+   "set": {},
+   "what": "Red tropical soil",
+   "tile": 1.5
+  },
+  "tidal_low": {
+   "recipe": "rock_tidal_low",
+   "use": "colour",
+   "set": {},
+   "what": "Between the tides, low: weed and mussels",
+   "size": 1.3,
+   "tile": 2
+  },
+  "tidal_high": {
+   "recipe": "rock_tidal_high",
+   "use": "colour",
+   "set": {},
+   "what": "Above the tides: black lichen",
+   "size": 1.3,
+   "tile": 2
   }
  },
- "texture_lab_commit": "3f73095"
+ "texture_lab_commit": "4d3bb8a"
 }
