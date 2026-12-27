@@ -11,7 +11,7 @@ in [docs/history/](docs/history/).
   falls, and tears into clumps and threads that stretch as they speed up. Heavy water outruns fine spray.
 - Mist at the foot, and steam where lava meets the sea, are real clouds that light passes through (before: soft balls).
 - Drops are thrown up where water lands hard.
-- **The water moves.** Play the timeline: it falls at real speed (24 frames a second), and the landscape is not worked
+- **The water moves.** Play the timeline: it falls at real speed (at 24 frames a second), and the landscape is not worked
   out again.
 - Gorse is yellow again, and dry grass runs together instead of standing in dots (both from plant-lab).
 

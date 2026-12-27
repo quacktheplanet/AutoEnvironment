@@ -1215,7 +1215,8 @@ def flow_materials():
     fid, wh, veil = at(T, "fid"), at(T, "fwht"), at(T, "fveil")
     # the wide veils would tear in straight cuts: fray them, and let them fade in and out softly
     wp = T.v('SCALE', T.out(T.new("ShaderNodeNewGeometry"), "Position"), scale=_inv_scale(T))
-    fray = T.sub(T.noise(T.v('MULTIPLY', wp, (3.0, 3.0, 0.7)), 1.0, 1.0, 0.6), 0.5)
+    wx, wy, _ = T.sep(wp)                                    # by birth, not by height: a pattern fixed in space stands still
+    fray = T.sub(T.noise(T.xyz(T.mul(wx, 3.0), T.mul(wy, 3.0), T.mul(born, 7.0)), 1.0, 1.0, 0.6), 0.5)
     born = T.add(born, T.mul(fray, T.mixf(veil, 0.06, 0.75)))
     piece = T.noise(T.xyz(T.mul(fid, 3.7), T.mul(born, 5.5), 0.0), 1.0, 1.0, 0.6)         # torn ropes
     bead = T.noise(T.xyz(T.mul(fid, 9.1), T.mul(born, 17.0), 5.0), 1.0, 0.0, 0.5)         # beads inside them
