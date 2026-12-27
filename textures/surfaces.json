@@ -350,7 +350,55 @@
    "what": "Above the tides: black lichen",
    "size": 1.3,
    "tile": 2
+  },
+  "rock_oldlava": {
+   "recipe": "basalt_weathered",
+   "use": "detail",
+   "set": {},
+   "what": "Old red-brown lava, crumbly, in thin flow layers",
+   "size": 1.0,
+   "tile": 4
+  },
+  "rock_hoodoo": {
+   "recipe": "hoodoo_mudstone",
+   "use": "detail",
+   "set": {},
+   "what": "Knobbly mudstone layers with a dried mud skin",
+   "size": 1.3,
+   "tile": 3
+  },
+  "rock_gneiss": {
+   "recipe": "gneiss_banded",
+   "use": "detail",
+   "set": {},
+   "what": "Gneiss with wavy bands, polished by ice",
+   "size": 1.5,
+   "tile": 4
+  },
+  "rock_dolomite": {
+   "recipe": "dolomite_rock",
+   "use": "detail",
+   "set": {},
+   "what": "Pale rock in small sharp cubes",
+   "size": 1.3,
+   "tile": 4
+  },
+  "rock_golden": {
+   "recipe": "limestone_soft",
+   "use": "detail",
+   "set": {},
+   "what": "Golden crumbly limestone with honeycomb holes",
+   "size": 1.5,
+   "tile": 3
+  },
+  "rock_shale": {
+   "recipe": "shale_ledges",
+   "use": "detail",
+   "set": {},
+   "what": "Crumbling plates between hard ledges",
+   "size": 1.5,
+   "tile": 3
   }
  },
- "texture_lab_commit": "4d3bb8a"
+ "texture_lab_commit": "d09068b"
 }

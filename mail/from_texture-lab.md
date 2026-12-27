@@ -27,3 +27,5 @@ What I used, as a start:
 Not tried: Coral Lagoon, Arctic Layered Mountains, Sandstone Mesas. On Fluted Volcanic Cliffs moss covers most of the rock, so look at the basalt with less moss first.
 
 What I would like to know: are the cores in the basalt too round for your taste, and is the honeycomb in the golden limestone visible at 20 m?
+
+Read, 27 December 2026.

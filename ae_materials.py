@@ -805,6 +805,8 @@ ROCK_GROUPS = {0: "AE_Rock_granite", 1: "AE_Rock_basalt", 2: "AE_Rock_chalk", 3:
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _LAB = json.load(open(os.path.join(_HERE, "textures", "surfaces.json")))["surfaces"]
 
+# surfaces with beds and joints of their own: the shader's drawn blocks step back, and loose rocks use plain stone
+_LAYERED = {"rock_beds", "rock_flag", "rock_dolomite", "rock_golden", "rock_shale", "rock_hoodoo", "rock_gneiss", "rock_oldlava"}
 
 def _lab_group(name):
     """One surface as a node group: Vector (metres) -> Color, Height, Wear. Projected from three sides, and mixed
@@ -894,7 +896,7 @@ def _rock_preset_node(T, preset, vec, **ins):
     n.inputs["Calcite"].default_value = rc.get("calcite", 0.45)
     n.inputs["Streak"].default_value = rc.get("streak", 0.5)
     n.inputs["Bands"].default_value = rc.get("bands", 1.0)
-    n.inputs["Blocks"].default_value = rc.get("blocks", 1.0) * (0.25 if preset["surfaces"]["rock"][0] in ("rock_beds", "rock_flag") else 1.0)
+    n.inputs["Blocks"].default_value = rc.get("blocks", 1.0) * (0.25 if preset["surfaces"]["rock"][0] in _LAYERED else 1.0)
     return T.out(n, "Color"), T.out(n, "Roughness"), T.out(n, "Height"), T.out(n, "Disp")
 
 
@@ -1143,7 +1145,7 @@ def rock_asset_material_preset(preset, wet=False):
                                    Block=rnd, **({"Extra": T.sep(p2)[2]} if preset["gn"]["style"] in (6, 7) else {}))
     near = _near(T)
     rk, rk_s = preset["surfaces"]["rock"]
-    c, fine = _lab_detail(T, p2, "rock_bare" if rk in ("rock_beds", "rock_sea", "rock_flag", "rock_basalt", "rock_slate", "clay") else rk, c, T.mul(near, rk_s))
+    c, fine = _lab_detail(T, p2, "rock_bare" if rk in _LAYERED | {"rock_sea", "rock_basalt", "rock_slate", "clay"} else rk, c, T.mul(near, rk_s))
     c, fine = _lab_growth(T, p2, nz, c, fine, preset, near)
     pal = preset["palette"]
     bl = pal.get("boulder_lichen", 0.0)

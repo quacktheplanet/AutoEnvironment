@@ -1,6 +1,6 @@
 # Roadmap
 
-A snapshot of the project tracker as of 2026-12-27 (version 1.6.0).
+A snapshot of the project tracker as of 2026-12-27 (version 1.7.0).
 
 ## Phases
 | # | Phase | Item | Status |
@@ -17,7 +17,7 @@ A snapshot of the project tracker as of 2026-12-27 (version 1.6.0).
 | 10 | Biome blending | Blend modes: painted mask, gradient, noise mosaic, by height, by distance from sea, by influence object | Next |
 | 11 | Biome blending | Natural transitions: contacts follow strata, joints and valleys; plants interfinger; debris spills downhill | Next |
 | 12 | Biome blending | Blended rock and materials per point | Next |
-| 12b | Surfaces | Close-up textures from texture-lab, through `texture_bridge.py` | 36 in use in 1.5.0; six more rocks on order |
+| 12b | Surfaces | Close-up textures from texture-lab, through `texture_bridge.py` | Done: 42 in use in 1.7.0, both orders are in |
 | 12c | Plants | Real trees, shrubs and grass from plant-lab, replacing the stand-ins, through `plant_bridge.py` | Done in 1.6.0; more kinds are on order |
 | 13 | Large scale | Climate gradients over hundreds to thousands of km (temperature, rainfall, rain shadow) | Backlog |
 | 14 | Large scale | Geologic provinces map | Backlog |
@@ -41,7 +41,7 @@ Scores are from review round 3 (version 0.4.0). Versions 0.5.0 and 0.6.0 have no
 All presets: keep more of the summit's height through the landform reshape.
 
 ## Where we are (2026-12-27)
-- 1.4.0 and 1.5.0 give every geology its own close-up surfaces from texture-lab. All 20 of the first order are in; six more rocks are on order.
+- 1.4.0 and 1.5.0 give every geology its own close-up surfaces from texture-lab. Both orders are in (26 surfaces).
   New wishes go in `orders/autoenvironment.json` in that repo. 1.6.0 puts plant-lab's
   plants in every geology.
 - The geology library is complete: 24 of 24 are built. 1.3.0 reworked the weakest: lava, waterfalls, glaciers,

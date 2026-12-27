@@ -861,7 +861,7 @@
     "Fluted Volcanic Cliffs",
     "Coral Lagoon"
    ],
-   "stand_in_now": "sea_cliff",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.7.0)",
    "real_thing": [
     "Old lava turned red-brown, soft and crumbly, with harder grey cores left in it",
     "Thin flow layers 0.5 to 2 m with rubbly, bubbly tops",
@@ -892,7 +892,7 @@
    },
    "look_up": "Na Pali cliff close up; weathered basalt flow layers Kauai",
    "wear_means": "how rotten: high is soft red rock",
-   "status": "wanted",
+   "status": "in use",
    "order": 2
   },
   {
@@ -902,7 +902,7 @@
    "used_by": [
     "Hoodoos"
    ],
-   "stand_in_now": "cave_rock",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.7.0)",
    "real_thing": [
     "Knobbly limestone and mudstone in level layers 5 to 60 cm, soft ones cut back, hard ones bulging",
     "Smooth mud skin that ran down and dried over it",
@@ -933,7 +933,7 @@
    },
    "look_up": "Bryce Canyon hoodoo close up, Claron Formation",
    "wear_means": "mud skin: high is smooth run mud",
-   "status": "wanted",
+   "status": "in use",
    "order": 2
   },
   {
@@ -943,7 +943,7 @@
    "used_by": [
     "Glacial Fjord"
    ],
-   "stand_in_now": "sea_cliff",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.7.0)",
    "real_thing": [
     "Grey rock with wavy light and dark bands 1 to 20 cm, folded in places",
     "Polished and scratched by ice, with curved scars where flakes broke out",
@@ -974,7 +974,7 @@
    },
    "look_up": "gneiss Geirangerfjord cliff; glacial striations gneiss Norway",
    "wear_means": "water streaks: high is dark film",
-   "status": "wanted",
+   "status": "in use",
    "order": 2
   },
   {
@@ -984,7 +984,7 @@
    "used_by": [
     "Dolomite Spires"
    ],
-   "stand_in_now": "limestone",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.7.0)",
    "real_thing": [
     "Pale grey rock broken into small sharp cubes, edges crisp, not rounded",
     "Fresh scars yellow to orange, old faces grey",
@@ -1014,7 +1014,7 @@
    },
    "look_up": "Tre Cime di Lavaredo rock face close up",
    "wear_means": "fresh scars: high is yellow new rock",
-   "status": "wanted",
+   "status": "in use",
    "order": 2
   },
   {
@@ -1024,7 +1024,7 @@
    "used_by": [
     "Limestone Stacks"
    ],
-   "stand_in_now": "limestone",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.7.0)",
    "real_thing": [
     "Golden, sandy, crumbly limestone, layers 10 to 50 cm with soft edges",
     "Honeycomb holes 1 to 8 cm where salt and wind work",
@@ -1055,7 +1055,7 @@
    },
    "look_up": "Twelve Apostles Port Campbell Limestone close up; honeycomb weathering",
    "wear_means": "honeycomb: high is inside a hole",
-   "status": "wanted",
+   "status": "in use",
    "order": 2
   },
   {
@@ -1067,7 +1067,7 @@
     "Arctic Layered Mountains",
     "Sandstone Mesas"
    ],
-   "stand_in_now": "limestone",
+   "stand_in_now": "none, yours is in use (AutoEnvironment 1.7.0)",
    "real_thing": [
     "Thin crumbling plates 0.5 to 4 cm between harder ledges 10 to 40 cm",
     "Small flat chips lying on every ledge",
@@ -1098,7 +1098,7 @@
    },
    "look_up": "Grand Canyon shale and sandstone ledges close up; Svalbard layered cliffs",
    "wear_means": "loose chips: high is chips lying there",
-   "status": "wanted",
+   "status": "in use",
    "order": 2
   }
  ]

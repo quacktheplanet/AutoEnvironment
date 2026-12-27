@@ -4,6 +4,16 @@ Every change to AutoEnvironment, newest first. Each version that changed the loo
 independent art review against photos of the real places (1 to 5; the target is 4). One image per version is
 in [docs/history/](docs/history/).
 
+## 1.7.0 - 2026-12-27: six more rocks
+
+### Added
+- Weathered basalt (Fluted Volcanic Cliffs, Coral Lagoon), hoodoo mudstone, banded gneiss (Glacial Fjord), dolomite,
+  golden limestone with honeycomb holes, and shale ledges (Layered Canyon, Arctic): the second order from texture-lab.
+  Every geology now has a rock that was made for it or that fits it. 42 surfaces in total.
+
+### Fixed
+- Brick-like joints on dolomite, limestone and canyon walls. Texture-lab found the cause.
+
 ## 1.6.0 - 2026-12-27: real plants
 
 ### Added
