@@ -7,13 +7,13 @@ in [docs/history/](docs/history/).
 ## 1.8.0 - 2026-12-27: real falling water
 
 ### Changed
-- **Waterfalls rebuilt** from what CodeWorld learned about falling water. Water leaves the rock clear, turns white as it
+- **Waterfalls rebuilt** to follow how real water falls. Water leaves the rock clear, turns white as it
   falls, and tears into clumps and threads that stretch as they speed up. Heavy water outruns fine spray.
 - Mist at the foot, and steam where lava meets the sea, are real clouds that light passes through (before: soft balls).
 - Drops are thrown up where water lands hard.
 - **The water moves.** Play the timeline: it falls at real speed (at 24 frames a second), and the landscape is not worked
   out again.
-- Gorse is yellow again, and dry grass runs together instead of standing in dots (both from plant-lab).
+- Gorse is yellow again, and dry grass runs together instead of standing in dots.
 
 ### Known issues
 - A fall seen from near makes the picture slower to render.
@@ -23,16 +23,16 @@ in [docs/history/](docs/history/).
 
 ### Added
 - Weathered basalt (Fluted Volcanic Cliffs, Coral Lagoon), hoodoo mudstone, banded gneiss (Glacial Fjord), dolomite,
-  golden limestone with honeycomb holes, and shale ledges (Layered Canyon, Arctic): the second order from texture-lab.
+  golden limestone with honeycomb holes, and shale ledges (Layered Canyon, Arctic).
   Every geology now has a rock that was made for it or that fits it. 42 surfaces in total.
 
 ### Fixed
-- Brick-like joints on dolomite, limestone and canyon walls. Texture-lab found the cause.
+- Brick-like joints on dolomite, limestone and canyon walls.
 
 ## 1.6.0 - 2026-12-27: real plants
 
 ### Added
-- **Real plants from plant-lab** in all 24 geologies, in place of the round stand-ins: spruce, fir, larch, birch,
+- **Real plants** in all 24 geologies, in place of the round stand-ins: spruce, fir, larch, birch,
   aspen, pinyon, juniper, sea almond, banana, tree fern, coconut palm, eucalyptus, heather, gorse, sagebrush, prickly pear, hibiscus, moss, fern and six grasses.
   No two have quite the same colour.
 - Two switches under *Plants and Rocks*. Renders use the real plants. The viewport keeps the light stand-ins unless you
@@ -46,12 +46,12 @@ in [docs/history/](docs/history/).
 
 ### Known issues
 - The download grew from 37 MB to 75 MB.
-- Gorse looks rust brown from afar (fixed in 1.8.0), and some geologies still have one kind of tree. Both are on order in plant-lab.
+- Gorse looks rust brown from afar (fixed in 1.8.0), and some geologies still have one kind of tree.
 
 ## 1.5.0 - 2026-12-26: every surface made to order
 
 ### Added
-- All 20 surfaces ordered from texture-lab are in, 36 in total. New: slate that follows its folds, karst with rain
+- All 20 surfaces on the list are in, 36 in total. New: slate that follows its folds, karst with rain
   grooves, chalk with flints, basalt columns, tuff with pebbles, badlands clay, thin-bedded flagstone, pink granite,
   glacier ice, black sand, coral shingle, coral reef, desert pavement, red soil, short turf and tundra.
 - A tide line on sea rock: weed and mussels, then barnacles, then black lichen, by height above the sea.
@@ -66,15 +66,15 @@ in [docs/history/](docs/history/).
   dolomite, limestone stacks, canyon).
 - Plants are still our own stand-ins (fixed in 1.6.0).
 
-## 1.4.0 - 2026-12-26: close-up surfaces from texture-lab
+## 1.4.0 - 2026-12-26: close-up surfaces
 
 ### Added
-- Sixteen surfaces from texture-lab (our own, made by code) give rock, gravel, sand and forest floors real detail up
+- Sixteen surfaces (our own, made by code) give rock, gravel, sand and forest floors real detail up
   close. Each geology keeps its own colours and the detail fades with distance.
 - Lichen and moss grow in patches on the rock and on loose boulders, by share and by shade.
 - Beach shingle and broken scree are now two different surfaces.
 - Ropy lava, desert sandstone with tilted layers, and wind-carved old snow: the first three surfaces made to our order.
-- `texture_bridge.py` brings surfaces in; `textures/order_for_texture_lab.json` lists 20 we asked for, 17 still to be made.
+- `texture_bridge.py` brings surfaces in. Three of the 20 we want are made, 17 are still to come.
 
 ### Changed
 - Orange and grey lichen bands break up into crusts instead of flat patches.

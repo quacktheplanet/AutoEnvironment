@@ -179,19 +179,16 @@ Regenerate that reference with `python list_inputs.py` after `python build.py --
 - One landscape scale per file: haze and water depth follow the landscape made or synced last.
 - Not tested: GPU rendering, Blender older than 5.1, the official Blender MCP server.
 
-## Textures: the bridge to texture-lab
+## Textures
 
 - `SURFACES` in `ae_geology.py` says which surface each geology uses. Files are in `textures/`.
-- To refresh or add one: edit `textures/surfaces.json`, then `python texture_bridge.py PATH_TO_TEXTURE_LAB name,name`,
-  then `python package_addon.py`.
-- Missing surfaces go in `textures/order_for_texture_lab.json`. A copy goes to `orders/autoenvironment.json` in
-  texture-lab, whose session makes them and sets `status` to `ready`.
-- Plants, leaves and bark come from plant-lab, not from here or texture-lab.
+- To refresh or add one: edit `textures/surfaces.json`, then `python texture_bridge.py PATH_TO_RECIPES name,name`,
+  then `python package_addon.py`. The recipes are not in this repo; the finished pictures are.
 
-## Plants: the bridge to plant-lab
+## Plants
 
 - `assets` in `ae_geology.py` names the plant family per slot. `plants/plants.json` says which plants make a family.
-- To refresh: `python plant_bridge.py PATH_TO_PLANT_LAB` (needs bpy 5.1, Pillow, node), then `python package_addon.py`.
+- To refresh: `python plant_bridge.py PATH_TO_PLANTS` (needs bpy 5.1, Pillow, node), then `python package_addon.py`.
+  The plant sources are not in this repo; the finished plants are.
 - Renders use the real plants (`Real Plants`), the viewport uses light stand-ins (`Real Plants in Viewport` is off).
 - Your own plants: fill *Trees Lowland*, *Trees Highland*, *Shrubs* or *Grass* with a collection. That overrides both.
-- Wishes go in `orders/autoenvironment.json` in plant-lab.

@@ -82,9 +82,9 @@ without installing anything.
 | `AutoEnvironment.blend` | The generator plus the demo island and cameras, ready to open |
 | `build.py` | Rebuilds the `.blend` from the modules below |
 | `ae_geonodes.py` | The Geometry Nodes generator: landform, zones, rock, clean re-mesh, scatter, sea |
-| `textures/` | Close-up surfaces from texture-lab, the list of what we use (`surfaces.json`) and what we still want (`order_for_texture_lab.json`) |
-| `plants/`, `plant_bridge.py` | Real plants from plant-lab, and the script that brings them in |
-| `texture_bridge.py` | Bakes those surfaces from a texture-lab checkout. Run it again when recipes improve |
+| `textures/` | Close-up surfaces, made by code, and the list of what we use (`surfaces.json`) |
+| `plants/`, `plant_bridge.py` | Real plants, and the script that brings them in |
+| `texture_bridge.py` | Bakes those surfaces from their recipes (kept outside this repo). Run it again when recipes improve |
 | `ae_flows.py` | Waterfalls and lava that run down the finished terrain |
 | `ae_landform.py` | Landform shapes: gullies, layered steps, spires, fins and arches, cap stones, reefs |
 | `ae_geology.py` | The 24 presets as data: one block of numbers, colours and plant families each |
@@ -144,7 +144,7 @@ pairs and 0 folds.
 
 ![All 24 geologies, from the same blockout](docs/all_24_geologies.jpg)
 
-Up close, with the surfaces made in texture-lab:
+Up close, with surfaces made by code:
 
 ![All 24 geologies up close](docs/close_up_surfaces.jpg)
 
